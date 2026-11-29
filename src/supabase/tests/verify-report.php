@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__,2).'/src/backend/src/bootstrap.php';
+require_once dirname(__DIR__,2).'/backend/src/bootstrap.php';
 $settings=config();
 if (!str_ends_with($settings['db_name'],'_test')) throw new RuntimeException('Use a disposable _test database');
 $pdo=database($settings);

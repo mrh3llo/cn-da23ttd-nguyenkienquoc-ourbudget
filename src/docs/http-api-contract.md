@@ -19,21 +19,46 @@ Phản hồi thành công có `data` và `meta`. Tạo mới dùng 201, đọc/c
 | 500 | `internal_error` | Lỗi ngoài dự kiến; chỉ trả thông báo chung |
 | 503 | `service_unavailable` | DB/schema chưa sẵn sàng; cho phép thử lại thao tác đọc |
 
-API thật hiện có health, xác thực và hồ sơ. API tài chính/phân trang còn thuộc bước 05–09. Health trả trạng thái sẵn sàng của schema, không trả thông tin server, mật khẩu hay phiên bản PostgreSQL.
+API hiện có health, xác thực, hồ sơ, ví, danh mục và ghi/đọc giao dịch thu chi. Health trả trạng thái sẵn sàng của schema.
 
 ## Xác thực và dữ liệu
 
 Bước 04 triển khai `Authorization: Bearer <OurBudget session token>`. Google ID token chỉ dùng ở endpoint trao đổi Google; không dùng làm session token cho API nghiệp vụ. Backend xác minh chữ ký, issuer, audience Web client ID và thời hạn; liên kết bằng `user_google_sub`, không tự gộp theo email. Token session ngẫu nhiên được hash SHA-256 trong `users.users_sessions_hash`. Mọi truy vấn dữ liệu cá nhân lấy users_id từ phiên, không tin users_id trong request.
 
-ID và tiền trong JSON là chuỗi số nguyên thập phân. Tiền VND có dấu, không có dấu phân cách hay phần thập phân, không đi qua float. Thời điểm dùng ISO 8601 có `Z` hoặc offset; backend chuyển về `Asia/Ho_Chi_Minh` trước lưu DATETIME. Kỳ lọc nhận ngày địa phương `YYYY-MM-DD`, dùng khoảng nửa mở từ đầu ngày bắt đầu tới trước ngày sau ngày kết thúc. Endpoint cụ thể xác định trường bắt buộc, giới hạn và quyền ở bước tương ứng.
+ID và tiền trong JSON là chuỗi số nguyên thập phân. Tiền VND có dấu, không có dấu phân cách hay phần thập phân, không đi qua float. Thời điểm dùng ISO 8601 có `Z` hoặc offset. Backend chuyển về `Asia/Ho_Chi_Minh` trước khi lưu vào cột PostgreSQL `timestamp without time zone`. Kỳ lọc nhận ngày địa phương `YYYY-MM-DD` và dùng khoảng nửa mở từ đầu ngày bắt đầu tới trước ngày sau ngày kết thúc.
 
 ## Phân trang và gửi lại
 
-Danh sách dùng `page` (mặc định 1, tối thiểu 1) và `page_size` (mặc định 20, từ 1 đến 100); sai giá trị trả 422. Trả `data` là mảng, `meta.page`, `meta.page_size`, `meta.has_more` cùng request_id. Truy vấn thêm một hàng để xác định has_more. Lịch sử sắp `transactions_occurred_at DESC, transactions_id DESC`; danh sách ví dùng `wallets_priority ASC, wallets_id ASC`. Phân trang offset có thể dịch chuyển khi thêm/xóa giữa hai lần đọc: Flutter gộp theo ID, làm mới trang đầu sau ghi hoặc đổi bộ lọc; không coi các trang là một snapshot nhất quán.
+Danh sách dùng `page` (mặc định 1, tối thiểu 1) và `page_size` (mặc định 20, từ 1 đến 100). Giá trị sai trả 422. Phản hồi gồm mảng `data` và `meta.page`, `meta.page_size`, `meta.has_more`, `meta.request_id`. Truy vấn thêm một hàng để xác định `has_more`. Lịch sử sắp `transactions_occured_at DESC, transactions_id DESC`. Danh sách ví sắp `wallets_priority ASC, wallets_id ASC`. Khi dữ liệu thay đổi giữa hai lần đọc, phân trang theo offset có thể dịch chuyển. Flutter gộp theo ID và tải lại trang đầu sau khi ghi hoặc đổi bộ lọc.
 
-POST tạo thu/chi/chuyển tiền dự kiến dùng `Idempotency-Key` ASCII 1–128 ký tự. Bước 06–07 bổ sung khóa, hash nội dung và phản hồi tạo ban đầu trong transactions, UNIQUE theo tài khoản/khóa; ghi cùng giao dịch và số dư. Cùng khóa khác nội dung trả 409. Giữ khóa qua xóa mềm; không tạo bảng riêng. Queue email ghi sau commit, không nguyên tử với CSDL. Chưa có endpoint hoặc cột chống lặp ở bước 04.
+### Ghi và đọc giao dịch thu chi
 
-## Endhoint bước 04 đã có
+- `POST /api/v1/transactions` nhận `wallet_id`, `type` (`income` hoặc `expense`), `category_id` theo loại, `amount` dạng chuỗi nguyên có dấu theo loại, `occurred_at` và `note` tối đa 500 ký tự. Client cũ có thể gửi tên danh mục khớp chính xác qua `category` và suy loại theo dấu số tiền.
+- Flutter gửi `Idempotency-Key` ASCII 1–128 ký tự. Backend lưu khóa, hash và phản hồi trong cùng giao tác với giao dịch và số dư. Khi thử lại, Flutter giữ nguyên khóa và nội dung. Cùng khóa với nội dung khác trả HTTP 409. Phản hồi trước và sau phát lại đều là HTTP 201, gồm `id`, `wallet_id`, `wallet_name`, `type`, `category_id`, `category`, `amount`, `occurred_at`, `note` và `wallet_current_balance`. Khi phát lại, số dư được đọc lại từ ví.
+- `GET /api/v1/transactions` nhận `wallet_id`, `type`, `category_id`, `start_date`, `end_date`, `search`, `page` và `page_size`. Ghép `category_id` với `type=income` hoặc `type=expense`. Tìm kiếm khớp tên danh mục hoặc ghi chú. Mỗi hàng trả thêm định danh và tên ví đích nếu giao dịch là chuyển tiền.
+- `GET /api/v1/categories?type=expense&include_inactive=1` cho phép bộ lọc lịch sử chọn cả danh mục đã ngừng dùng thuộc tài khoản. Bộ chọn khi tạo giao dịch sử dụng danh mục hoạt động.
+
+## Chuyển tiền giữa hai ví
+
+`POST /api/v1/transfers` yêu cầu phiên đăng nhập và header `Idempotency-Key`. JSON gồm `wallet_id`, `destination_wallet_id`, `amount` là chuỗi số nguyên VND dương, cùng `occurred_at` và `note` tùy chọn. Hai ví phải khác nhau, đang hoạt động và thuộc tài khoản hiện tại. API khóa ví theo ID tăng dần rồi ghi một giao dịch và cập nhật cả hai số dư trong cùng giao tác.
+
+Phản hồi `201` gồm ID giao dịch, `type=transfer`, ví nguồn, ví đích, số tiền và hai trường số dư `wallet_current_balance`, `destination_wallet_current_balance`. Gửi lại cùng khóa và nội dung trả cùng ID cùng số dư hiện tại. Dùng lại khóa với nội dung khác trả `409`. Lịch sử hiển thị hướng chuyển theo hai ví.
+
+## Đọc ngân sách chi tiêu
+
+`GET /api/v1/budgets` yêu cầu phiên đăng nhập và hỗ trợ `page`, `page_size`. Mỗi mục gồm `id`, `category_id` (null với ngân sách tổng), `name`, `period` (`WEEK`, `MONTH`, `YEAR`), `start_date`, `end_date`, `amount_limit`, `spent` và `is_current`. ID và tiền trả dạng chuỗi. Các ngày có dạng `YYYY-MM-DD`.
+
+Số đã chi là tổng độ lớn khoản chi của tài khoản và phạm vi danh mục, tính từ đầu ngày bắt đầu đến trước đầu ngày sau ngày kết thúc theo giờ Việt Nam. Khoản thu và chuyển ví nội bộ nằm ngoài phép tính.
+
+Trang chủ chọn ngân sách hiệu lực đầu tiên trong thứ tự API. Ngân sách tổng được ưu tiên, sau đó xét kỳ kết thúc sớm hơn, kỳ bắt đầu muộn hơn và ID nhỏ hơn. Mỗi bản ghi hiện có được đọc riêng. Việc kiểm tra ngân sách trùng sẽ được áp dụng khi bổ sung API ghi.
+
+## Báo cáo thu chi
+
+`GET /api/v1/reports` yêu cầu phiên đăng nhập và hai tham số `start_date`, `end_date` dạng `YYYY-MM-DD`, tối đa 366 ngày bao gồm cả hai ngày biên. `wallet_id` là tùy chọn. API đọc giao dịch của tài khoản hiện tại và lọc theo ví nguồn khi có tham số. Ví không khớp cho kết quả trống.
+
+Phản hồi gồm `income`, `expense`, `has_transactions`, `categories` và `weeks`. Danh mục gồm `id`, `name` và `expense`. Mỗi tuần gồm `week_start` (thứ Hai), `income` và `expense`. Tiền có dạng chuỗi VND. Mỗi tuần giao với kỳ đều xuất hiện, kể cả tuần không có giao dịch. Số liệu chỉ tính từ đầu ngày bắt đầu đến trước đầu ngày sau ngày kết thúc theo giờ Việt Nam. Tổng, danh mục và tuần dùng cùng tập giao dịch và đều loại chuyển ví nội bộ.
+
+## Endpoint xác thực
 
 | Phương thức/đường dẫn | JSON đầu vào | Kết quả |
 | --- | --- | --- |

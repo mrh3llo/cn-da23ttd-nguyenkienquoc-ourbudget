@@ -50,7 +50,7 @@ final class AuthService
         // Filesystem queue stays outside PostgreSQL: a crash between commit and enqueue can lose mail.
         foreach ($this->mail as $args) {
             try {MailQueue::enqueue($this->pdo,...$args);}
-            catch (Throwable) {$result['mail_warning']=true;error_log('mail_enqueue_failed');}
+            catch (Throwable) {$result['mail_warning']=true;backendLog('mail_enqueue_failed');}
         }
         $this->mail=[];return $result;
     }

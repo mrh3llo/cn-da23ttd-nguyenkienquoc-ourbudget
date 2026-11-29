@@ -29,7 +29,7 @@ Bảy bảng nghiệp vụ bật RLS và quyền bảng của `anon`, `authentic
 
 **Lưu ý tái triển khai.** Migration liên kết Auth trong kho tạo hàm tại `ourbudget_private`, nhưng hai câu lệnh gắn trigger gọi `private.sync_auth_user_to_profile()`. Biên bản cũ ghi đã kiểm tra trigger trên máy chủ. Cần đồng bộ tên schema trong tệp trước khi dùng migration này để dựng cơ sở dữ liệu mới. Lượt đối chiếu chỉ ghi nhận sai khác từ mã nguồn.
 
-Nguồn đối chiếu: [lược đồ PostgreSQL](../supabase/migrations/20261122162820_initial_ourbudget_schema.sql), [liên kết Auth](../supabase/migrations/20261123061525_auth_user_link.sql), [quyền sở hữu danh mục](../supabase/migrations/20261123093303_category_ownership.sql).
+Nguồn đối chiếu gồm [lược đồ PostgreSQL hợp nhất](../supabase/schema.sql), [migration liên kết Auth](../supabase/migrations/20261123061525_auth_user_link.sql) và [migration quyền sở hữu danh mục](../supabase/migrations/20261123093303_category_ownership.sql).
 
 ## 3. Backend và xác thực — §3.5.1–3.5.2
 
@@ -45,7 +45,7 @@ Sửa bảng điểm cuối và các đoạn mô tả xác thực theo phạm vi
 | Danh mục | `GET /api/v1/categories?type=income` hoặc `type=expense` và `POST /api/v1/categories`. Backend ánh xạ `expense` sang bảng `outcome_categories`. Backend trả danh mục chung cùng danh mục riêng của tài khoản đang đăng nhập và gán chủ sở hữu khi tạo mới. |
 | Đặc tả cho các bước tiếp theo | Sửa/ngừng ví, sửa/xóa danh mục, ghi/sửa/xóa giao dịch, chuyển ví, ngân sách và báo cáo. |
 
-Nguồn đối chiếu: [định tuyến PHP](../backend/public/index.php), [xác thực token Supabase](../backend/src/SupabaseIdentity.php), [repository xác thực Flutter](../mobile/ourbudget/lib/features/auth/data/auth_repository.dart).
+Nguồn đối chiếu: [định tuyến PHP](../backend/public/index.php), [xác thực token Supabase](../backend/src/SupabaseIdentity.php), [repository xác thực Flutter](../mobile/lib/features/auth/data/auth_repository.dart).
 
 ## 4. Frontend — §3.4 và §3.6
 
@@ -53,7 +53,7 @@ Nguồn đối chiếu: [định tuyến PHP](../backend/public/index.php), [xá
 - **§3.4 và §3.6.2, giao diện.** Cập nhật hình Cá nhân theo bố cục hồ sơ có trạng thái xác minh, mục Thông tin tài khoản, Quản lý ví, Danh mục, hỗ trợ và giới thiệu. Thông tin tài khoản mở màn hình chỉnh sửa hồ sơ riêng. Nút Đăng xuất dùng màu đỏ theo hệ thống thiết kế. Thanh điều hướng có bốn đích Trang chủ, Lịch sử, Ngân sách, Cá nhân và nút tròn `+` ở giữa chỉ hiển thị biểu tượng, có nhãn hỗ trợ truy cập. Trợ giúp & Phản hồi hiện đưa ra thông báo chưa khả dụng.
 - **§3.6.3, API và Provider.** `AuthController` dùng `ChangeNotifier` để phản ánh trạng thái xác thực và tải hồ sơ dùng cho cổng điều hướng. Màn hình ví/danh mục gọi API PHP để đọc và tạo dữ liệu, dùng trạng thái cục bộ cho biểu mẫu và làm mới danh sách. Khi thiếu ví hoạt động, nút `+` mở Quản lý ví. Khi có ví, biểu mẫu nhanh tải ví và danh mục thật, còn nút lưu ghi vào repository mô phỏng. Gắn nhãn dữ liệu mẫu vào hình minh họa Trang chủ, Lịch sử và Ngân sách nếu các hình lấy từ luồng hiện tại.
 
-Nguồn đối chiếu: [khởi tạo ứng dụng](../mobile/ourbudget/lib/app/ourbudget_app.dart), [Cá nhân](../mobile/ourbudget/lib/features/profile/presentation/profile_page.dart), [thanh điều hướng](../mobile/ourbudget/lib/widgets/main_navigation_shell.dart), [ví và danh mục](../mobile/ourbudget/lib/features/finance/presentation/finance_directory_page.dart), [repository giao dịch](../mobile/ourbudget/lib/features/transactions/data/transaction_repository.dart), [hệ thống thiết kế](design-system.md).
+Nguồn đối chiếu: [khởi tạo ứng dụng](../mobile/lib/app/ourbudget_app.dart), [Cá nhân](../mobile/lib/features/profile/presentation/profile_page.dart), [thanh điều hướng](../mobile/lib/widgets/main_navigation_shell.dart), [ví và danh mục](../mobile/lib/features/finance/presentation/finance_directory_page.dart), [repository giao dịch](../mobile/lib/features/transactions/data/transaction_repository.dart), [hệ thống thiết kế](design-system.md).
 
 ## 5. Kiểm thử và kết quả — cuối Chương 3, Chương 4–5
 

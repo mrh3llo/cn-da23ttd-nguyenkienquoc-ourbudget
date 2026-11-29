@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__,2).'/src/backend/src/bootstrap.php';
+require_once dirname(__DIR__,2).'/backend/src/bootstrap.php';
 $settings=config();
 if (!str_ends_with($settings['db_name'],'_test')) throw new RuntimeException('Use a disposable _test database');
 $pdo=database($settings);
 if ((int)$pdo->query("SELECT count(*) FROM information_schema.tables WHERE table_schema='public' AND table_name IN ('users','wallet_categories','wallets','income_categories','outcome_categories','transactions','budgets')")->fetchColumn()!==0) throw new RuntimeException('Use a test database without OurBudget tables');
-foreach (glob(dirname(__DIR__,2).'/migrations/*.sql') as $migration) $pdo->exec(file_get_contents($migration));
+$pdo->exec(file_get_contents(dirname(__DIR__).'/schema.sql'));
 $pdo->beginTransaction();
 try {
     $pdo->exec("INSERT INTO users(users_name,users_email) VALUES('Test','finance@ourbudget.test')");
@@ -13,9 +13,9 @@ try {
     $walletCategory=(int)$pdo->query('SELECT walletcates_id FROM wallet_categories ORDER BY walletcates_id LIMIT 1')->fetchColumn();
     $incomeCategory=(int)$pdo->query('SELECT income_id FROM income_categories ORDER BY income_id LIMIT 1')->fetchColumn();
     $expenseCategory=(int)$pdo->query('SELECT outcome_id FROM outcome_categories ORDER BY outcome_id LIMIT 1')->fetchColumn();
-    $wallet=$pdo->prepare('INSERT INTO wallets(users_id,walletcates_id,wallets_name) VALUES(?,?,?) RETURNING wallets_id');
-    $wallet->execute([$user,$walletCategory,'Source']);$source=(int)$wallet->fetchColumn();
-    $wallet->execute([$user,$walletCategory,'Destination']);$destination=(int)$wallet->fetchColumn();
+    $wallet=$pdo->prepare('INSERT INTO wallets(users_id,walletcates_id,wallets_name,wallets_priority) VALUES(?,?,?,?) RETURNING wallets_id');
+    $wallet->execute([$user,$walletCategory,'Source',0]);$source=(int)$wallet->fetchColumn();
+    $wallet->execute([$user,$walletCategory,'Destination',1]);$destination=(int)$wallet->fetchColumn();
     $insert=$pdo->prepare('INSERT INTO transactions(users_id,wallets_id,destination_wallet_id,income_id,outcome_id,transactions_amount,transactions_occured_at) VALUES(?,?,?,?,?,?,CURRENT_TIMESTAMP)');
     $insert->execute([$user,$source,null,$incomeCategory,null,10000]);
     $pdo->exec("UPDATE wallets SET wallets_current_balance=wallets_current_balance+10000 WHERE wallets_id=$source");
@@ -34,4 +34,4 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     throw $error;
 }
-echo "PostgreSQL migration and transaction classification passed; test rows rolled back.\n";
+echo "PASS: Khởi tạo schema PostgreSQL và phân loại giao dịch. Đã hoàn tác dữ liệu thử.\n";

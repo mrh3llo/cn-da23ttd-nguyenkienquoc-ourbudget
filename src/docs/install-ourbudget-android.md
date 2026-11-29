@@ -4,7 +4,7 @@ Chọn địa chỉ API theo thiết bị trước khi đóng gói APK. Android 
 
 ## Chạy trên Android Emulator
 
-Khởi động backend PHP trên máy tính ở cổng `8080`. Từ `src/mobile/ourbudget/`, chạy lệnh sau với emulator đang mở.
+Khởi động backend PHP trên máy tính ở cổng `8080`. Từ `src/mobile/`, chạy lệnh sau với emulator đang mở.
 
 ```powershell
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
@@ -14,7 +14,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 
 ## Cách 1. Chép APK vào điện thoại
 
-1. Build APK cho điện thoại với địa chỉ HTTPS của backend như bên dưới, rồi mở tệp `src\mobile\ourbudget\build\app\outputs\flutter-apk\app-release.apk` trong thư mục repo.
+1. Build APK cho điện thoại với địa chỉ HTTPS của backend như bên dưới, rồi mở tệp `src\mobile\build\app\outputs\flutter-apk\app-release.apk` trong thư mục repo.
 2. Nối điện thoại bằng cáp USB có truyền dữ liệu và mở khóa màn hình. Trong thông báo USB của điện thoại, chọn **Truyền tệp**. Dùng File Explorer trên Windows để chép `app-release.apk` vào thư mục **Download** của điện thoại.
 3. Trên điện thoại, mở **Tệp** hoặc **Tệp của bạn**, vào **Download**, chạm vào `app-release.apk` rồi chọn **Cài đặt**. Nếu Android yêu cầu quyền cài từ nguồn này, cấp quyền cho chính ứng dụng quản lý tệp đang mở APK. Sau khi cài xong, có thể tắt lại quyền đó. [Trợ giúp cài ứng dụng từ nguồn khác](https://support.google.com/pixelphone/answer/7391672)
 4. Chọn **Mở** hoặc tìm **OurBudget** trong danh sách ứng dụng. Cách này dùng chế độ truyền tệp USB, không cần bật gỡ lỗi USB.
@@ -22,7 +22,7 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:8080
 Chạy các lệnh sau trong PowerShell từ thư mục gốc repo và thay `https://api.example.com` bằng địa chỉ HTTPS của backend PHP. Máy tính cần có Flutter và công cụ Android đã cấu hình. [Thiết lập Android cho Flutter](https://docs.flutter.dev/platform-integration/android/setup)
 
 ```powershell
-Set-Location .\src\mobile\ourbudget
+Set-Location .\src\mobile
 flutter pub get
 flutter build apk --release --dart-define=API_BASE_URL=https://api.example.com
 ```
@@ -42,7 +42,7 @@ php -d extension=pdo_pgsql -S 192.168.1.101:8080 -t src/backend/public src/backe
 Từ một cửa sổ PowerShell khác, build và chép `app-debug.apk` sang điện thoại để cài.
 
 ```powershell
-Set-Location .\src\mobile\ourbudget
+Set-Location .\src\mobile
 flutter build apk --debug --dart-define=API_BASE_URL=http://192.168.1.101:8080
 ```
 
@@ -58,12 +58,12 @@ Dùng Wi-Fi riêng khi thử vì HTTP truyền dữ liệu và token qua mạng 
 
 1. Trên điện thoại, vào **Cài đặt → Giới thiệu điện thoại** và chạm **Số bản dựng** 7 lần để bật **Tùy chọn nhà phát triển**. Vị trí mục này tùy hãng. Trong **Tùy chọn nhà phát triển**, bật **Gỡ lỗi USB**. [Cách bật tùy chọn nhà phát triển](https://developer.android.com/studio/debug/dev-options)
 2. Cắm cáp dữ liệu, mở khóa máy và xác nhận hộp thoại **Cho phép gỡ lỗi USB** cho máy tính của bạn. Trên Windows, một số thiết bị cần trình điều khiển USB của hãng. [Kết nối thiết bị Android thật](https://developer.android.com/studio/run/device)
-3. Khởi động backend PHP ở cổng `8080` và chạy `adb -s ID_THIET_BI reverse tcp:8080 tcp:8080`. Trong Android Studio, mở `src/mobile/ourbudget/`, chọn điện thoại và thêm `--dart-define=API_BASE_URL=http://127.0.0.1:8080` vào đối số của cấu hình Flutter chạy `lib/main.dart`. [Chạy Flutter trong Android Studio](https://docs.flutter.dev/tools/android-studio)
+3. Khởi động backend PHP ở cổng `8080` và chạy `adb -s ID_THIET_BI reverse tcp:8080 tcp:8080`. Trong Android Studio, mở `src/mobile/`, chọn điện thoại và thêm `--dart-define=API_BASE_URL=http://127.0.0.1:8080` vào đối số của cấu hình Flutter chạy `lib/main.dart`. [Chạy Flutter trong Android Studio](https://docs.flutter.dev/tools/android-studio)
 
 Bạn cũng có thể chạy bằng PowerShell từ thư mục gốc repo. Thay `ID_THIET_BI` bằng mã điện thoại hiện trong kết quả `flutter devices`.
 
 ```powershell
-Set-Location .\src\mobile\ourbudget
+Set-Location .\src\mobile
 flutter devices
 adb -s ID_THIET_BI reverse tcp:8080 tcp:8080
 flutter run -d ID_THIET_BI --dart-define=API_BASE_URL=http://127.0.0.1:8080
@@ -75,7 +75,7 @@ Nếu muốn cài APK để gọi backend qua cáp, build với `flutter build a
 $adb = 'E:\app\android-studio-sdk\platform-tools\adb.exe'
 & $adb devices -l
 & $adb -s ID_THIET_BI reverse tcp:8080 tcp:8080
-& $adb -s ID_THIET_BI install -r .\src\mobile\ourbudget\build\app\outputs\flutter-apk\app-debug.apk
+& $adb -s ID_THIET_BI install -r .\src\mobile\build\app\outputs\flutter-apk\app-debug.apk
 ```
 
 Khi ADB báo `Success`, mở OurBudget trên điện thoại. Giữ kết nối USB và backend đang chạy trong lúc kiểm thử.
@@ -102,7 +102,7 @@ Dữ liệu mẫu nằm trong bộ nhớ. Giao dịch thử sẽ mất khi tiế
 
 ## Khởi động backend PHP
 
-Cấu hình thông tin kết nối PostgreSQL trong `src/backend/.env` theo [hướng dẫn backend](../backend/README.md). Từ thư mục gốc repo, chạy lệnh sau.
+Cấu hình thông tin kết nối PostgreSQL trong `src/backend/.env` theo [hướng dẫn backend](backend.md). Từ thư mục gốc repo, chạy lệnh sau.
 
 ```powershell
 php -d extension=pdo_pgsql -S 127.0.0.1:8080 -t src/backend/public src/backend/router.php

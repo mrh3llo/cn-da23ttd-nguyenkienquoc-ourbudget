@@ -52,7 +52,7 @@ Google Sign-In dùng OAuth hosted flow của Supabase; không đưa client secre
 | PHP syntax lint trên `SupabaseIdentity.php`, `AuthService.php`, `Environment.php`, `public/index.php` | **Đạt** ở lần chạy gần nhất; sau đó thêm điều kiện HTTPS vào `SupabaseIdentity.php` và lint lại **đạt**. |
 | Flutter analyze | **Đạt ở lần chạy trước** sau phần triển khai chính. Không chạy lại được trong lượt tổng kết này vì `flutter` không có trong PATH của shell hiện tại. |
 | Flutter unit/widget suite | **Đạt ở lần chạy trước** trước khi thêm `test/auth_widget_flow_test.dart`. Không chạy lại được do Flutter SDK không hiện diện trong PATH lượt này. Hai widget test mới vì thế **chưa được xác minh**. |
-| Android debug APK | **Build thành công ở lần chạy trước**, APK nằm tại `src/mobile/ourbudget/build/app/outputs/flutter-apk/app-debug.apk`. Không build lại được trong lượt tổng kết này. |
+| Android debug APK | **Build thành công ở lần chạy trước**, APK nằm tại `src/mobile/build/app/outputs/flutter-apk/app-debug.apk`. Không build lại được trong lượt tổng kết này. |
 | Integration test trên thiết bị | **Chưa chạy**: môi trường chỉ phát hiện Windows/Edge, không có Android emulator hoặc điện thoại. |
 | PHP kết nối PostgreSQL trực tiếp | **Chưa thể kiểm tra**: PHP thiếu extension `pdo_pgsql`. |
 | `git diff --check` | **Đạt**, không có lỗi whitespace; Git có cảnh báo chuẩn hóa LF/CRLF. |
@@ -76,7 +76,7 @@ Google Sign-In dùng OAuth hosted flow của Supabase; không đưa client secre
 
 **Backend:** `src/backend/config/example.php`, `src/backend/public/index.php`, `src/backend/src/AuthService.php`, `src/backend/src/Environment.php`, `src/backend/src/bootstrap.php`, mới `src/backend/src/SupabaseIdentity.php`.
 
-**Flutter:** `src/mobile/ourbudget/pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/app/ourbudget_app.dart`, `lib/features/auth/data/auth_repository.dart`, `lib/features/auth/presentation/auth_controller.dart`, `lib/features/auth/presentation/auth_page.dart`, `lib/features/profile/presentation/profile_page.dart`, Android `AndroidManifest.xml` và `gradle.properties`, iOS `Info.plist`, `test/auth_controller_test.dart`, `test/auth_branding_test.dart`, mới `test/auth_widget_flow_test.dart`, `integration_test/auth_flow_test.dart`.
+**Flutter:** `src/mobile/pubspec.yaml`, `pubspec.lock`, `lib/main.dart`, `lib/app/ourbudget_app.dart`, `lib/features/auth/data/auth_repository.dart`, `lib/features/auth/presentation/auth_controller.dart`, `lib/features/auth/presentation/auth_page.dart`, `lib/features/profile/presentation/profile_page.dart`, Android `AndroidManifest.xml` và `gradle.properties`, iOS `Info.plist`, `test/auth_controller_test.dart`, `test/auth_branding_test.dart`, mới `test/auth_widget_flow_test.dart`, `integration_test/auth_flow_test.dart`.
 
 **Supabase:** mới `src/supabase/migrations/20261123061525_auth_user_link.sql` (đã áp dụng lên dự án được kết nối).
 

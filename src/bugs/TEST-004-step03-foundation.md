@@ -39,7 +39,7 @@ API health chỉ đạt khi truy cập được schema đã migrate. Đường n
 
 ## Chưa nghiệm thu và giới hạn
 
-1. **ERD/PDM native:** các tệp người dùng đang sửa vẫn giữ nguyên đích cũ SAP SQL Anywhere 17. Khởi tạo PowerDesigner qua COM chưa thành công trong phiên này; chưa có bằng chứng mở/kiểm tra mô hình native. Đã xuất [model-reference.md](../database/model-reference.md) từ metadata 14 bảng thật để đối chiếu. SQL là nguồn triển khai; không sinh lại DDL từ PDM cũ. Đây là hạng mục còn lại của bước 03.
+1. **ERD/PDM native:** các tệp người dùng đang sửa vẫn giữ nguyên đích cũ SAP SQL Anywhere 17. Khởi tạo PowerDesigner qua COM chưa thành công trong phiên này; chưa có bằng chứng mở/kiểm tra mô hình native. Đã xuất `src/database/model-reference.md` của bản MySQL từ metadata 14 bảng thật để đối chiếu. SQL là nguồn triển khai; không sinh lại DDL từ PDM cũ. Đây là hạng mục còn lại của bước 03.
 2. **Google:** đã nhận Web client ID và đặt cấu hình mẫu. Chưa xác minh ID token, chữ ký/audience/issuer/expiry, SHA-1 debug/release hoặc luồng đăng nhập Google thật. Những ca này thuộc bước 04; chưa kết nối với Google để kiểm chứng OAuth Client do người dùng tạo.
 3. **Email:** chưa thử SMTP thật, xác minh tên miền gửi, deliverability hoặc Gmail. File `sent` chỉ nghĩa là ghi MIME thành công. SMTP là at-least-once, vẫn có thể trùng thư khi mất kết quả sau accept; có khoảng đua đổi địa chỉ sau bước kiểm tra cuối. Không tự gửi thư thật trong phiên này.
 4. **Nghiệp vụ:** Flutter vẫn dùng repository giả. API đăng ký/phiên, danh mục/ví, idempotency tạo giao dịch, số dư, ngân sách và báo cáo chưa được nối thực tế; hoàn thiện theo bước 04–09. Tính liên tục thứ tự ví 0..N−1 do service bước 05 bảo đảm; SQL mới chỉ chặn âm và trùng thứ tự hoạt động.
@@ -48,6 +48,6 @@ API health chỉ đạt khi truy cập được schema đã migrate. Đường n
 
 ## Tái lập và bước tiếp theo
 
-Theo [README backend](../backend/README.md), [README CSDL](../database/README.md) và [HTTP contract](../docs/http-api-contract.md). Mỗi lần chạy bộ kiểm thử CSDL dùng database `_test` mới, trống; không dùng hai database đã chứa kết quả thử để chạy lại. Các tiến trình MySQL/PHP phục vụ kiểm thử được dừng sau nghiệm thu, nên cần chạy server theo README khi thử tiếp.
+Theo [README backend](../docs/backend.md), `src/database/README.md` của bản MySQL và [HTTP contract](../docs/http-api-contract.md). Mỗi lần chạy bộ kiểm thử CSDL dùng database `_test` mới, trống; không dùng hai database đã chứa kết quả thử để chạy lại. Các tiến trình MySQL/PHP phục vụ kiểm thử được dừng sau nghiệm thu, nên cần chạy server theo README khi thử tiếp.
 
 Đồng bộ và mở kiểm tra ERD/PDM theo metadata trước khi đánh dấu toàn bộ bước 03 hoàn thành. Sau đó triển khai bước 04: session nội bộ, đăng ký/đăng nhập, Google token verification, xác minh email và các sự kiện auth. Tệp Word, thiết kế Figma và mô hình native không được chỉnh trong phần triển khai này. Không commit hoặc push trong phiên này.

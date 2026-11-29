@@ -35,11 +35,12 @@ final class FinanceDirectory
     {
         $type = $query['type'] ?? null;
         $prefix = $this->categoryPrefix($type);
+        $activeOnly = ($query['include_inactive'] ?? null) === '1' ? '' : 'is_active AND ';
         return $this->page(
             "SELECT {$prefix}_id::text AS id, {$prefix}_name AS name, {$prefix}_icon AS icon,
                     CAST(:type AS text) AS type, (users_id IS NULL) AS is_system
              FROM public.{$prefix}_categories
-             WHERE users_id IS NULL OR users_id = :owner ORDER BY {$prefix}_id",
+             WHERE {$activeOnly}(users_id IS NULL OR users_id = :owner) ORDER BY {$prefix}_id",
             ['type' => $type, 'owner' => $userId],
             $query
         );
@@ -67,8 +68,8 @@ final class FinanceDirectory
         $this->pdo->beginTransaction();
         try {
             // Serialize priority assignment, including when the account has no wallets.
-            $lock = $this->pdo->prepare('SELECT users_id FROM public.users WHERE users_id = ? FOR NO KEY UPDATE');
-            $lock->execute([$userId]);
+            $this->lockWalletOrder($userId);
+            $this->normalizePriorities($userId);
             $category = $this->pdo->prepare('SELECT 1 FROM public.wallet_categories WHERE walletcates_id = ? FOR KEY SHARE');
             $category->execute([$type]);
             if (!$category->fetchColumn()) {
@@ -110,6 +111,671 @@ final class FinanceDirectory
         );
         $insert->execute([$name, $userId]);
         return ['id' => $insert->fetchColumn()];
+    }
+
+    private function lockWalletOrder(int $userId): void
+    {
+        $stmt = $this->pdo->prepare('SELECT users_id FROM public.users WHERE users_id = ? FOR NO KEY UPDATE');
+        $stmt->execute([$userId]);
+        $this->pdo->exec('SET CONSTRAINTS public.wallets_active_priority_unique DEFERRED');
+    }
+
+    private function normalizePriorities(int $userId, ?int $defaultId = null): void
+    {
+        $stmt = $this->pdo->prepare(
+            'WITH ordered AS (
+                 SELECT wallets_id, row_number() OVER (
+                     ORDER BY (wallets_id = CAST(? AS bigint)) DESC, wallets_priority, wallets_id
+                 ) - 1 AS priority
+                 FROM public.wallets WHERE users_id = ? AND wallets_is_active = 1
+             )
+             UPDATE public.wallets w SET wallets_priority = ordered.priority
+             FROM ordered WHERE w.wallets_id = ordered.wallets_id
+                AND w.wallets_priority <> ordered.priority'
+        );
+        $stmt->execute([$defaultId, $userId]);
+    }
+
+    public function updateWallet(int $userId, array $input): array
+    {
+        $walletId = $input['id'] ?? null;
+        if (!is_string($walletId) && !is_int($walletId)) {
+            throw new ApiError(422, 'validation_failed', 'Thiếu định danh nguồn tiền.');
+        }
+        $walletIdStr = (string)$walletId;
+        if (!preg_match('/^[1-9][0-9]{0,18}$/D', $walletIdStr)) {
+            throw new ApiError(422, 'validation_failed', 'Định danh nguồn tiền không hợp lệ.');
+        }
+        $wId = (int)$walletIdStr;
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->lockWalletOrder($userId);
+            $wStmt = $this->pdo->prepare(
+                'SELECT w.wallets_id, w.wallets_name, w.walletcates_id, w.wallets_opening_balance,
+                        w.wallets_current_balance, w.wallets_priority, w.wallets_is_active
+                 FROM public.wallets w
+                 WHERE w.wallets_id = ? AND w.users_id = ?
+                 FOR UPDATE'
+            );
+            $wStmt->execute([$wId, $userId]);
+            $wallet = $wStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$wallet) {
+                throw new ApiError(404, 'not_found', 'Nguồn tiền không tồn tại.');
+            }
+
+            $fieldsToUpdate = [];
+            $params = [];
+
+            if (isset($input['name'])) {
+                $name = $this->name($input, 100);
+                $fieldsToUpdate[] = 'wallets_name = ?';
+                $params[] = $name;
+            }
+
+            if (isset($input['category_id'])) {
+                $type = (string)$input['category_id'];
+                if (!preg_match('/^[1-9][0-9]{0,18}$/D', $type)) {
+                    throw new ApiError(422, 'validation_failed', 'Loại nguồn tiền không hợp lệ.');
+                }
+                $cStmt = $this->pdo->prepare('SELECT 1 FROM public.wallet_categories WHERE walletcates_id = ? FOR KEY SHARE');
+                $cStmt->execute([$type]);
+                if (!$cStmt->fetchColumn()) {
+                    throw new ApiError(422, 'validation_failed', 'Loại nguồn tiền không tồn tại.');
+                }
+                $fieldsToUpdate[] = 'walletcates_id = ?';
+                $params[] = (int)$type;
+            }
+
+            if (isset($input['opening_balance'])) {
+                $bal = (string)$input['opening_balance'];
+                if (!preg_match('/^-?(0|[1-9][0-9]{0,18})$/D', $bal) || filter_var($bal, FILTER_VALIDATE_INT) === false) {
+                    throw new ApiError(422, 'validation_failed', 'Số dư đầu kỳ không hợp lệ.');
+                }
+                $fieldsToUpdate[] = 'wallets_opening_balance = ?';
+                $params[] = $bal;
+                $fieldsToUpdate[] = 'wallets_current_balance = wallets_current_balance::numeric + CAST(? AS numeric) - wallets_opening_balance';
+                $params[] = $bal;
+            }
+
+            $statusChanged = false;
+            if (isset($input['is_active'])) {
+                $isActive = $input['is_active'] ? 1 : 0;
+                $fieldsToUpdate[] = 'wallets_is_active = ?';
+                $params[] = $isActive;
+                $statusChanged = true;
+            }
+
+            if (!empty($fieldsToUpdate)) {
+                $params[] = $wId;
+                $params[] = $userId;
+                $upd = $this->pdo->prepare(
+                    'UPDATE public.wallets SET ' . implode(', ', $fieldsToUpdate) . ' WHERE wallets_id = ? AND users_id = ?'
+                );
+                $upd->execute($params);
+            }
+
+            if (!empty($input['is_default'])) {
+                $act = $this->pdo->prepare('UPDATE public.wallets SET wallets_is_active = 1 WHERE wallets_id = ? AND users_id = ?');
+                $act->execute([$wId, $userId]);
+
+                $this->normalizePriorities($userId, $wId);
+            } elseif ($statusChanged) {
+                $this->normalizePriorities($userId);
+            }
+
+            $this->pdo->commit();
+
+            $resStmt = $this->pdo->prepare(
+                'SELECT w.wallets_id::text AS id, w.wallets_name AS name,
+                        w.walletcates_id::text AS category_id, c.walletcates_name AS category_name,
+                        w.wallets_opening_balance::text AS opening_balance,
+                        w.wallets_current_balance::text AS current_balance,
+                        w.wallets_priority AS priority, (w.wallets_is_active = 1) AS is_active
+                 FROM public.wallets w
+                 JOIN public.wallet_categories c USING (walletcates_id)
+                 WHERE w.wallets_id = ? AND w.users_id = ?'
+            );
+            $resStmt->execute([$wId, $userId]);
+            return $resStmt->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function deleteWallet(int $userId, mixed $walletId): array
+    {
+        if (!is_string($walletId) && !is_int($walletId)) {
+            throw new ApiError(422, 'validation_failed', 'Thiếu định danh nguồn tiền.');
+        }
+        $walletIdStr = (string)$walletId;
+        if (!preg_match('/^[1-9][0-9]{0,18}$/D', $walletIdStr)) {
+            throw new ApiError(422, 'validation_failed', 'Định danh nguồn tiền không hợp lệ.');
+        }
+        $wId = (int)$walletIdStr;
+
+        $this->pdo->beginTransaction();
+        try {
+            $this->lockWalletOrder($userId);
+            $wStmt = $this->pdo->prepare(
+                'SELECT wallets_id, wallets_priority, wallets_is_active
+                 FROM public.wallets
+                 WHERE wallets_id = ? AND users_id = ?
+                 FOR UPDATE'
+            );
+            $wStmt->execute([$wId, $userId]);
+            $wallet = $wStmt->fetch(PDO::FETCH_ASSOC);
+            if (!$wallet) {
+                throw new ApiError(404, 'not_found', 'Nguồn tiền không tồn tại.');
+            }
+
+            $txStmt = $this->pdo->prepare(
+                'SELECT COUNT(*) FROM public.transactions WHERE wallets_id = ? OR destination_wallet_id = ?'
+            );
+            $txStmt->execute([$wId, $wId]);
+            $hasTx = (int)$txStmt->fetchColumn() > 0;
+
+            if ($hasTx) {
+                $deact = $this->pdo->prepare(
+                    'UPDATE public.wallets SET wallets_is_active = 0 WHERE wallets_id = ? AND users_id = ?'
+                );
+                $deact->execute([$wId, $userId]);
+                $this->normalizePriorities($userId);
+                $this->pdo->commit();
+                return ['deleted' => true, 'deactivated' => true, 'id' => $walletIdStr];
+            }
+
+            $del = $this->pdo->prepare('DELETE FROM public.wallets WHERE wallets_id = ? AND users_id = ?');
+            $del->execute([$wId, $userId]);
+            $this->normalizePriorities($userId);
+            $this->pdo->commit();
+            return ['deleted' => true, 'deactivated' => false, 'id' => $walletIdStr];
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    public function updateCategory(int $userId, array $input): array
+    {
+        $catId = $input['id'] ?? null;
+        if (!is_string($catId) && !is_int($catId)) {
+            throw new ApiError(422, 'validation_failed', 'Thiếu định danh danh mục.');
+        }
+        $catIdStr = (string)$catId;
+        if (!preg_match('/^[1-9][0-9]{0,18}$/D', $catIdStr)) {
+            throw new ApiError(422, 'validation_failed', 'Định danh danh mục không hợp lệ.');
+        }
+        $prefix = $this->categoryPrefix($input['type'] ?? null);
+        $name = $this->name($input, 150);
+
+        $stmt = $this->pdo->prepare("SELECT users_id FROM public.{$prefix}_categories WHERE {$prefix}_id = ?");
+        $stmt->execute([(int)$catIdStr]);
+        $owner = $stmt->fetchColumn();
+        if ($owner === false) {
+            throw new ApiError(404, 'not_found', 'Danh mục không tồn tại.');
+        }
+        if ($owner === null) {
+            throw new ApiError(403, 'forbidden', 'Không thể sửa danh mục hệ thống.');
+        }
+        if ((int)$owner !== $userId) {
+            throw new ApiError(404, 'not_found', 'Danh mục không tồn tại.');
+        }
+
+        $icon = isset($input['icon']) && is_string($input['icon']) ? trim($input['icon']) : null;
+        if ($icon !== null && (strlen($icon) > 150 || str_contains($icon, "\0"))) {
+            throw new ApiError(422, 'validation_failed', 'Biểu tượng không hợp lệ.');
+        }
+
+        if ($icon !== null) {
+            $upd = $this->pdo->prepare("UPDATE public.{$prefix}_categories SET {$prefix}_name = ?, {$prefix}_icon = ? WHERE {$prefix}_id = ? AND users_id = ?");
+            $upd->execute([$name, $icon, (int)$catIdStr, $userId]);
+        } else {
+            $upd = $this->pdo->prepare("UPDATE public.{$prefix}_categories SET {$prefix}_name = ? WHERE {$prefix}_id = ? AND users_id = ?");
+            $upd->execute([$name, (int)$catIdStr, $userId]);
+        }
+
+        return ['id' => $catIdStr, 'name' => $name, 'type' => $input['type'], 'is_system' => false];
+    }
+
+    public function deleteCategory(int $userId, array $input): array
+    {
+        $id = $this->positiveInteger($input['id'] ?? null, PHP_INT_MAX, 'id');
+        $prefix = $this->categoryPrefix($input['type'] ?? null);
+
+        $this->pdo->beginTransaction();
+        try {
+            $stmt = $this->pdo->prepare(
+                "SELECT users_id FROM public.{$prefix}_categories
+                 WHERE {$prefix}_id = ? AND is_active FOR UPDATE"
+            );
+            $stmt->execute([$id]);
+            $owner = $stmt->fetchColumn();
+            if ($owner === false || ($owner !== null && (int)$owner !== $userId)) {
+                throw new ApiError(404, 'not_found', 'Danh mục không tồn tại.');
+            }
+            if ($owner === null) {
+                throw new ApiError(403, 'forbidden', 'Không thể xóa danh mục hệ thống.');
+            }
+
+            $references = $this->pdo->prepare(
+                "SELECT EXISTS (SELECT 1 FROM public.transactions WHERE {$prefix}_id = ?)
+                      OR EXISTS (SELECT 1 FROM public.budgets WHERE {$prefix}_id = ?)"
+            );
+            $references->execute([$id, $id]);
+            $referenced = (bool)$references->fetchColumn();
+            $sql = $referenced
+                ? "UPDATE public.{$prefix}_categories SET is_active = false"
+                : "DELETE FROM public.{$prefix}_categories";
+            $stmt = $this->pdo->prepare($sql . " WHERE {$prefix}_id = ? AND users_id = ?");
+            $stmt->execute([$id, $userId]);
+            $this->pdo->commit();
+            return ['deleted' => true, 'deactivated' => $referenced, 'id' => (string)$id];
+        } catch (Throwable $error) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $error;
+        }
+    }
+
+    public function transactions(int $userId, array $query): array
+    {
+        $params = ['owner' => $userId];
+        $where = ['t.users_id = :owner'];
+
+        if (isset($query['wallet_id'])) {
+            $wId = $this->positiveInteger($query['wallet_id'], PHP_INT_MAX, 'wallet_id');
+            $where[] = '(t.wallets_id = :w_id OR t.destination_wallet_id = :w_id)';
+            $params['w_id'] = $wId;
+        }
+
+        $type = $query['type'] ?? null;
+        if ($type === 'income') {
+            $where[] = 't.income_id IS NOT NULL';
+        } elseif ($type === 'expense') {
+            $where[] = 't.outcome_id IS NOT NULL';
+        } elseif ($type === 'transfer') {
+            $where[] = 't.destination_wallet_id IS NOT NULL';
+        }
+
+        if ($type !== null && !in_array($type, ['income', 'expense', 'transfer'], true)) {
+            throw new ApiError(422, 'validation_failed', 'Loại giao dịch không hợp lệ.');
+        }
+        if (isset($query['category_id'])) {
+            $prefix = $this->categoryPrefix($type);
+            $where[] = "t.{$prefix}_id = :category_id";
+            $params['category_id'] = $this->positiveInteger($query['category_id'], PHP_INT_MAX, 'category_id');
+        }
+
+        foreach (['start_date' => '>= CAST(:start_date AS date)', 'end_date' => "< CAST(:end_date AS date) + INTERVAL '1 day'"] as $field => $condition) {
+            if (!isset($query[$field])) {
+                continue;
+            }
+            $date = $query[$field];
+            if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+                || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])) {
+                throw new ApiError(422, 'validation_failed', 'Ngày lọc không hợp lệ.');
+            }
+            $where[] = 't.transactions_occured_at ' . $condition;
+            $params[$field] = $date;
+        }
+        if (isset($params['start_date'], $params['end_date']) && $params['start_date'] > $params['end_date']) {
+            throw new ApiError(422, 'validation_failed', 'Khoảng ngày không hợp lệ.');
+        }
+
+        if (isset($query['search'])) {
+            if (!is_string($query['search']) || str_contains($query['search'], "\0")) {
+                throw new ApiError(422, 'validation_failed', 'Từ khóa tìm kiếm không hợp lệ.');
+            }
+            $search = trim($query['search']);
+            if ($search !== '') {
+                $where[] = '(t.transactions_note ILIKE :search OR i.income_name ILIKE :search OR o.outcome_name ILIKE :search)';
+                $params['search'] = '%' . $search . '%';
+            }
+        }
+
+        $sql = 'SELECT t.transactions_id::text AS id,
+                       t.wallets_id::text AS wallet_id,
+                       w.wallets_name AS wallet_name,
+                       t.destination_wallet_id::text AS destination_wallet_id,
+                       dw.wallets_name AS destination_wallet_name,
+                       COALESCE(i.income_name, o.outcome_name, \'Chuyển ví\') AS category,
+                       COALESCE(t.income_id::text, t.outcome_id::text) AS category_id,
+                       CASE WHEN t.income_id IS NOT NULL THEN \'income\'
+                            WHEN t.outcome_id IS NOT NULL THEN \'expense\' ELSE \'transfer\' END AS type,
+                       t.transactions_amount::text AS amount,
+                       COALESCE(t.transactions_note, \'\') AS note,
+                       to_char(t.transactions_occured_at, \'YYYY-MM-DD"T"HH24:MI:SS+07:00\') AS occurred_at
+                FROM public.transactions t
+                JOIN public.wallets w ON w.wallets_id = t.wallets_id
+                LEFT JOIN public.wallets dw ON dw.wallets_id = t.destination_wallet_id
+                LEFT JOIN public.income_categories i ON i.income_id = t.income_id
+                LEFT JOIN public.outcome_categories o ON o.outcome_id = t.outcome_id
+                WHERE ' . implode(' AND ', $where) . '
+                ORDER BY t.transactions_occured_at DESC, t.transactions_id DESC';
+
+        return $this->page($sql, $params, $query);
+    }
+
+    public function report(int $userId, array $query): array
+    {
+        $params = ['owner' => $userId];
+        foreach (['start_date', 'end_date'] as $field) {
+            $date = $query[$field] ?? null;
+            if (!is_string($date) || !preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $date, $parts)
+                || !checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1])) {
+                throw new ApiError(422, 'validation_failed', 'Ngày báo cáo không hợp lệ.');
+            }
+            $params[$field] = $date;
+        }
+        $start = new DateTimeImmutable($params['start_date']);
+        $end = new DateTimeImmutable($params['end_date']);
+        if ($end < $start || $start->diff($end)->days > 365) {
+            throw new ApiError(422, 'validation_failed', 'Chọn kỳ báo cáo tối đa 366 ngày.');
+        }
+        $walletFilter = '';
+        if (isset($query['wallet_id'])) {
+            $params['wallet_id'] = $this->positiveInteger($query['wallet_id'], 2147483647, 'wallet_id');
+            $walletFilter = 'AND t.wallets_id = :wallet_id';
+        }
+        $stmt = $this->pdo->prepare(
+            "WITH period AS (
+                 SELECT CAST(:start_date AS date) AS starts, CAST(:end_date AS date) AS ends
+             ), entries AS (
+                 SELECT t.outcome_id, t.transactions_occured_at,
+                        GREATEST(t.transactions_amount::numeric, 0) AS income,
+                        GREATEST(-(t.transactions_amount::numeric), 0) AS expense
+                 FROM public.transactions t CROSS JOIN period p
+                 WHERE t.users_id = :owner AND t.destination_wallet_id IS NULL
+                     AND t.transactions_occured_at >= p.starts::timestamp
+                     AND t.transactions_occured_at < p.ends::timestamp + INTERVAL '1 day'
+                     {$walletFilter}
+             ), category_totals AS (
+                 SELECT outcome_id, SUM(expense) AS expense FROM entries
+                 WHERE outcome_id IS NOT NULL GROUP BY outcome_id
+             ), weekly_totals AS (
+                 SELECT date_trunc('week', transactions_occured_at) AS monday,
+                        SUM(income) AS income, SUM(expense) AS expense
+                 FROM entries GROUP BY 1
+             )
+             SELECT jsonb_build_object(
+                 'income', COALESCE(SUM(income), 0)::text,
+                 'expense', COALESCE(SUM(expense), 0)::text,
+                 'has_transactions', COUNT(*) > 0,
+                 'categories', COALESCE((
+                     SELECT jsonb_agg(jsonb_build_object(
+                         'id', c.outcome_id::text, 'name', c.outcome_name, 'expense', totals.expense::text
+                     ) ORDER BY totals.expense DESC, c.outcome_id)
+                     FROM category_totals totals JOIN public.outcome_categories c USING (outcome_id)
+                 ), '[]'::jsonb),
+                 'weeks', (
+                     SELECT jsonb_agg(jsonb_build_object(
+                         'week_start', to_char(week.monday, 'YYYY-MM-DD'),
+                         'income', COALESCE(totals.income, 0)::text,
+                         'expense', COALESCE(totals.expense, 0)::text
+                     ) ORDER BY week.monday)
+                     FROM period p CROSS JOIN LATERAL generate_series(
+                         date_trunc('week', p.starts::timestamp),
+                         date_trunc('week', p.ends::timestamp), INTERVAL '1 week'
+                     ) week(monday)
+                     LEFT JOIN weekly_totals totals USING (monday)
+                 )
+             ) FROM entries"
+        );
+        $stmt->execute($params);
+        return json_decode($stmt->fetchColumn(), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public function budgets(int $userId, array $query): array
+    {
+        return $this->page(
+            "SELECT b.budgets_id::text AS id, b.outcome_id::text AS category_id,
+                    COALESCE(c.outcome_name, 'Tổng chi tiêu') AS name,
+                    b.budgets_period AS period, to_char(b.budgets_start, 'YYYY-MM-DD') AS start_date,
+                    to_char(b.budgets_end, 'YYYY-MM-DD') AS end_date,
+                    b.budgets_amount_limit::text AS amount_limit,
+                    usage.spent::text AS spent,
+                    (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
+                        BETWEEN b.budgets_start AND b.budgets_end AS is_current
+             FROM public.budgets b
+             LEFT JOIN public.outcome_categories c ON c.outcome_id = b.outcome_id
+                 AND (c.users_id IS NULL OR c.users_id = b.users_id)
+             CROSS JOIN LATERAL (
+                 SELECT COALESCE(SUM(-(t.transactions_amount::numeric)), 0) AS spent
+                 FROM public.transactions t
+                 WHERE t.users_id = b.users_id AND t.outcome_id IS NOT NULL
+                     AND t.destination_wallet_id IS NULL AND t.transactions_amount < 0
+                     AND t.transactions_occured_at >= b.budgets_start::timestamp
+                     AND t.transactions_occured_at < b.budgets_end::timestamp + INTERVAL '1 day'
+                     AND (b.outcome_id IS NULL OR t.outcome_id = b.outcome_id)
+             ) usage
+             WHERE b.users_id = :owner AND b.income_id IS NULL
+                 AND (b.outcome_id IS NULL OR c.outcome_id IS NOT NULL)
+             ORDER BY is_current DESC, (b.outcome_id IS NULL) DESC,
+                 b.budgets_end ASC, b.budgets_start DESC, b.budgets_id ASC",
+            ['owner' => $userId],
+            $query
+        );
+    }
+
+    public function createTransaction(int $userId, array $input, ?string $idempotencyKey = null, bool $transfer = false): array
+    {
+        if (($transfer && $idempotencyKey === null)
+            || ($idempotencyKey !== null && !preg_match('/^[ -~]{1,128}$/D', $idempotencyKey))) {
+            throw new ApiError(422, 'validation_failed', 'Idempotency-Key không hợp lệ.');
+        }
+
+        $this->pdo->beginTransaction();
+        try {
+            if ($idempotencyKey !== null) {
+                $lock = $this->pdo->prepare('SELECT pg_advisory_xact_lock(hashtextextended(?, 0))');
+                $lock->execute(["ourbudget:transaction:{$userId}:{$idempotencyKey}"]);
+                $canonical = $input;
+                ksort($canonical);
+                $requestHash = hash('sha256', ($transfer ? 'transfer:' : '') . json_encode($canonical, JSON_THROW_ON_ERROR));
+                $stmt = $this->pdo->prepare(
+                    'SELECT transactions_request_hash AS request_hash, transactions_create_response AS response
+                     FROM public.transactions WHERE users_id = ? AND transactions_idempotency_key = ?'
+                );
+                $stmt->execute([$userId, $idempotencyKey]);
+                $stored = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($stored !== false) {
+                    $response = $this->replayTransaction($userId, $stored, $requestHash);
+                    $this->pdo->commit();
+                    return $response;
+                }
+
+                // Preserve previously acknowledged keys during migration from local storage.
+                $legacy = config()['runtime_directory'] . '/idempotency/'
+                    . hash('sha256', $userId . ':' . $idempotencyKey) . '.json';
+                if (!$transfer && is_file($legacy)) {
+                    $stored = json_decode(file_get_contents($legacy) ?: '', true);
+                    if (!isset($stored['request_hash'], $stored['response'])) {
+                        throw new ApiError(503, 'service_unavailable', 'Chưa xác định được kết quả giao dịch cũ.');
+                    }
+                    $stored['response'] = json_encode($stored['response'], JSON_THROW_ON_ERROR);
+                    $response = $this->replayTransaction(
+                        $userId, $stored, hash('sha256', json_encode($input, JSON_THROW_ON_ERROR))
+                    );
+                    $this->storeTransactionResponse($userId, $idempotencyKey, $requestHash, $response);
+                    $this->pdo->commit();
+                    return $response;
+                }
+            }
+
+            $walletId = $this->positiveInteger($input['wallet_id'] ?? null, PHP_INT_MAX, 'wallet_id');
+            $amount = $input['amount'] ?? null;
+            if (!is_string($amount) || !preg_match('/^-?[1-9][0-9]{0,18}$/D', $amount)
+                || filter_var($amount, FILTER_VALIDATE_INT) === false) {
+                throw new ApiError(422, 'validation_failed', 'Số tiền phải là chuỗi số nguyên khác 0.');
+            }
+            $type = $transfer ? 'transfer' : ($input['type'] ?? ($amount[0] === '-' ? 'expense' : 'income'));
+            $prefix = $transfer ? null : $this->categoryPrefix($type);
+            if (($amount[0] === '-') !== ($type === 'expense')) {
+                throw new ApiError(422, 'validation_failed', 'Dấu số tiền không khớp loại giao dịch.');
+            }
+            $destination = $transfer
+                ? $this->positiveInteger($input['destination_wallet_id'] ?? null, PHP_INT_MAX, 'destination_wallet_id')
+                : null;
+            if ($transfer && $destination === $walletId) {
+                throw new ApiError(422, 'validation_failed', 'Chọn hai nguồn tiền khác nhau.');
+            }
+            $categoryId = !$transfer && isset($input['category_id'])
+                ? $this->positiveInteger($input['category_id'], PHP_INT_MAX, 'category_id')
+                : null;
+            $category = $input['category'] ?? null;
+            if (!$transfer && $categoryId === null && (!is_string($category) || trim($category) === '')) {
+                throw new ApiError(422, 'validation_failed', 'Vui lòng chọn danh mục.');
+            }
+
+            $occurredAt = $input['occurred_at'] ?? null;
+            $timezone = new DateTimeZone('Asia/Ho_Chi_Minh');
+            try {
+                if ($occurredAt !== null && (!is_string($occurredAt)
+                    || !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/D', $occurredAt))) {
+                    throw new InvalidArgumentException();
+                }
+                $date = new DateTimeImmutable($occurredAt ?? 'now', $timezone);
+                if (DateTimeImmutable::getLastErrors() !== false) {
+                    throw new InvalidArgumentException();
+                }
+                $date = $date->setTimezone($timezone);
+            } catch (Throwable) {
+                throw new ApiError(422, 'validation_failed', 'Thời gian giao dịch không hợp lệ.');
+            }
+            $note = $input['note'] ?? '';
+            if (!is_string($note) || preg_match_all('/./us', $note) > 500 || str_contains($note, "\0")) {
+                throw new ApiError(422, 'validation_failed', 'Ghi chú tối đa 500 ký tự.');
+            }
+            $note = trim($note);
+
+            $wallet = $this->pdo->prepare(
+                'SELECT wallets_id, wallets_name FROM public.wallets WHERE wallets_id IN (?, ?) AND users_id = ?
+                    AND wallets_is_active = 1 ORDER BY wallets_id FOR UPDATE'
+            );
+            $wallet->execute([$walletId, $destination ?? $walletId, $userId]);
+            $walletNames = $wallet->fetchAll(PDO::FETCH_KEY_PAIR);
+            if (count($walletNames) !== ($transfer ? 2 : 1)) {
+                throw new ApiError(422, 'validation_failed', 'Nguồn tiền không tồn tại hoặc đã ngừng hoạt động.');
+            }
+            $walletName = $walletNames[$walletId];
+
+            $chosen = ['id' => null, 'name' => 'Chuyển ví'];
+            if (!$transfer) {
+            $selector = $categoryId === null
+                ? "lower({$prefix}_name) = lower(?)"
+                : "{$prefix}_id = ?";
+            $categoryStmt = $this->pdo->prepare(
+                "SELECT {$prefix}_id::text AS id, {$prefix}_name AS name
+                 FROM public.{$prefix}_categories
+                 WHERE {$selector} AND is_active AND (users_id IS NULL OR users_id = ?)
+                 ORDER BY users_id NULLS LAST, {$prefix}_id LIMIT 1 FOR SHARE"
+            );
+            $categoryStmt->execute([$categoryId ?? trim($category), $userId]);
+            $chosen = $categoryStmt->fetch(PDO::FETCH_ASSOC);
+            if ($chosen === false) {
+                throw new ApiError(422, 'validation_failed', 'Danh mục không tồn tại hoặc đã ngừng hoạt động.');
+            }
+            }
+            $balance = $this->pdo->prepare(
+                'UPDATE public.wallets SET wallets_current_balance = wallets_current_balance + CAST(? AS bigint)
+                 WHERE wallets_id = ? AND users_id = ? RETURNING wallets_current_balance::text'
+            );
+            $balance->execute([$transfer ? '-' . $amount : $amount, $walletId, $userId]);
+            $newBalance = $balance->fetchColumn();
+            if ($transfer) {
+                $balance->execute([$amount, $destination, $userId]);
+                $destinationBalance = $balance->fetchColumn();
+            }
+            $transaction = $this->pdo->prepare(
+                'INSERT INTO public.transactions (users_id, wallets_id, destination_wallet_id, income_id, outcome_id,
+                        transactions_amount, transactions_occured_at, transactions_note)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING transactions_id::text'
+            );
+            $transaction->execute([
+                $userId, $walletId, $destination,
+                $type === 'income' ? $chosen['id'] : null,
+                $type === 'expense' ? $chosen['id'] : null,
+                $amount, $date->format('Y-m-d H:i:s'), $note,
+            ]);
+            $txId = $transaction->fetchColumn();
+            $response = [
+                'id' => $txId,
+                'wallet_id' => (string)$walletId,
+                'wallet_name' => $walletName,
+                'type' => $type,
+                'category' => $chosen['name'],
+                'category_id' => $chosen['id'],
+                'amount' => $amount,
+                'occurred_at' => $date->format(DateTime::ATOM),
+                'note' => $note,
+                'wallet_current_balance' => $newBalance,
+            ];
+            if ($transfer) {
+                $response['destination_wallet_id'] = (string)$destination;
+                $response['destination_wallet_name'] = $walletNames[$destination];
+                $response['destination_wallet_current_balance'] = $destinationBalance;
+            }
+            if ($idempotencyKey !== null) {
+                $this->storeTransactionResponse($userId, $idempotencyKey, $requestHash, $response);
+            }
+            $this->pdo->commit();
+        } catch (Throwable $error) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            if ($error instanceof PDOException && (string)$error->getCode() === '22003') {
+                throw new ApiError(422, 'validation_failed', 'Số dư vượt giới hạn lưu trữ.');
+            }
+            throw $error;
+        }
+
+        if (!$transfer) try {
+            MailQueue::enqueue($this->pdo, $userId, 'tx_' . $txId, 'transaction.created', [
+                'transaction_id' => $txId,
+                'amount' => $amount,
+                'wallet_name' => $walletName,
+                'category' => $chosen['name'],
+            ]);
+        } catch (Throwable) {}
+        return $response;
+    }
+
+    private function replayTransaction(int $userId, array $stored, string $requestHash): array
+    {
+        if (!hash_equals($stored['request_hash'], $requestHash)) {
+            throw new ApiError(409, 'conflict', 'Khóa Idempotency-Key đã được sử dụng với nội dung khác.');
+        }
+        $response = json_decode($stored['response'], true, flags: JSON_THROW_ON_ERROR);
+        $stmt = $this->pdo->prepare(
+            'SELECT wallets_id, wallets_current_balance::text FROM public.wallets
+             WHERE wallets_id IN (?, ?) AND users_id = ?'
+        );
+        $stmt->execute([$response['wallet_id'], $response['destination_wallet_id'] ?? $response['wallet_id'], $userId]);
+        $balances = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+        foreach (['wallet', 'destination_wallet'] as $field) {
+            $id = $response[$field . '_id'] ?? null;
+            if ($id !== null && isset($balances[$id])) {
+                $response[$field . '_current_balance'] = $balances[$id];
+            }
+        }
+        return $response;
+    }
+
+    private function storeTransactionResponse(int $userId, string $key, string $hash, array $response): void
+    {
+        $stmt = $this->pdo->prepare(
+            'UPDATE public.transactions SET transactions_idempotency_key = ?, transactions_request_hash = ?,
+                transactions_create_response = ?
+             WHERE users_id = ? AND transactions_id = ?'
+        );
+        $stmt->execute([$key, $hash, json_encode($response, JSON_THROW_ON_ERROR), $userId, $response['id']]);
     }
 
     private function name(array $input, int $max): string

@@ -40,14 +40,14 @@ Migration 007 chỉ dành cho schema bảy bảng v006. Nó chặn toàn bộ AL
 | Flutter kiểm thử | test/auth_branding_test.dart, transfer_test.dart, widget_test.dart; integration_test/backend_connection_test.dart |
 | Tài nguyên | assets/icons/*.png, 4.0x/our-budget-wordmark.png, our-budget-icon.svg; Android mipmap/drawable adaptive và AndroidManifest.xml |
 | iOS | Khung ios/ từ Flutter SDK, Runner/Info.plist, AppIcon catalog và PNG; analysis_options.yaml tự thêm loại trừ ios |
-| Tạo lại thương hiệu | mobile/ourbudget/tool/generate_brand_assets.py, requirements-brand.txt, BRANDING.md |
+| Tạo lại thương hiệu | mobile/tool/generate_brand_assets.py, requirements-brand.txt, BRANDING.md |
 | Tài liệu | database/README.md, schema-explained.md, INFINITYFREE.md; docs/final-system-architecture.md, implementation-roadmap.md, http-api-contract.md và các tham chiếu tên cột liên quan |
 
 Working tree đã có nhiều thay đổi từ phiên trước; bảng này mô tả phạm vi phiên hiện tại, không coi toàn bộ git diff là thay đổi mới.
 
 ## 4. Triển khai InfinityFree
 
-Xem [hướng dẫn chi tiết](../database/INFINITYFREE.md). Database trống: chọn đúng database trong phpMyAdmin, import 001 rồi 002; không import seed demo 003. Database cũ: chỉ dùng 007 khi đúng baseline và preflight đạt; không chồng schema mới lên dữ liệu hiện có.
+Xem hướng dẫn MySQL cũ tại `src/database/INFINITYFREE.md`. Database trống: chọn đúng database trong phpMyAdmin, import 001 rồi 002; không import seed demo 003. Database cũ: chỉ dùng 007 khi đúng baseline và preflight đạt; không chồng schema mới lên dữ liệu hiện có.
 
 `.env` đã điền host/port/database/username được cung cấp; mật khẩu vẫn là `<INSERT_DATABASE_PASSWORD>`. Parser đọc nguyên văn, không nội suy/chạy lệnh. Biến DB_* của tiến trình ưu tiên cao nhất, sau đó OURBUDGET_DB_* để tương thích kiểm thử, rồi .env, rồi config cũ. Placeholder bị từ chối trước khi kết nối. `.env` không nằm trong Git hoặc Flutter assets.
 

@@ -6,7 +6,7 @@
 
 | Thông tin | Giá trị hoặc cách lấy |
 | --- | --- |
-| Android package/application ID | Hiện là `com.ourbudget.ourbudget` trong `src/mobile/ourbudget/android/app/build.gradle.kts`; kiểm tra lại nếu đổi trước khi đăng ký OAuth |
+| Android package/application ID | Hiện là `com.ourbudget.ourbudget` trong `src/mobile/android/app/build.gradle.kts`; kiểm tra lại nếu đổi trước khi đăng ký OAuth |
 | Chứng chỉ ký | SHA-1 của debug, release và Google Play App Signing nếu phân phối qua Play |
 | Google Cloud project | Một project phát triển riêng cho OurBudget, do bạn quản lý |
 | Email hỗ trợ và developer contact | Email bạn kiểm soát |
@@ -30,7 +30,7 @@ Từ **Clients → Create client**, chọn loại **Android**, nhập package ch
 Khi môi trường Gradle đã sẵn sàng, lấy fingerprint từ terminal trong Android Studio tại thư mục Android của dự án:
 
 ```powershell
-cd src/mobile/ourbudget/android
+cd src/mobile/android
 .\gradlew.bat signingReport
 ```
 
@@ -98,4 +98,4 @@ Android package: com.ourbudget.ourbudget. Web client ID: 171608086306-eov7trctri
 
 Người gửi và nhận thử được tác giả chọn là quocmrh3llo@gmail.com. Service account không có hộp thư Gmail cá nhân. Dùng smtp.gmail.com:587, TLS, username là Gmail và App Password trong backend/config/local.php. Không đưa mật khẩu vào chat/Git. Gmail đã chấp nhận thư kiểm tra trong phiên này; việc thư vào Inbox cần người nhận xác nhận.
 
-App dùng mã 64 ký tự trong email để xác minh/reset, không cần URL HTTPS công khai ở bước thử cục bộ. Chạy php src/backend/bin/mail-worker.php; cần Task Scheduler/cron để xử lý tự động lâu dài. Hash mã và danh tính Google nằm trong users, không có bảng bổ sung. [Backend](../backend/README.md) mô tả giới hạn queue.
+App dùng mã 64 ký tự trong email để xác minh/reset, không cần URL HTTPS công khai ở bước thử cục bộ. Chạy php src/backend/bin/mail-worker.php; cần Task Scheduler/cron để xử lý tự động lâu dài. Hash mã và danh tính Google nằm trong users, không có bảng bổ sung. [Backend](backend.md) mô tả giới hạn queue.

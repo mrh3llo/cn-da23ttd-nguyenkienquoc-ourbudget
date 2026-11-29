@@ -7,7 +7,7 @@
 
 ## 1. Dự án trong Android Studio
 
-Đặt dự án tại `src/mobile/ourbudget/`. Trong Android Studio, mở thư mục có `pubspec.yaml` như dự án Flutter. Thư mục `android/` chứa cấu hình Gradle, manifest và phần tích hợp Android. Mã giao diện và nghiệp vụ phía ứng dụng nằm trong `lib/`. Thiết lập Flutter SDK, plugin Flutter/Dart, Android SDK và thiết bị giả lập hoặc thiết bị thật. Kiểm tra môi trường bằng `flutter doctor` và chọn thiết bị trong cấu hình chạy Flutter. [Hướng dẫn Flutter trong Android Studio](https://docs.flutter.dev/tools/android-studio)
+Đặt dự án tại `src/mobile/`. Trong Android Studio, mở thư mục có `pubspec.yaml` như dự án Flutter. Thư mục `android/` chứa cấu hình Gradle, manifest và phần tích hợp Android. Mã giao diện và nghiệp vụ phía ứng dụng nằm trong `lib/`. Thiết lập Flutter SDK, plugin Flutter/Dart, Android SDK và thiết bị giả lập hoặc thiết bị thật. Kiểm tra môi trường bằng `flutter doctor` và chọn thiết bị trong cấu hình chạy Flutter. [Hướng dẫn Flutter trong Android Studio](https://docs.flutter.dev/tools/android-studio)
 
 | Đường dẫn trong dự án | Trách nhiệm |
 | --- | --- |
@@ -27,7 +27,7 @@ Dùng một cấu hình `API_BASE_URL` theo môi trường qua tham số `--dart
 
 ## 2. Hiện thực hóa giao diện Figma
 
-Đối chiếu diện mạo trên trang **Detail Themes**, các nhánh tương tác trên **Wireframes** và thành phần dùng lại trên **Component Library**. Dùng quy chuẩn giao diện để triển khai token, còn kiến trúc đã chốt quyết định nguồn dữ liệu, quy tắc tiền và trạng thái nghiệp vụ. Khung 390 × 844 là mốc so sánh bố cục. Dùng kích thước logic, vùng an toàn và bố cục cuộn để chạy được khi mở bàn phím, tăng cỡ chữ hoặc dùng thiết bị hẹp. Dữ liệu minh họa trong prototype chỉ dùng cho thử nghiệm giao diện. Các thông số chính bên dưới có thể dùng khi bản quy chuẩn cục bộ chưa có trong checkout. [Figma Our Budget](https://www.figma.com/design/PYUVQbAKdYyTAcvQGcxzfg/Our-Budget?node-id=2-45) · [Quy chuẩn giao diện Flutter cục bộ](../../agent/rules/DESIGN%20SYSTEM%20RULES%20FOR%20AGENT.md) · [Bản mẫu trong repo](../dgr/wireframes-figma/README.md)
+Đối chiếu diện mạo trên trang **Detail Themes**, các nhánh tương tác trên **Wireframes** và thành phần dùng lại trên **Component Library**. Dùng quy chuẩn giao diện để triển khai token, còn kiến trúc đã chốt quyết định nguồn dữ liệu, quy tắc tiền và trạng thái nghiệp vụ. Khung 390 × 844 là mốc so sánh bố cục. Dùng kích thước logic, vùng an toàn và bố cục cuộn để chạy được khi mở bàn phím, tăng cỡ chữ hoặc dùng thiết bị hẹp. Dữ liệu minh họa trong prototype chỉ dùng cho thử nghiệm giao diện. Các thông số chính bên dưới có thể dùng khi bản quy chuẩn cục bộ chưa có trong checkout. [Figma Our Budget](https://www.figma.com/design/PYUVQbAKdYyTAcvQGcxzfg/Our-Budget?node-id=2-45) · [Bản mẫu trong repo](../dgr/wireframes-figma/figma-wireframes.md)
 
 ### Token và thành phần dùng chung
 

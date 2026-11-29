@@ -30,7 +30,7 @@ Mở PowerShell khác, bật USB debugging và kết nối điện thoại. Dùn
 
 ```powershell
 adb reverse tcp:8080 tcp:8080
-adb install -r src/mobile/ourbudget/build/app/outputs/flutter-apk/app-debug.apk
+adb install -r src/mobile/build/app/outputs/flutter-apk/app-debug.apk
 ```
 
 Với API đã triển khai trên máy chủ, build với `--dart-define=API_BASE_URL=<địa chỉ HTTPS của backend PHP>`. Điện thoại gọi API PHP để quản lý ví và danh mục.

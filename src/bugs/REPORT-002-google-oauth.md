@@ -18,12 +18,12 @@ Việc xử lý callback đã có sẵn trong SDK và được bật tường mi
 
 ## Thay đổi mã nguồn
 
-- `src/mobile/ourbudget/lib/features/auth/data/auth_repository.dart`: thay callback bằng `com.ourbudget.ourbudget://auth-callback`; mở Google sign-in và liên kết Google bằng trình duyệt ngoài.
-- `src/mobile/ourbudget/lib/main.dart`: bật rõ `detectSessionInUri` trong khi giữ PKCE và secure storage.
-- `src/mobile/ourbudget/android/app/src/main/AndroidManifest.xml`: intent filter nhận scheme mới và host `auth-callback`; applicationId vẫn là `com.ourbudget.ourbudget`.
-- `src/mobile/ourbudget/ios/Runner/Info.plist`: URL scheme đồng bộ với Android và Dart.
-- `src/mobile/ourbudget/test/auth_controller_test.dart`: kiểm tra callback chuẩn; các ca controller hiện hữu kiểm tra callback đăng nhập, hủy Google, đăng xuất, khôi phục phiên và đăng nhập email/mật khẩu bằng gateway giả.
-- `src/mobile/ourbudget/test/auth_widget_flow_test.dart`: kiểm tra màn hình đăng nhập khi chưa xác thực, màn hình chính sau callback sign-in và quay lại đăng nhập sau logout.
+- `src/mobile/lib/features/auth/data/auth_repository.dart`: thay callback bằng `com.ourbudget.ourbudget://auth-callback`; mở Google sign-in và liên kết Google bằng trình duyệt ngoài.
+- `src/mobile/lib/main.dart`: bật rõ `detectSessionInUri` trong khi giữ PKCE và secure storage.
+- `src/mobile/android/app/src/main/AndroidManifest.xml`: intent filter nhận scheme mới và host `auth-callback`; applicationId vẫn là `com.ourbudget.ourbudget`.
+- `src/mobile/ios/Runner/Info.plist`: URL scheme đồng bộ với Android và Dart.
+- `src/mobile/test/auth_controller_test.dart`: kiểm tra callback chuẩn; các ca controller hiện hữu kiểm tra callback đăng nhập, hủy Google, đăng xuất, khôi phục phiên và đăng nhập email/mật khẩu bằng gateway giả.
+- `src/mobile/test/auth_widget_flow_test.dart`: kiểm tra màn hình đăng nhập khi chưa xác thực, màn hình chính sau callback sign-in và quay lại đăng nhập sau logout.
 
 ## Cấu hình Dashboard bắt buộc
 
@@ -60,7 +60,7 @@ https://ohztwpsabwfhovrcvxnq.supabase.co/auth/v1/callback
 | `flutter test test/auth_branding_test.dart` | Đạt |
 | `flutter test` toàn bộ | Đạt. Hai widget test cũng chạy qua; assertion ban đầu đếm cả tiêu đề và nút cùng nhãn đã được đổi sang kiểm tra widget màn hình. |
 | `flutter analyze --no-pub` | Đạt, không có lỗi phân tích |
-| `flutter build apk --debug` | Đạt; APK được tạo tại `src/mobile/ourbudget/build/app/outputs/flutter-apk/app-debug.apk` |
+| `flutter build apk --debug` | Đạt; APK được tạo tại `src/mobile/build/app/outputs/flutter-apk/app-debug.apk` |
 | OAuth thật, đổi code và khôi phục phiên trên điện thoại | Chưa kiểm chứng; không có thiết bị Android/iOS khả dụng trong phiên này |
 | Supabase Dashboard Google/URL settings | Chưa đọc được từ phiên này; phải cập nhật và xác minh thủ công theo bảng trên |
 
@@ -73,7 +73,7 @@ Do không chạy trên thiết bị và chưa xác nhận Dashboard, **chưa k�
 3. Cài bản APK mới, vì bản đã cài trước đó đăng ký scheme cũ:
 
    ```powershell
-   adb install -r src/mobile/ourbudget/build/app/outputs/flutter-apk/app-debug.apk
+   adb install -r src/mobile/build/app/outputs/flutter-apk/app-debug.apk
    ```
 
 4. Nhấn **Tiếp tục với Google**, chọn tài khoản và chấp thuận. Trình duyệt phải đóng/chuyển về OurBudget, ứng dụng hiện màn hình chính đã xác thực; không còn mở localhost.

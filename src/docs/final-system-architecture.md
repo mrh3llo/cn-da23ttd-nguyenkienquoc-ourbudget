@@ -1,13 +1,13 @@
 # Kiến trúc hệ thống OurBudget
-Cập nhật triển khai 22/11/2026: ứng dụng hiện dùng Supabase PostgreSQL qua API PHP. Các mô tả MySQL phía dưới phản ánh báo cáo hoặc phương án ban đầu; xem [ghi chú chuyển đổi](supabase-migration.md) và [hướng dẫn Supabase](../supabase/SUPABASE.md).
+Cập nhật triển khai 22/11/2026: ứng dụng hiện dùng Supabase PostgreSQL qua API PHP. Các mô tả MySQL phía dưới phản ánh báo cáo hoặc phương án ban đầu; xem [ghi chú chuyển đổi](supabase-migration.md) và [hướng dẫn Supabase](supabase-deployment.md).
 
-**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ ngoại lệ đã duyệt tại [chuyển CSDL sang Supabase PostgreSQL](../supabase/SUPABASE.md). các migration PostgreSQL trong `src/supabase/migrations` là nguồn schema triển khai; chưa áp dụng CSDL cá nhân.
+**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ ngoại lệ đã duyệt tại [chuyển CSDL sang Supabase PostgreSQL](supabase-deployment.md). các migration PostgreSQL trong `src/supabase/migrations` là nguồn schema triển khai; chưa áp dụng CSDL cá nhân.
 
 Bản chốt thiết kế cho OurBudget trên Android. Phiên bản đầu bao phủ UC1–UC24, gồm tài khoản, nguồn tiền nhập thủ công, danh mục thu/chi, giao dịch, ngân sách và báo cáo. Ảnh hóa đơn thuộc hướng phát triển sau phiên bản đầu. Ví điện tử và tài khoản ngân hàng được theo dõi như nguồn tiền nhập thủ công, độc lập với hệ thống của tổ chức cung cấp dịch vụ.
 
 ## Đối chiếu với báo cáo đề tài
 
-Kiến trúc đề xuất tương thích với nền tảng công nghệ và phạm vi nghiệp vụ chính trong bản Word. Các khác biệt nằm ở hợp đồng API, quy ước dữ liệu và mức chi tiết của đặc tả. Bảng dưới đây ghi rõ phần báo cáo đã có và các điểm cần đồng bộ theo bản chốt. [Bản Word](../../thesis/doc/2.%20Báo%20cáo%20đề%20tài.docx) · [Bản đề xuất](system-architecture.md) · [Đặc tả use-case](use-case-diagram.md)
+Kiến trúc đề xuất tương thích với nền tảng công nghệ và phạm vi nghiệp vụ chính trong bản Word. Các khác biệt nằm ở hợp đồng API, quy ước dữ liệu và mức chi tiết của đặc tả. Bảng dưới đây ghi rõ phần báo cáo đã có và các điểm cần đồng bộ theo bản chốt. [Bản Word](../../thesis/doc/2.2.%20Báo%20cáo%20đề%20tài%20-%20CSDL%20PostgreSQL.docx) · [Bản đề xuất](system-architecture.md) · [Đặc tả use-case](use-case-diagram.md)
 
 | Nội dung | Đối chiếu với bản Word | Nội dung cần đồng bộ |
 | --- | --- | --- |
@@ -79,10 +79,10 @@ PHP ghi queue tệp sau commit, worker khóa tệp và kiểm tra lại người
 
 ### Điều kiện triển khai
 
-ERD và PDM đích MySQL cần thể hiện các khóa ngoại, chỉ mục, quan hệ tài khoản, phiên đăng nhập, khôi phục mật khẩu và chống ghi trùng trước khi sinh DDL từ mô hình. Bước 03 dùng PHP 8.2/PDO trực tiếp, chưa cần framework; PHPMailer phụ trách MIME/SMTP. Cấu hình nằm ngoài webroot và đọc giá trị cục bộ/biến môi trường. Mô hình native còn chờ đồng bộ theo metadata MySQL; chi tiết endpoint nghiệp vụ được chốt trong bước 04–09. [Hợp đồng HTTP](http-api-contract.md) và [cách chạy](../backend/README.md).
+ERD và PDM đích MySQL cần thể hiện các khóa ngoại, chỉ mục, quan hệ tài khoản, phiên đăng nhập, khôi phục mật khẩu và chống ghi trùng trước khi sinh DDL từ mô hình. Bước 03 dùng PHP 8.2/PDO trực tiếp, chưa cần framework; PHPMailer phụ trách MIME/SMTP. Cấu hình nằm ngoài webroot và đọc giá trị cục bộ/biến môi trường. Mô hình native còn chờ đồng bộ theo metadata MySQL; chi tiết endpoint nghiệp vụ được chốt trong bước 04–09. [Hợp đồng HTTP](http-api-contract.md) và [cách chạy](backend.md).
 
 Các ca nghiệm thu trọng tâm bao gồm cách ly hai tài khoản, thu hồi phiên, từ chối mã khôi phục hết hạn hoặc đã dùng, tạo giao dịch chỉ một lần khi gửi lại, cập nhật số dư đúng khi ghi đồng thời và rollback khi một bước ghi thất bại. Đối với báo cáo và ngân sách, cần kiểm tra chuyển nội bộ, sửa hoặc xóa khoản chi, giao dịch sát biên kỳ, các ngưỡng 80% và 100%, và trường hợp truy vấn ngân sách lỗi sau khi giao dịch đã lưu.
 
 ## Ràng buộc dữ liệu hiện hành
 
-Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](../supabase/SUPABASE.md).
+Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](supabase-deployment.md).

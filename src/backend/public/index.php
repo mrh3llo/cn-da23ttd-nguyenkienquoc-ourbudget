@@ -7,8 +7,10 @@ require dirname(__DIR__) . '/src/FinanceDirectory.php';
 $requestId = bin2hex(random_bytes(16));
 $routes = [
     '/api/v1/health' => ['GET'], '/api/v1/me' => ['GET','PATCH'],
-    '/api/v1/wallets' => ['GET','POST'], '/api/v1/categories' => ['GET','POST'],
-    '/api/v1/wallet-categories' => ['GET'],
+    '/api/v1/wallets' => ['GET','POST','PATCH','DELETE'], '/api/v1/categories' => ['GET','POST','PATCH','DELETE'],
+    '/api/v1/wallet-categories' => ['GET'], '/api/v1/transactions' => ['GET','POST'], '/api/v1/transfers' => ['POST'],
+    '/api/v1/budgets' => ['GET'],
+    '/api/v1/reports' => ['GET'],
     '/api/v1/auth/register' => ['POST'], '/api/v1/auth/login' => ['POST'],
     '/api/v1/auth/google' => ['POST'], '/api/v1/auth/google/link' => ['POST'],
     '/api/v1/auth/logout' => ['POST'], '/api/v1/auth/forgot-password' => ['POST'],
@@ -32,7 +34,7 @@ try {
         $expected=['users','wallet_categories','wallets','income_categories','outcome_categories','transactions','budgets'];
 if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) throw new RuntimeException('Migration required');
     } catch (Throwable $e) {
-        error_log('request_id='.$requestId.' dependency_unavailable '.get_class($e));
+        backendLog('request_id='.$requestId.' dependency_unavailable '.get_class($e));
         throw new ApiError(503,'service_unavailable','Dịch vụ tạm thời chưa sẵn sàng.');
     }
     if ($path === '/api/v1/health') Http::send(200,Http::success(['status'=>'ok','database'=>'ok','schema'=>'report-standardized-sign-amount'],$requestId));
@@ -60,22 +62,57 @@ if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) t
         $identity = $user ? (string)$user['users_id'] : strtolower(is_string($input['email'] ?? null) ? trim($input['email']) : ($_SERVER['REMOTE_ADDR'] ?? 'unknown'));
         $auth->rateLimit($path.':'.$identity, in_array($path,['/api/v1/auth/register','/api/v1/auth/forgot-password','/api/v1/auth/resend-verification'],true) ? 5 : 10);
     }
-    if (in_array($path, ['/api/v1/wallets','/api/v1/categories','/api/v1/wallet-categories'], true)) {
+    if (in_array($path, ['/api/v1/wallets','/api/v1/categories','/api/v1/wallet-categories','/api/v1/transactions','/api/v1/transfers','/api/v1/budgets','/api/v1/reports'], true)) {
         $directory = new FinanceDirectory($pdo);
         $userId = (int)$user['users_id'];
+        if ($path === '/api/v1/reports') {
+            Http::send(200, Http::success($directory->report($userId, $_GET), $requestId));
+        }
+        if ($path === '/api/v1/budgets') {
+            [$rows, $meta] = $directory->budgets($userId, $_GET);
+            Http::send(200, Http::success($rows, $requestId, $meta));
+        }
         if ($path === '/api/v1/wallet-categories') {
             Http::send(200, Http::success($directory->walletTypes(), $requestId));
         }
-        if ($method === 'POST') {
-            $created = $path === '/api/v1/wallets'
-                ? $directory->createWallet($userId, $input)
-                : $directory->createCategory($userId, $input);
-            Http::send(201, Http::success($created, $requestId));
+        if ($path === '/api/v1/transactions' || $path === '/api/v1/transfers') {
+            if ($method === 'POST') {
+                $idempotencyKey = $_SERVER['HTTP_IDEMPOTENCY_KEY'] ?? $_SERVER['HTTP_X_IDEMPOTENCY_KEY'] ?? null;
+                $created = $directory->createTransaction($userId, $input, $idempotencyKey, $path === '/api/v1/transfers');
+                Http::send(201, Http::success($created, $requestId));
+            }
+            [$rows, $meta] = $directory->transactions($userId, $_GET);
+            Http::send(200, Http::success($rows, $requestId, $meta));
         }
-        [$rows, $meta] = $path === '/api/v1/wallets'
-            ? $directory->wallets($userId, $_GET)
-            : $directory->categories($userId, $_GET);
-        Http::send(200, Http::success($rows, $requestId, $meta));
+        if ($path === '/api/v1/wallets') {
+            if ($method === 'POST') {
+                $created = $directory->createWallet($userId, $input);
+                Http::send(201, Http::success($created, $requestId));
+            } elseif ($method === 'PATCH') {
+                $updated = $directory->updateWallet($userId, $input);
+                Http::send(200, Http::success($updated, $requestId));
+            } elseif ($method === 'DELETE') {
+                $walletId = $input['id'] ?? $_GET['id'] ?? null;
+                $deleted = $directory->deleteWallet($userId, $walletId);
+                Http::send(200, Http::success($deleted, $requestId));
+            }
+            [$rows, $meta] = $directory->wallets($userId, $_GET);
+            Http::send(200, Http::success($rows, $requestId, $meta));
+        }
+        if ($path === '/api/v1/categories') {
+            if ($method === 'POST') {
+                $created = $directory->createCategory($userId, $input);
+                Http::send(201, Http::success($created, $requestId));
+            } elseif ($method === 'PATCH') {
+                $updated = $directory->updateCategory($userId, $input);
+                Http::send(200, Http::success($updated, $requestId));
+            } elseif ($method === 'DELETE') {
+                $deleted = $directory->deleteCategory($userId, array_merge($input, $_GET));
+                Http::send(200, Http::success($deleted, $requestId));
+            }
+            [$rows, $meta] = $directory->categories($userId, $_GET);
+            Http::send(200, Http::success($rows, $requestId, $meta));
+        }
     }
     $result = match ($path) {
         '/api/v1/auth/register' => $auth->register($input),
@@ -94,6 +131,6 @@ if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) t
     if ($e->status === 429) header('Retry-After: 900');
     Http::send($e->status,Http::error($e->errorCode,$e->getMessage(),$requestId,$e->fields));
 } catch (Throwable $e) {
-    error_log('request_id='.$requestId.' unexpected_error '.get_class($e));
+    backendLog('request_id='.$requestId.' unexpected_error '.get_class($e));
     Http::send(500,Http::error('internal_error','Không thể xử lý yêu cầu.',$requestId));
 }

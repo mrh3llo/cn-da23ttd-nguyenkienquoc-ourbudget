@@ -1,10 +1,10 @@
 # Hệ thống thiết kế OurBudget
 
-Tài liệu mô tả hệ thống thiết kế đang được triển khai trong ứng dụng Flutter, dựa trên mã nguồn hiện có. Nguồn cấu hình giao diện tập trung là [app_theme.dart](../mobile/ourbudget/lib/design_system/app_theme.dart); các thành phần giao diện sử dụng cấu hình này và bổ sung định dạng tại từng widget.
+Tài liệu mô tả hệ thống thiết kế đang được triển khai trong ứng dụng Flutter, dựa trên mã nguồn hiện có. Nguồn cấu hình giao diện tập trung là [app_theme.dart](../mobile/lib/design_system/app_theme.dart); các thành phần giao diện sử dụng cấu hình này và bổ sung định dạng tại từng widget.
 
 ## 1. Công nghệ và tổ chức
 
-Ứng dụng sử dụng `ThemeData` với Material 3 (`useMaterial3: true`), thông qua thư viện `material_ui`. Bộ theme chung được áp dụng bằng `theme: appTheme` trong ứng dụng. Font chữ và tài nguyên ảnh được khai báo trong [pubspec.yaml](../mobile/ourbudget/pubspec.yaml).
+Ứng dụng sử dụng `ThemeData` với Material 3 (`useMaterial3: true`), thông qua thư viện `material_ui`. Bộ theme chung được áp dụng bằng `theme: appTheme` trong ứng dụng. Font chữ và tài nguyên ảnh được khai báo trong [pubspec.yaml](../mobile/pubspec.yaml).
 
 | Nội dung | Vị trí mã nguồn |
 |---|---|
@@ -12,10 +12,11 @@ Tài liệu mô tả hệ thống thiết kế đang được triển khai trong
 | Áp dụng theme, ngôn ngữ và màn hình theo phiên | `lib/app/ourbudget_app.dart` |
 | Logo và biểu mẫu xác thực | `lib/features/auth/presentation/auth_page.dart` |
 | Thẻ số dư, ngân sách và danh sách giao dịch | `lib/widgets/ledger_cards.dart` |
+| Biểu đồ so sánh thu chi trên trang chủ | `lib/features/home/presentation/income_expense_chart.dart` |
 | Thanh điều hướng chính và nút ghi giao dịch | `lib/widgets/main_navigation_shell.dart` |
 | Biểu mẫu ghi nhanh | `lib/features/transactions/presentation/quick_transaction_bottom_sheet.dart` |
 
-Các đường dẫn bắt đầu bằng `lib/` trong tài liệu được tính từ thư mục `src/mobile/ourbudget/`.
+Các đường dẫn bắt đầu bằng `lib/` trong tài liệu được tính từ thư mục `src/mobile/`.
 
 ## 2. Bảng màu
 
@@ -86,6 +87,12 @@ Biểu mẫu được đặt trong `ConstrainedBox` có chiều rộng tối đa
 `MainNavigationShell` chứa bốn đích điều hướng: Trang chủ, Lịch sử, Ngân sách và Cá nhân. Đích được chọn dùng màu `primary`; các đích còn lại dùng màu `muted`. Mỗi đích có icon, nhãn và thông tin `Semantics` về trạng thái chọn.
 
 Khi bật chức năng giao dịch, nút nổi “Ghi giao dịch” có nền `primary`, icon trắng và dạng tròn. Biểu mẫu ghi nhanh mở bằng modal bottom sheet với nền trắng, bo góc trên theo `sheetRadius`, hỗ trợ chiều cao theo nội dung và vùng an toàn. Việc bật chức năng giao dịch tùy thuộc cấu hình màn hình; tài liệu này không xác nhận các chức năng tài chính đã tích hợp hoàn chỉnh.
+
+### 6.4. Biểu đồ so sánh thu chi
+
+`IncomeExpenseChart` nằm trên trang chủ, giữa thẻ ngân sách và danh sách giao dịch. Thành phần dùng `Card` chung (nền trắng, viền `outline`, bo góc `cardRadius`), tiêu đề cỡ 16 đậm `w600`, và một `DropdownButton` gọn trong viền bo góc 8 để chọn nhóm **Ngày / Tháng / Năm**.
+
+Mỗi nhóm thời gian có hai cột cạnh nhau: cột thu màu `income`, cột chi màu `expense`. Chiều cao cột tỉ lệ với giá trị lớn nhất trong khung, số tiền hiển thị ở chú giải phía trên và trong tooltip khi nhấn giữ. Trục nhãn dùng cỡ 10 màu `muted`; nhãn được thu nhỏ để không tràn trên màn hình hẹp. Chuyển ví nội bộ (có `destination_wallet_id`) bị loại khỏi cả hai cột; khoản chi được hiển thị dưới dạng số dương.
 
 ## 7. Quy tắc áp dụng khi phát triển
 

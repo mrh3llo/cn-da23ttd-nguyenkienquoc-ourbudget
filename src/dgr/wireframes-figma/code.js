@@ -4,7 +4,7 @@ const SCREENS = [
   ["income","Giao dịch mới","",[["tabs","Thu nhập","Chi tiêu","quick"],["field","Số tiền","500.000 đ"],["grid","Danh mục","Lương","Thưởng","Hoàn tiền","Khác"],["field","Nguồn tiền","Tiền mặt · Mặc định"],["link","Thêm ghi chú hoặc đổi ngày giờ","optional"],["button","Lưu giao dịch","home"]],"sheet"],
   ["optional","Giao dịch mới","",[["tabs","Chi tiêu","Thu nhập","income"],["field","Số tiền","25.000 đ"],["grid","Danh mục","Ăn uống","Di chuyển","Mua sắm","Hóa đơn"],["field","Nguồn tiền","Tiền mặt · Mặc định"],["field","Ghi chú","Bữa trưa"],["field","Ngày và giờ","Hôm nay, 12:35"],["button","Lưu giao dịch","home"]],"sheet"],
   ["error","Giao dịch mới","",[["tabs","Chi tiêu","Thu nhập","income"],["error","Số tiền","0 đ","Nhập số tiền lớn hơn 0 đ."],["grid","Danh mục","Ăn uống","Di chuyển","Mua sắm","Hóa đơn"],["field","Nguồn tiền","Tiền mặt · Mặc định"],["link","Thêm ghi chú hoặc đổi ngày giờ","optional"],["button","Lưu giao dịch",""]],"sheet"],
-  ["history","Lịch sử","Lịch sử",[["field","Tìm giao dịch","Tên danh mục hoặc ghi chú"],["filters","Tháng này","Tất cả ví","Danh mục"],["heading","Hôm nay, 18/11"],["text","Thu +4.000.000 đ  ·  Chi −70.000 đ"],["tx","Ăn uống","Tiền mặt · 12:35","−45.000 đ","edit-tx"],["tx","Lương","Ngân hàng · 09:00","+4.000.000 đ"],["tx","Di chuyển","Tiền mặt · 08:10","−25.000 đ"],["heading","Hôm qua, 17/11"],["text","Thu 0 đ  ·  Chi −155.000 đ"],["tx","Mua sắm","Ví điện tử · 19:00","−120.000 đ"],["tx","Cà phê","Tiền mặt · 09:40","−35.000 đ"]]],
+  ["history","Lịch sử","Lịch sử",[["field","Tìm giao dịch","Tên danh mục hoặc ghi chú"],["filters","Thời gian","Tất cả ví","Danh mục"],["heading","Hôm nay, 18/11"],["text","Thu +4.000.000 đ  ·  Chi −70.000 đ"],["tx","Ăn uống","Tiền mặt · 12:35","−45.000 đ","edit-tx"],["tx","Lương","Ngân hàng · 09:00","+4.000.000 đ"],["tx","Di chuyển","Tiền mặt · 08:10","−25.000 đ"],["heading","Hôm qua, 17/11"],["text","Thu 0 đ  ·  Chi −155.000 đ"],["tx","Mua sắm","Ví điện tử · 19:00","−120.000 đ"],["tx","Cà phê","Tiền mặt · 09:40","−35.000 đ"],["link","Tải thêm giao dịch"]]],
   ["edit-tx","Chỉnh sửa giao dịch","",[["field","Số tiền","45.000 đ"],["field","Danh mục","Ăn uống"],["field","Nguồn tiền","Tiền mặt"],["field","Ngày và giờ","18/11, 12:35"],["field","Ghi chú","Bữa trưa"],["button","Lưu thay đổi","history"],["link","Xóa giao dịch","delete-tx"]]],
   ["delete-tx","Xóa giao dịch?","",[["text","Giao dịch Ăn uống sẽ bị xóa và số dư Tiền mặt được cập nhật."],["button","Quay lại","edit-tx"],["link","Xóa giao dịch","history"]],"sheet"],
   ["budgets","Ngân sách","Ngân sách",[["filters","Tháng 11","01/11 – 30/11"],["budget","Ăn uống","600.000 đ / 1.000.000 đ","60% · An toàn","60","budget-edit"],["budget","Di chuyển","340.000 đ / 400.000 đ","85% · Cảnh báo","85"],["budget","Mua sắm","510.000 đ / 500.000 đ","102% · Vượt hạn mức","102"],["button","Thêm ngân sách","budget-form"],["link","Xem báo cáo","report"]]],
@@ -31,7 +31,8 @@ const SCREENS = [
   ["wallet-picker","Chọn nguồn tiền","",[["card","Tiền mặt","420.000 đ · Mặc định","quick"],["card","Ngân hàng","4.500.000 đ","quick-bank"],["card","Ví điện tử","500.000 đ","quick-ewallet"]],"sheet"],
   ["quick-bank","Giao dịch mới · Ngân hàng","",[],"sheet"],
   ["quick-ewallet","Giao dịch mới · Ví điện tử","",[],"sheet"],
-  ["history-filter","Lọc giao dịch","",[["field","Khoảng thời gian","01/11 – 30/11"],["field","Nguồn tiền","Tiền mặt"],["field","Danh mục","Tất cả"],["button","Áp dụng bộ lọc","history-cash"]],"sheet"],
+  ["quick-retry","Giao dịch mới","",[["field","Số tiền","25.000 đ"],["field","Danh mục","Ăn uống"],["field","Nguồn tiền","Tiền mặt · Mặc định"],["field","Ngày và giờ","Hôm nay, 12:35"],["text","Chưa xác định được kết quả. Hãy gửi lại giao dịch này."],["button","Thử lại","home"]],"sheet"],
+  ["history-filter","Lọc giao dịch","",[["field","Khoảng thời gian","01/11 – 30/11"],["field","Nguồn tiền","Tiền mặt"],["field","Danh mục","Chi tiêu · Ăn uống"],["button","Áp dụng bộ lọc","history-cash"],["link","Xóa bộ lọc","history"]],"sheet"],
   ["history-cash","Lịch sử · Tiền mặt","Lịch sử",[["field","Tìm giao dịch","Tên danh mục hoặc ghi chú"],["filters","Tháng này","Tiền mặt","Danh mục"],["heading","Hôm nay, 18/11"],["text","Thu 0 đ · Chi −70.000 đ"],["tx","Ăn uống","Tiền mặt · 12:35","−45.000 đ","edit-tx"],["tx","Di chuyển","Tiền mặt · 08:10","−25.000 đ"]]],
   ["categories-income","Danh mục · Thu nhập","",[["tabs","Chi tiêu","Thu nhập"],["card","Lương","Thu nhập"],["card","Thưởng","Thu nhập"],["card","Hoàn tiền","Thu nhập"],["button","Thêm danh mục","category-form-income"]]],
   ["category-form-income","Thêm danh mục thu","",[["tabs","Chi tiêu","Thu nhập"],["field","Tên danh mục","Hoàn tiền"],["field","Biểu tượng","Chọn biểu tượng"],["field","Màu sắc","Chọn màu"],["button","Lưu danh mục","categories-income"]]]
@@ -56,7 +57,7 @@ const navigation = { 'Trang chủ': '4:17', 'Lịch sử': '4:26', 'Ngân sách'
 const tabs = { 'Trang chủ': 'home', 'Lịch sử': 'history', 'Ngân sách': 'budgets', 'Cá nhân': 'profile' };
 const sheets = { quick: '4:149', income: '4:173', error: '4:197', optional: '4:249', 'quick-bank': '4:149', 'quick-ewallet': '4:149' };
 const groups = [
-  ['Tổng quan và ghi chép', ['home', 'alert', 'quick', 'income', 'optional', 'error', 'wallet-picker', 'quick-bank', 'quick-ewallet']],
+  ['Tổng quan và ghi chép', ['home', 'alert', 'quick', 'income', 'optional', 'error', 'quick-retry', 'wallet-picker', 'quick-bank', 'quick-ewallet']],
   ['Lịch sử giao dịch', ['history', 'history-filter', 'history-cash', 'edit-tx', 'delete-tx']],
   ['Ngân sách và báo cáo', ['budgets', 'budget-form', 'budget-edit', 'budget-delete', 'report']],
   ['Cá nhân, nguồn tiền và danh mục', ['profile', 'profile-edit', 'wallets', 'wallet-form', 'wallet-edit', 'wallet-delete', 'transfer', 'categories', 'categories-income', 'category-form', 'category-form-income', 'category-edit', 'category-delete']],
@@ -76,8 +77,7 @@ const detailRows = {
     ...SCREENS[0][3].filter(row => row[0] === 'tx').slice(0, 3)
   ],
   history: [
-    ['filters', 'Tháng 11', 'Tất cả ví', 'Danh mục'],
-    ...SCREENS.find(screen => screen[0] === 'history')[3].filter(row => row[0] === 'heading' || row[0] === 'tx')
+    ...SCREENS.find(screen => screen[0] === 'history')[3].filter(row => row[0] !== 'text')
   ],
   categories: [
     ['heading', 'Chi tiêu'],
@@ -744,7 +744,7 @@ async function build() {
         handlers.length=originalHandlers;
         const dimmer = place(frame,rect('Chạm nền để đóng',W,H,'textPrimary'),0,0);
         solid(dimmer,'textPrimary',0.46);
-        click(dimmer,overlayReturn[id] || 'home');
+        if (id !== 'quick-retry') click(dimmer,overlayReturn[id] || 'home');
 
         if (sheets[id]) {
           const sheet = use(sheets[id]);

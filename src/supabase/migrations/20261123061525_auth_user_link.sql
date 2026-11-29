@@ -68,8 +68,8 @@ $$;
 
 CREATE TRIGGER sync_auth_user_after_insert
 AFTER INSERT ON auth.users
-FOR EACH ROW EXECUTE FUNCTION private.sync_auth_user_to_profile();
+FOR EACH ROW EXECUTE FUNCTION ourbudget_private.sync_auth_user_to_profile();
 
 CREATE TRIGGER sync_auth_user_after_update
 AFTER UPDATE OF email, email_confirmed_at, raw_user_meta_data ON auth.users
-FOR EACH ROW EXECUTE FUNCTION private.sync_auth_user_to_profile();
+FOR EACH ROW EXECUTE FUNCTION ourbudget_private.sync_auth_user_to_profile();

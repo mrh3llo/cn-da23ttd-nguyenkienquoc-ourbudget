@@ -71,7 +71,7 @@ php src/backend/tests/auth-http.php
 php src/backend/tests/http.php
 ```
 
-Trong src/mobile/ourbudget:
+Trong src/mobile:
 
 ```powershell
 flutter analyze
