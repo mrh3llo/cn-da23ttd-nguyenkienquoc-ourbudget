@@ -1,6 +1,6 @@
 # Kiểm thử màn hình khởi động và chuyển ví
 
-Ngày 29/11/2026. Phạm vi gồm màn hình khởi động và phần chuyển ví của [Bước 7](../docs/implementation-roadmap.md).
+Ngày 29/11/2026. Phạm vi gồm màn hình khởi động và phần chuyển ví của [Bước 7](../docs/technical/implementation-roadmap.md).
 
 Màn hình Flutter hiển thị logo OurBudget ở giữa khi khởi tạo Supabase và khôi phục phiên. Logo hiện dần, nhích lên và nổi nhẹ. Khi bật chế độ giảm chuyển động, logo đứng yên. Ứng dụng tự mở Đăng nhập/Đăng ký khi chưa có phiên, hoặc mở Trang chủ khi khôi phục được phiên hợp lệ.
 
@@ -21,12 +21,12 @@ Trong Ghi giao dịch, mục Chuyển ví xuất hiện khi có ít nhất hai v
 | Build và kiểm tra APK debug | Gradle hoàn tất, `apksigner verify` thành công. Gói có Flutter ARM64, package `com.ourbudget.ourbudget`, minSdk 24 và URL API USB. | Đạt |
 | Màn hình khởi động trên điện thoại và kết nối USB | Chưa cài APK trên điện thoại thật. | Chưa kiểm thử |
 
-Bước 7 còn luồng sửa và xóa giao dịch, xác minh kết quả sửa/xóa khi mất kết nối và gửi thông báo cho các thao tác sửa/xóa. Chưa triển khai backend mới lên máy chủ. Bản debug dùng cổng 8080 qua USB, theo [hướng dẫn cài Android](../docs/install-ourbudget-android.md).
+Bước 7 còn luồng sửa và xóa giao dịch, xác minh kết quả sửa/xóa khi mất kết nối và gửi thông báo cho các thao tác sửa/xóa. Chưa triển khai backend mới lên máy chủ. Bản debug dùng cổng 8080 qua USB, theo [hướng dẫn cài Android](../docs/guides/install-ourbudget-android.md).
 
 Lần chạy Flutter đầu tiên phát hiện ca biểu đồ dùng ngày cố định đã nằm ngoài khoảng bảy ngày. Đã đổi dữ liệu ca kiểm thử sang ngày hiện tại theo giờ Việt Nam và chạy lại cả bộ.
 
 ## APK
 
-[Tệp app-debug.apk](../mobile/build/app/outputs/flutter-apk/app-debug.apk) được build từ `src/mobile/` với `--debug --target-platform android-arm64 --dart-define=API_BASE_URL=http://127.0.0.1:8080`. SHA-256 là `9f8c2bf4dfbb90f9bf7d9dd4b22b8bcc7ecbf99fe9e97faaa1f171a7fb63b523`.
+Tệp `src/mobile/build/app/outputs/flutter-apk/app-debug.apk` được build từ `src/mobile/` với `--debug --target-platform android-arm64 --dart-define=API_BASE_URL=http://127.0.0.1:8080`. SHA-256 là `9f8c2bf4dfbb90f9bf7d9dd4b22b8bcc7ecbf99fe9e97faaa1f171a7fb63b523`.
 
 Để thử kết nối API từ điện thoại qua USB, chạy backend mới trên máy ở cổng 8080 và chạy `adb reverse tcp:8080 tcp:8080` trước khi mở ứng dụng. Log kiểm thử và build nằm trong `src/logs/`.

@@ -14,7 +14,9 @@ require_once __DIR__ . '/Environment.php';
 function backendLog(string $message): void
 {
     $line = '[' . date(DATE_ATOM) . '] ' . $message . PHP_EOL;
-    if (!@error_log($line, 3, dirname(__DIR__, 2) . '/logs/backend-php.log')) {
+    $directory = dirname(__DIR__, 2) . '/logs';
+    if ((!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory))
+        || !@error_log($line, 3, $directory . '/backend-php.log')) {
         error_log($message);
     }
 }

@@ -4,7 +4,6 @@ Install tool/requirements-brand.txt first. No runtime Flutter dependency.
 """
 from copy import deepcopy
 from io import BytesIO
-import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
@@ -73,10 +72,4 @@ adaptive.write_text('''<?xml version="1.0" encoding="utf-8"?>
 </adaptive-icon>
 ''', encoding="utf-8")
 
-catalog = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
-contents = json.loads((catalog / "Contents.json").read_text(encoding="utf-8"))
-for item in contents["images"]:
-    size = round(float(item["size"].split("x")[0]) * float(item["scale"].rstrip("x")))
-    png(catalog / item["filename"], icon, size, opaque=True)
-assert any(i["size"] == "1024x1024" for i in contents["images"])
-print("Generated wordmark, Android legacy/adaptive icons and all iOS AppIcon sizes.")
+print("Generated wordmark and Android legacy/adaptive icons.")

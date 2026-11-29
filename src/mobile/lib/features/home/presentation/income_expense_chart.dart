@@ -200,6 +200,7 @@ class _IncomeExpenseChartState extends State<IncomeExpenseChart> {
                               'Thu: ${formatVnd(bucket.income)}\n'
                               'Chi: ${formatVnd(bucket.expense)}',
                           child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Expanded(
                                 child: _Bar(
@@ -223,7 +224,6 @@ class _IncomeExpenseChartState extends State<IncomeExpenseChart> {
                   ],
                 ),
               ),
-              const SizedBox(height: 4),
               Container(height: 1, color: outline),
               const SizedBox(height: 4),
               Row(

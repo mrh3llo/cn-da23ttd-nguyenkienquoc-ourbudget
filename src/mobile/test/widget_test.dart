@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ourbudget/app/ourbudget_app.dart';
+import 'package:ourbudget/core/config/api_config.dart';
 import 'package:ourbudget/core/network/api_client.dart';
 import 'package:ourbudget/features/transactions/data/transaction_repository.dart';
 
@@ -53,6 +54,12 @@ void main() {
     await tester.pumpAndSettle();
     final amount = find.byKey(const Key('transaction-amount'));
     await tester.enterText(amount, '25000');
+    expect(find.widgetWithText(FilterChip, 'Mua sắm'), findsNothing);
+    await tester.tap(find.text('Thu nhập'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FilterChip), findsNothing);
+    await tester.tap(find.text('Chi tiêu'));
+    await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilterChip, 'Ăn uống'));
     await tester.ensureVisible(find.text('Lưu giao dịch'));
     await tester.tap(find.text('Lưu giao dịch'));
@@ -71,6 +78,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(repository.requests, hasLength(2));
     expect(repository.requests.first.key, isNotEmpty);
+    expect(repository.requests.first.categoryId, '42');
     expect(repository.requests.first, repository.requests.last);
     expect(find.text('5.395.000 đ'), findsOneWidget);
   });
@@ -302,8 +310,20 @@ class _FailFirstSave extends FakeTransactionRepository {
 
 class _LoseSaveResponse extends FakeTransactionRepository {
   final requests =
-      <({String? key, DateTime time, BigInt amount, String category})>[];
+      <
+        ({
+          String? key,
+          DateTime time,
+          BigInt amount,
+          String category,
+          String? categoryId,
+        })
+      >[];
   Ledger? _confirmed;
+
+  @override
+  Future<List<FinanceCategory>> categories(TransactionKind kind) =>
+      HttpTransactionRepository(_QuickCategoryApi()).categories(kind);
 
   @override
   Future<Ledger> create({
@@ -321,6 +341,7 @@ class _LoseSaveResponse extends FakeTransactionRepository {
       time: occurredAt,
       amount: amount,
       category: category,
+      categoryId: categoryId,
     ));
     if (_confirmed case final confirmed?) return confirmed;
     _confirmed = await super.create(
@@ -331,6 +352,23 @@ class _LoseSaveResponse extends FakeTransactionRepository {
       note: note,
     );
     throw const ApiException(0, 'network_unavailable', 'Mất kết nối');
+  }
+}
+
+class _QuickCategoryApi extends ApiClient {
+  _QuickCategoryApi()
+    : super(const ApiConfig(baseUrl: 'https://example.invalid'));
+
+  @override
+  Future<List<Map<String, dynamic>>> list(
+    String path, {
+    Map<String, String> query = const {},
+  }) async {
+    expect(path, 'categories');
+    expect(query.keys, ['type']);
+    return [
+      if (query['type'] == 'expense') {'id': '42', 'name': 'Ăn uống'},
+    ];
   }
 }
 

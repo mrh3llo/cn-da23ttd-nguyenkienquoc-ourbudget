@@ -6,7 +6,7 @@
 
 ## Tái hiện theo báo cáo của người dùng
 
-1. Mở tệp **Our Budget** trong Figma Desktop và làm theo [hướng dẫn plugin](../docs/figma-wireframes.md).
+1. Mở tệp **Our Budget** trong Figma Desktop và làm theo [hướng dẫn plugin](../docs/diagrams/figma-wireframes.md).
 2. Sau khi sửa lỗi tên trường `arcData`, thử import lại `manifest.json`. Ở bước này, người dùng từng thấy thông báo `undefined`.
 3. Chạy lại plugin đã đăng ký qua **Plugins → Development → Our Budget · Wireframes**. Khi tái hiện, kiểm tra thông báo xuất hiện lúc import, ngay sau khi chọn plugin hay khi plugin đang tạo trang. Báo cáo mới nhất xác nhận nội dung `Our Budget . undefined`, nhưng chưa xác nhận chính xác thời điểm phát sinh.
 

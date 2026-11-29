@@ -564,6 +564,61 @@ final class FinanceDirectory
         );
     }
 
+    public function createBudget(int $userId, array $input): array
+    {
+        $limit = $input['amount_limit'] ?? null;
+        $period = $input['period'] ?? null;
+        $start = $input['start_date'] ?? null;
+        $end = $input['end_date'] ?? null;
+        $category = $input['category_id'] ?? null;
+        $isDate = fn (mixed $value): bool => is_string($value)
+            && preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $m)
+            && checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
+        if (!is_string($limit) || !preg_match('/^[1-9][0-9]{0,18}$/D', $limit)
+            || !in_array($period, ['WEEK', 'MONTH', 'YEAR'], true)
+            || !$isDate($start) || !$isDate($end) || $end < $start
+            || ($category !== null && (!is_string($category)
+                || !preg_match('/^[1-9][0-9]{0,18}$/D', $category)))) {
+            throw new ApiError(422, 'validation_failed', 'Ngân sách không hợp lệ.');
+        }
+        if ($category !== null) {
+            $stmt = $this->pdo->prepare(
+                'SELECT 1 FROM public.outcome_categories
+                 WHERE outcome_id = ? AND (users_id IS NULL OR users_id = ?)'
+            );
+            $stmt->execute([$category, $userId]);
+            if (!$stmt->fetchColumn()) {
+                throw new ApiError(422, 'validation_failed', 'Danh mục ngân sách không tồn tại.');
+            }
+        }
+        $insert = $this->pdo->prepare(
+            'INSERT INTO public.budgets (users_id, outcome_id, budgets_amount_limit,
+                budgets_period, budgets_start, budgets_end)
+             VALUES (?, ?, ?, ?, ?, ?) RETURNING budgets_id::text'
+        );
+        $insert->execute([$userId, $category, $limit, $period, $start, $end]);
+        return ['id' => $insert->fetchColumn()];
+    }
+
+    public function deleteBudget(int $userId, mixed $budgetId): array
+    {
+        if (!is_string($budgetId) && !is_int($budgetId)) {
+            throw new ApiError(422, 'validation_failed', 'Thiếu định danh ngân sách.');
+        }
+        $id = (string)$budgetId;
+        if (!preg_match('/^[1-9][0-9]{0,18}$/D', $id)) {
+            throw new ApiError(422, 'validation_failed', 'Định danh ngân sách không hợp lệ.');
+        }
+        $stmt = $this->pdo->prepare(
+            'DELETE FROM public.budgets WHERE budgets_id = ? AND users_id = ?'
+        );
+        $stmt->execute([(int)$id, $userId]);
+        if ($stmt->rowCount() === 0) {
+            throw new ApiError(404, 'not_found', 'Ngân sách không tồn tại.');
+        }
+        return ['deleted' => true, 'id' => $id];
+    }
+
     public function createTransaction(int $userId, array $input, ?string $idempotencyKey = null, bool $transfer = false): array
     {
         if (($transfer && $idempotencyKey === null)

@@ -235,3 +235,25 @@ $onlyTransfer = request('GET', $reportPath, 200, $other)['data'];
 $foreign = request('GET', $reportPath . '&wallet_id=' . $wallet, 200, $other)['data'];
 expect(!$empty['has_transactions'] && $onlyTransfer === $empty && $foreign === $empty,
     'Loại chuyển ví, cô lập tài khoản và trả kỳ trống khi bộ lọc không khớp.');
+
+$budgetCategory = request('POST', 'categories', 201, $owner, ['type' => 'expense', 'name' => 'Ngân sách thử'])['data']['id'];
+$budgetInput = [
+    'amount_limit' => '500000', 'period' => 'MONTH',
+    'start_date' => '2026-11-01', 'end_date' => '2026-11-30',
+    'category_id' => $budgetCategory,
+];
+$budget = request('POST', 'budgets', 201, $owner, $budgetInput)['data'];
+request('POST', 'budgets', 422, $owner, array_replace($budgetInput, ['amount_limit' => '0']));
+request('POST', 'budgets', 422, $owner, array_replace($budgetInput, ['period' => 'DAY']));
+request('POST', 'budgets', 422, $owner, array_replace($budgetInput, ['end_date' => '2026-02-30']));
+request('POST', 'budgets', 422, $owner, array_replace($budgetInput, ['end_date' => '2026-10-31']));
+request('DELETE', 'budgets', 404, $other, ['id' => $budget['id']]);
+$budgets = request('GET', 'budgets', 200, $owner)['data'];
+$created = array_values(array_filter($budgets, fn($row) => $row['id'] === $budget['id']));
+expect(count($created) === 1 && $created[0]['amount_limit'] === '500000'
+    && $created[0]['category_id'] === $budgetCategory && $created[0]['name'] === 'Ngân sách thử',
+    'Tạo ngân sách tháng, trả đúng hạn mức và danh mục; từ chối hạn mức, kỳ và ngày sai.');
+request('DELETE', 'budgets', 200, $owner, ['id' => $budget['id']]);
+$afterDelete = request('GET', 'budgets', 200, $owner)['data'];
+expect(!array_filter($afterDelete, fn($row) => $row['id'] === $budget['id']),
+    'Xóa ngân sách của chính tài khoản, không xóa được của tài khoản khác.');

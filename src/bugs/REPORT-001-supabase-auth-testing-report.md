@@ -84,7 +84,7 @@ Các tài liệu Word đang có thay đổi/xóa và một tệp lock trong `the
 
 ## 7. Step 5 theo roadmap
 
-Roadmap tại `src/docs/implementation-roadmap.md` xác định **Bước 05: Nguồn tiền và danh mục · UC6–UC9, UC11–UC14**. Mục tiêu là hoàn thiện CRUD/list ví, số dư đầu kỳ và điều chỉnh số dư trong cùng giao dịch; đảm bảo ví mặc định có ưu tiên 0 và chuẩn hóa thứ tự; quản lý danh mục thu/chi hệ thống chỉ đọc và danh mục riêng; dùng chung repository cho danh sách/chọn nhanh; giữ nhãn lịch sử khi ngừng sử dụng mục đang được tham chiếu; kiểm tra cách ly dữ liệu giữa tài khoản.
+Roadmap tại `src/docs/technical/implementation-roadmap.md` xác định **Bước 05: Nguồn tiền và danh mục · UC6–UC9, UC11–UC14**. Mục tiêu là hoàn thiện CRUD/list ví, số dư đầu kỳ và điều chỉnh số dư trong cùng giao dịch; đảm bảo ví mặc định có ưu tiên 0 và chuẩn hóa thứ tự; quản lý danh mục thu/chi hệ thống chỉ đọc và danh mục riêng; dùng chung repository cho danh sách/chọn nhanh; giữ nhãn lịch sử khi ngừng sử dụng mục đang được tham chiếu; kiểm tra cách ly dữ liệu giữa tài khoản.
 
 **Tiến độ Step 5: Chưa bắt đầu (0%).** Đây là chủ ý theo điều kiện người dùng đặt ra: chưa chuyển bước cho đến khi các chức năng xác thực quan trọng được triển khai và xác minh. Chưa có đăng nhập thành công, đăng ký/email verification, khôi phục mật khẩu thật, Google consent/callback, hoặc phục hồi phiên trên điện thoại được thực thi. Ngoài ra PHP backend chưa có `pdo_pgsql` để xác nhận truy cập DB.
 

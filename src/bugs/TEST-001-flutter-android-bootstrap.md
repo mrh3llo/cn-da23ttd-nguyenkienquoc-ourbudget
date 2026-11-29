@@ -1,6 +1,6 @@
 # Kiểm thử bước 01 Khởi tạo Flutter Android
 
-**Ngày kiểm thử** 20/11/2026. **Kết quả** Dự án đã mở trong Android Studio, build được APK debug và khởi động được trên Android Emulator. Lần chạy được xác minh trên máy ảo dùng ADB. Thao tác Run trực tiếp bằng plugin Flutter trong IDE chưa được kiểm tra. [Lộ trình bước 01](../docs/implementation-roadmap.md#bước-01-khởi-tạo-dự-án-flutter-android) · [Dự án Flutter](../docs/mobile.md)
+**Ngày kiểm thử** 20/11/2026. **Kết quả** Dự án đã mở trong Android Studio, build được APK debug và khởi động được trên Android Emulator. Lần chạy được xác minh trên máy ảo dùng ADB. Thao tác Run trực tiếp bằng plugin Flutter trong IDE chưa được kiểm tra. [Lộ trình bước 01](../docs/technical/implementation-roadmap.md#bước-01-khởi-tạo-dự-án-flutter-android) · [Dự án Flutter](../docs/guides/mobile.md)
 
 ## Môi trường
 

@@ -9,7 +9,7 @@ $routes = [
     '/api/v1/health' => ['GET'], '/api/v1/me' => ['GET','PATCH'],
     '/api/v1/wallets' => ['GET','POST','PATCH','DELETE'], '/api/v1/categories' => ['GET','POST','PATCH','DELETE'],
     '/api/v1/wallet-categories' => ['GET'], '/api/v1/transactions' => ['GET','POST'], '/api/v1/transfers' => ['POST'],
-    '/api/v1/budgets' => ['GET'],
+    '/api/v1/budgets' => ['GET','POST','DELETE'],
     '/api/v1/reports' => ['GET'],
     '/api/v1/auth/register' => ['POST'], '/api/v1/auth/login' => ['POST'],
     '/api/v1/auth/google' => ['POST'], '/api/v1/auth/google/link' => ['POST'],
@@ -69,6 +69,12 @@ if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) t
             Http::send(200, Http::success($directory->report($userId, $_GET), $requestId));
         }
         if ($path === '/api/v1/budgets') {
+            if ($method === 'POST') {
+                Http::send(201, Http::success($directory->createBudget($userId, $input), $requestId));
+            } elseif ($method === 'DELETE') {
+                $budgetId = $input['id'] ?? $_GET['id'] ?? null;
+                Http::send(200, Http::success($directory->deleteBudget($userId, $budgetId), $requestId));
+            }
             [$rows, $meta] = $directory->budgets($userId, $_GET);
             Http::send(200, Http::success($rows, $requestId, $meta));
         }

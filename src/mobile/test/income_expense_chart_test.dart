@@ -9,19 +9,15 @@ void main() {
   // 12:00 in Asia/Ho_Chi_Minh regardless of the host timezone.
   final now = DateTime.utc(2026, 11, 22, 5);
 
-  TransactionEntry entry(
-    String id,
-    DateTime at,
-    int amount, {
-    String? to,
-  }) => TransactionEntry(
-    id: id,
-    category: 'Kiểm thử',
-    walletId: 'w1',
-    destinationWalletId: to,
-    amount: BigInt.from(amount),
-    occurredAt: at,
-  );
+  TransactionEntry entry(String id, DateTime at, int amount, {String? to}) =>
+      TransactionEntry(
+        id: id,
+        category: 'Kiểm thử',
+        walletId: 'w1',
+        destinationWalletId: to,
+        amount: BigInt.from(amount),
+        occurredAt: at,
+      );
 
   test('day buckets exclude transfers and keep expenses positive', () {
     final ledger = Ledger(const [], [
@@ -89,7 +85,7 @@ void main() {
     final today = vietnamTime(DateTime.now());
     final ledger = Ledger(const [], [
       entry('1', today, 100000),
-      entry('2', today, -40000),
+      entry('2', today, -4000),
     ], BigInt.zero);
 
     await tester.pumpWidget(
@@ -102,7 +98,23 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.text('T${today.month}/${today.year}'), findsOneWidget);
     expect(find.text('Thu 100.000 đ'), findsOneWidget);
-    expect(find.text('Chi 40.000 đ'), findsOneWidget);
+    expect(find.text('Chi 4.000 đ'), findsOneWidget);
+
+    final bars = find.byWidgetPredicate(
+      (widget) =>
+          widget is FractionallySizedBox &&
+          (widget.heightFactor ?? 0) > 0 &&
+          widget.child is DecoratedBox,
+    );
+    expect(bars, findsNWidgets(2));
+    expect(
+      tester.getSize(bars.first).height,
+      greaterThan(tester.getSize(bars.last).height),
+    );
+    expect(
+      tester.getBottomLeft(bars.first).dy,
+      closeTo(tester.getBottomLeft(bars.last).dy, 0.01),
+    );
 
     await tester.tap(find.byType(DropdownButton<ChartGrouping>));
     await tester.pumpAndSettle();

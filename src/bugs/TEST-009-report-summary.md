@@ -1,6 +1,6 @@
 # Kiểm thử Bước 9 – Số liệu báo cáo thu chi
 
-Phạm vi gồm API báo cáo và màn hình số liệu ban đầu của UC22. Flutter mở báo cáo từ Ngân sách hoặc Cá nhân và lọc theo tháng hoặc ví. Kỳ mặc định là tháng hiện tại theo giờ Việt Nam. API dùng giao dịch đã lưu để tính tổng thu, tổng chi, phân bổ chi theo danh mục và chuỗi tuần. Toàn bộ khoản thu, chi và tên danh mục được trình bày bằng văn bản. [Lộ trình](../docs/implementation-roadmap.md) · [Hợp đồng HTTP](../docs/http-api-contract.md#báo-cáo-thu-chi)
+Phạm vi gồm API báo cáo và màn hình số liệu ban đầu của UC22. Flutter mở báo cáo từ Ngân sách hoặc Cá nhân và lọc theo tháng hoặc ví. Kỳ mặc định là tháng hiện tại theo giờ Việt Nam. API dùng giao dịch đã lưu để tính tổng thu, tổng chi, phân bổ chi theo danh mục và chuỗi tuần. Toàn bộ khoản thu, chi và tên danh mục được trình bày bằng văn bản. [Lộ trình](../docs/technical/implementation-roadmap.md) · [Hợp đồng HTTP](../docs/technical/http-api-contract.md#báo-cáo-thu-chi)
 
 ## Kết quả
 

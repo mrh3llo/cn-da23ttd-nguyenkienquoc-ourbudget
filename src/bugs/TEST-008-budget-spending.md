@@ -1,6 +1,6 @@
 # Kiểm thử Bước 8 – Đọc ngân sách và cảnh báo theo hạn mức
 
-Phạm vi là phần đọc của [Bước 8](../docs/implementation-roadmap.md) và [hợp đồng API](../docs/http-api-contract.md#đọc-ngân-sách-chi-tiêu). Kiểm thử dùng PHP 8.2, PostgreSQL 17 cục bộ với CSDL riêng và unit/widget test Flutter.
+Phạm vi là phần đọc của [Bước 8](../docs/technical/implementation-roadmap.md) và [hợp đồng API](../docs/technical/http-api-contract.md#đọc-ngân-sách-chi-tiêu). Kiểm thử dùng PHP 8.2, PostgreSQL 17 cục bộ với CSDL riêng và unit/widget test Flutter.
 
 API đọc ngân sách tổng và ngân sách theo danh mục chi từ lược đồ hiện có. Tab Ngân sách hiển thị danh sách và số đã chi theo kỳ. Trang chủ ưu tiên ngân sách tổng còn hiệu lực, sau đó xét ngày kết thúc sớm hơn, ngày bắt đầu muộn hơn và ID nhỏ hơn. Flutter tải lại ngân sách sau khi máy chủ xác nhận giao dịch. Nếu lỗi đọc xảy ra, giao dịch vẫn được báo đã lưu và người dùng có thể tải lại riêng phần ngân sách.
 

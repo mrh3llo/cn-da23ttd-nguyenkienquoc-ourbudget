@@ -32,7 +32,7 @@ foreach (['unauthenticated','not_found','conflict','validation_failed','internal
 $success = Http::success(['amount'=>'9223372036854775807','occurred_at'=>'2026-11-20T23:30:00+07:00'], 'fixture');
 verify(json_decode(json_encode($success), true)['data']['amount'] === '9223372036854775807', 'Money string is lossless');
 echo "HTTP RESULT: $passed/$passed passed\n";
-foreach (json_decode(file_get_contents(dirname(__DIR__, 2) . '/contracts/http-fixtures.json'), true, flags: JSON_THROW_ON_ERROR) as $fixture) {
+foreach (json_decode(file_get_contents(__DIR__ . '/fixtures/http-fixtures.json'), true, flags: JSON_THROW_ON_ERROR) as $fixture) {
     $body = $fixture['body'];
     $id = $body['meta']['request_id'];
     $actual = $fixture['status'] === 201 ? Http::success($body['data'], $id)

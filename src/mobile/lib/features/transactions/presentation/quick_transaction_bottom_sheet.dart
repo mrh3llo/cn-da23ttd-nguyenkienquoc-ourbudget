@@ -12,10 +12,12 @@ class QuickTransactionBottomSheet extends StatefulWidget {
   const QuickTransactionBottomSheet({
     super.key,
     required this.wallets,
+    required this.loadCategories,
     this.pickCategory,
   });
 
   final List<Wallet> wallets;
+  final Future<List<FinanceCategory>> Function(TransactionKind) loadCategories;
   final Future<FinanceCategory?> Function(TransactionKind)? pickCategory;
 
   @override
@@ -29,6 +31,7 @@ class _QuickTransactionBottomSheetState
   final _amount = TextEditingController();
   final _note = TextEditingController();
   var _kind = TransactionKind.expense;
+  Future<List<FinanceCategory>>? _categories;
   String? _category;
   String? _categoryId;
   ({
@@ -125,9 +128,6 @@ class _QuickTransactionBottomSheetState
   @override
   Widget build(BuildContext context) {
     final saving = context.select((LedgerViewModel model) => model.saving);
-    final categories = _kind == TransactionKind.expense
-        ? expenseCategories
-        : incomeCategories;
     final locked = saving || _pending != null;
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
@@ -187,6 +187,7 @@ class _QuickTransactionBottomSheetState
                               _kind = values.first;
                               _category = null;
                               _categoryId = null;
+                              _categories = null;
                             });
                           },
                   ),
@@ -252,10 +253,13 @@ class _QuickTransactionBottomSheetState
                                   final selected = await widget.pickCategory!(
                                     _kind,
                                   );
-                                  if (mounted && selected != null) {
+                                  if (mounted) {
                                     setState(() {
-                                      _category = selected.name;
-                                      _categoryId = selected.id;
+                                      _categories = null;
+                                      if (selected != null) {
+                                        _category = selected.name;
+                                        _categoryId = selected.id;
+                                      }
                                     });
                                   }
                                 },
@@ -265,71 +269,85 @@ class _QuickTransactionBottomSheetState
                         ),
                       ),
                     FormField<String>(
-                      key: ValueKey('$_kind-$_category'),
+                      key: ValueKey((_kind, _categoryId)),
                       initialValue: _category,
                       validator: (value) =>
                           _category == null ? 'Hãy chọn danh mục.' : null,
                       builder: (field) => LayoutBuilder(
                         builder: (context, constraints) {
-                          final scale =
-                              MediaQuery.textScalerOf(context).scale(14) / 14;
-                          final columns =
-                              constraints.maxWidth >= 320 && scale <= 1.3
-                              ? 4
-                              : 2;
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Wrap(
-                                spacing: 4,
-                                runSpacing: 4,
-                                children: [
-                                  for (final category in categories)
-                                    SizedBox(
-                                      width:
-                                          (constraints.maxWidth -
-                                                  4 * (columns - 1)) /
-                                              columns -
-                                          0.1,
-                                      child: FilterChip(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
+                              FutureBuilder<List<FinanceCategory>>(
+                                future: _categories ??= widget.loadCategories(
+                                  _kind,
+                                ),
+                                builder: (context, snapshot) {
+                                  if (snapshot.connectionState !=
+                                      ConnectionState.done) {
+                                    return const LinearProgressIndicator();
+                                  }
+                                  if (snapshot.hasError) {
+                                    return TextButton(
+                                      onPressed: locked
+                                          ? null
+                                          : () => setState(
+                                              () => _categories = null,
+                                            ),
+                                      child: const Text('Tải lại danh mục'),
+                                    );
+                                  }
+                                  return Row(
+                                    spacing: 4,
+                                    children: [
+                                      for (final category
+                                          in snapshot.data!.take(3))
+                                        Expanded(
+                                          child: FilterChip(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 8,
+                                            ),
+                                            labelPadding:
+                                                const EdgeInsets.symmetric(
+                                                  horizontal: 2,
+                                                ),
+                                            label: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  categoryIcon(category.name),
+                                                  size: 18,
+                                                  color: primary,
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  category.name,
+                                                  textAlign: TextAlign.center,
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            selected:
+                                                _categoryId == category.id,
+                                            showCheckmark: false,
+                                            onSelected: locked
+                                                ? null
+                                                : (_) {
+                                                    field.didChange(
+                                                      category.name,
+                                                    );
+                                                    setState(() {
+                                                      _category = category.name;
+                                                      _categoryId = category.id;
+                                                    });
+                                                  },
+                                          ),
                                         ),
-                                        labelPadding:
-                                            const EdgeInsets.symmetric(
-                                              horizontal: 2,
-                                            ),
-                                        label: Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Icon(
-                                              categoryIcon(category),
-                                              size: 18,
-                                              color: primary,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Text(
-                                              category,
-                                              textAlign: TextAlign.center,
-                                              style: const TextStyle(
-                                                fontSize: 12,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                        selected: _category == category,
-                                        showCheckmark: false,
-                                        onSelected: locked
-                                            ? null
-                                            : (_) {
-                                                field.didChange(category);
-                                                setState(
-                                                  () => _category = category,
-                                                );
-                                              },
-                                      ),
-                                    ),
-                                ],
+                                    ],
+                                  );
+                                },
                               ),
                               if (field.errorText case final error?)
                                 Text(

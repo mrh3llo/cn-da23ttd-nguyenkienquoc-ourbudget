@@ -43,11 +43,35 @@ class LedgerViewModel extends ChangeNotifier {
     }
   }
 
+  Future<void> createBudget({
+    required BigInt limit,
+    required String period,
+    required String startDate,
+    required String endDate,
+    String? categoryId,
+  }) async {
+    await _repository.createBudget(
+      limit: limit,
+      period: period,
+      startDate: startDate,
+      endDate: endDate,
+      categoryId: categoryId,
+    );
+    await refreshBudgets();
+  }
+
+  Future<void> deleteBudget(String id) async {
+    await _repository.deleteBudget(id);
+    await refreshBudgets();
+  }
+
   Future<HistoryPageData> history(HistoryFilter filter, int page) =>
       _repository.history(filter, page);
-
   Future<List<FinanceCategory>> historyCategories() =>
       _repository.historyCategories();
+
+  Future<List<FinanceCategory>> categories(TransactionKind kind) =>
+      _repository.categories(kind);
 
   Future<void> load() async {
     if (loading || saving) return;

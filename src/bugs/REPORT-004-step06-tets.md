@@ -1,6 +1,6 @@
 # Báo cáo kiểm thử Bước 6 – Ghi thu chi và đọc lịch sử
 
-Ngày kiểm thử 28/11/2026. Phạm vi lấy từ [lộ trình triển khai](implementation-roadmap.md), phần Bước 05 và Bước 06. Môi trường gồm PHP 8.2, PostgreSQL 17 cục bộ có cơ sở dữ liệu `_test`, và Flutter chạy unit/widget test trên Windows. Các ca HTTP sử dụng hai tài khoản thử có phiên Bearer. Các ca xác thực Flutter sử dụng dữ liệu và dịch vụ giả lập.
+Ngày kiểm thử 28/11/2026. Phạm vi lấy từ [lộ trình triển khai](../docs/technical/implementation-roadmap.md), phần Bước 05 và Bước 06. Môi trường gồm PHP 8.2, PostgreSQL 17 cục bộ có cơ sở dữ liệu `_test`, và Flutter chạy unit/widget test trên Windows. Các ca HTTP sử dụng hai tài khoản thử có phiên Bearer. Các ca xác thực Flutter sử dụng dữ liệu và dịch vụ giả lập.
 
 ## Đánh giá Bước 5 – Nguồn tiền và danh mục
 
@@ -60,8 +60,8 @@ Ca kiểm thử phân trang ban đầu thất bại vì callback `setState` tr�
 | `src/mobile/lib/features/profile/presentation/profile_page.dart` | Tải lại ví sau khi rời màn hình quản lý |
 | `src/mobile/lib/widgets/main_navigation_shell.dart` | Nối bộ chọn danh mục vào Ghi nhanh |
 | `src/mobile/test/widget_test.dart` | Ca hồi quy thử lại, lọc và phân trang |
-| `src/docs/http-api-contract.md` | Hợp đồng ghi thu/chi và truy vấn lịch sử |
-| `src/docs/STEP_6_TEST_REPORT.md` | Báo cáo này |
+| `src/docs/technical/http-api-contract.md` | Hợp đồng ghi thu/chi và truy vấn lịch sử |
+| `src/bugs/REPORT-004-step06-tets.md` | Báo cáo này |
 
 ## Đánh giá và giới hạn còn lại
 

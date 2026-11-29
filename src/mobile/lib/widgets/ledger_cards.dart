@@ -57,10 +57,16 @@ class BudgetLoadError extends StatelessWidget {
 }
 
 class BudgetProgressCard extends StatelessWidget {
-  const BudgetProgressCard({super.key, required this.budget, this.onTap});
+  const BudgetProgressCard({
+    super.key,
+    required this.budget,
+    this.onTap,
+    this.onDelete,
+  });
 
   final BudgetSummary budget;
   final VoidCallback? onTap;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +102,12 @@ class BudgetProgressCard extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (onDelete != null)
+                    IconButton(
+                      tooltip: 'Xóa ngân sách',
+                      onPressed: onDelete,
+                      icon: const Icon(Icons.delete_outline),
+                    ),
                 ],
               ),
               const SizedBox(height: 8),

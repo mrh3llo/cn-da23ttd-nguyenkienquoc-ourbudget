@@ -9,7 +9,7 @@ import 'package:ourbudget/features/transactions/data/transaction_repository.dart
 void main() {
   test('shared PHP fixtures preserve money, dates and HTTP failure types', () {
     final fixtures = jsonDecode(
-      File('../contracts/http-fixtures.json').readAsStringSync(),
+      File('../backend/tests/fixtures/http-fixtures.json').readAsStringSync(),
     ) as List<dynamic>;
     final entry = TransactionEntry.fromJson(fixtures.first['body']['data']);
     expect(entry.amount.toString(), '9223372036854775807');

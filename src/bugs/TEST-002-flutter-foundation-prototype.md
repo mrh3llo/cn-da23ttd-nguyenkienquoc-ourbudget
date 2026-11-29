@@ -1,6 +1,6 @@
 # Kiểm thử bước 02 Nền Flutter và bản mẫu tương tác
 
-**Môi trường** Flutter 3.50.1 stable, Dart 3.14.0, Android Emulator API 37. Các luồng ghi và đọc sử dụng repository giả trong bộ nhớ theo phiên thử nghiệm. [Lộ trình bước 02](../docs/implementation-roadmap.md#bước-02-thiết-lập-nền-flutter-và-bản-mẫu-có-tương-tác) · [Kiến trúc Flutter](../docs/flutter-app-architecture.md)
+**Môi trường** Flutter 3.50.1 stable, Dart 3.14.0, Android Emulator API 37. Các luồng ghi và đọc sử dụng repository giả trong bộ nhớ theo phiên thử nghiệm. [Lộ trình bước 02](../docs/technical/implementation-roadmap.md#bước-02-thiết-lập-nền-flutter-và-bản-mẫu-có-tương-tác) · [Kiến trúc Flutter](../docs/architecture/flutter-app-architecture.md)
 
 ## Phạm vi triển khai
 
@@ -22,4 +22,4 @@ Lớp dùng chung đọc `API_BASE_URL`, tạo đường dẫn với tiền tố
 | Màn hình hẹp và bàn phím | Đạt. Biểu mẫu cuộn được với khung 320 × 640, cỡ chữ 1,6 lần và khoảng bàn phím mô phỏng 260 px. Nút lưu vẫn hiển thị lỗi nhập liệu. |
 | `flutter build apk --debug --no-pub` và chạy Android Emulator | Đạt. Cài APK debug, xác nhận Trang chủ và mở biểu mẫu ghi nhanh với bàn phím số trên máy ảo. |
 
-Tổng cộng **7/7 bài kiểm thử tự động đạt**. Kiểm tra bố cục dựa trên mã tạo bản mẫu và tài liệu thiết kế trong repo, vì Figma MCP báo đã hết lượt truy vấn chi tiết. Biểu tượng dùng bộ Material cho bản thử nghiệm. API thật, xác thực thật và thiết bị vật lý chưa nằm trong kết quả này. [Bản mẫu và hướng dẫn Figma](../docs/figma-wireframes.md)
+Tổng cộng **7/7 bài kiểm thử tự động đạt**. Kiểm tra bố cục dựa trên mã tạo bản mẫu và tài liệu thiết kế trong repo, vì Figma MCP báo đã hết lượt truy vấn chi tiết. Biểu tượng dùng bộ Material cho bản thử nghiệm. API thật, xác thực thật và thiết bị vật lý chưa nằm trong kết quả này. [Bản mẫu và hướng dẫn Figma](../docs/diagrams/figma-wireframes.md)

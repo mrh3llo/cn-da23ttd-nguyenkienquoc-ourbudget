@@ -78,6 +78,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         value: model,
         child: QuickTransactionBottomSheet(
           wallets: wallets,
+          loadCategories: model.categories,
           pickCategory: (kind) => Navigator.of(sheetContext)
               .push<FinanceCategory>(
                 MaterialPageRoute(
@@ -102,7 +103,8 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     if (_loadingWallets) return;
     setState(() => _loadingWallets = true);
     try {
-      final items = await context.read<AuthController>().api.list('wallets');
+      final api = context.read<AuthController>().api;
+      final items = await api.list('wallets');
       if (!mounted) return;
       final wallets = [
         for (final item in items)
@@ -133,6 +135,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         ),
         builder: (sheetContext) => QuickTransactionBottomSheet(
           wallets: wallets,
+          loadCategories: HttpTransactionRepository(api).categories,
           pickCategory: (kind) => Navigator.of(sheetContext)
               .push<FinanceCategory>(
                 MaterialPageRoute(

@@ -37,7 +37,7 @@ Kiểm thử phá dữ liệu chỉ dùng các database riêng kết thúc `_tes
 | PHP syntax | Đạt | php -l cho src, bin, public, tests và database/tests |
 | APK debug | Build thành công | app-debug.apk, API_BASE_URL=http://10.0.2.2:8080, dành cho Android Emulator |
 
-Kiểm tra tiếp ngày 22/11/2026: migrator xác nhận CSDL vẫn đúng bảy thực thể; API cục bộ trả health 200 với schema report-7-entities; git diff --check không có lỗi whitespace. Không chạy lại migration hoặc gửi thêm email. APK nêu trên dùng địa chỉ dành cho Emulator; muốn dùng điện thoại USB cần build theo [hướng dẫn Android](../docs/install-ourbudget-android.md).
+Kiểm tra tiếp ngày 22/11/2026: migrator xác nhận CSDL vẫn đúng bảy thực thể; API cục bộ trả health 200 với schema report-7-entities; git diff --check không có lỗi whitespace. Không chạy lại migration hoặc gửi thêm email. APK nêu trên dùng địa chỉ dành cho Emulator; muốn dùng điện thoại USB cần build theo [hướng dẫn Android](../docs/guides/install-ourbudget-android.md).
 
 Đã cài APK debug thông thường và quan sát màn hình đăng nhập trên Emulator ngày 22/11: tiếng Việt, trường email/mật khẩu và các nút Google/đăng ký/quên mật khẩu hiển thị đầy đủ, không thấy tràn bố cục ở kích thước này. Emulator ban đầu báo System UI không phản hồi trong lúc khởi động; sau khi hệ thống sẵn sàng, ứng dụng mở được. Ảnh kiểm tra cục bộ: graphify-out/ourbudget-auth-smoke.png. Chưa kiểm tra toàn bộ màn hình trên điện thoại cá nhân.
 
@@ -53,7 +53,7 @@ Worker hiện chạy thủ công bằng `php src/backend/bin/mail-worker.php`, c
 
 Mỗi tài khoản chỉ có một phiên hiện hành, tối đa 30 ngày; đăng nhập mới thay phiên cũ. Queue được ghi sau commit, có thể mất thư nếu tiến trình dừng trong khoảng trống này; mất phản hồi SMTP có thể gây gửi trùng. Không còn transactional outbox MySQL. Mã xác minh/reset chỉ lưu hash trong CSDL nhưng payload chờ gửi chứa mã, cần bảo vệ quyền đọc runtime và backup.
 
-Avatar nhận URL HTTPS, chưa upload từ thư viện ảnh. Backend/Flutter chưa có server HTTPS công khai. Word và các tệp PowerDesigner do tác giả đang chỉnh sửa không bị ghi đè; nội dung đồng bộ nằm trong [report-alignment-step03-step04.md](../docs/report-alignment-step03-step04.md). Native PDM cần cập nhật thuộc tính và đích DBMS trước khi sinh DDL, không thêm thực thể.
+Avatar nhận URL HTTPS, chưa upload từ thư viện ảnh. Backend/Flutter chưa có server HTTPS công khai. Word và các tệp PowerDesigner do tác giả đang chỉnh sửa không bị ghi đè; nội dung đồng bộ nằm trong [report-alignment-step03-step04.md](../docs/reports/report-alignment-step03-step04.md). Native PDM cần cập nhật thuộc tính và đích DBMS trước khi sinh DDL, không thêm thực thể.
 
 ## Chạy lại
 

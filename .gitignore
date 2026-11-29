@@ -19,9 +19,7 @@ AGENTS.md
 !**/.env.example
 /src/backend/vendor/
 /src/backend/storage/*
-!/src/backend/storage/.gitkeep
 /src/logs/*
-!/src/logs/.gitkeep
 # JVM/Gradle crash dumps (native OOM on low-memory machines)
 hs_err_pid*.log
 replay_pid*.log

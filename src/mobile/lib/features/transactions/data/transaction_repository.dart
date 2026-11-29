@@ -40,6 +40,7 @@ class BudgetSummary {
     this.name,
     this.spent,
     this.limit, {
+    this.id,
     this.startDate,
     this.endDate,
     this.isCurrent = true,
@@ -49,6 +50,7 @@ class BudgetSummary {
     row['name'] as String,
     decodeVnd(row['spent']),
     decodeVnd(row['amount_limit']),
+    id: row['id'] as String?,
     startDate: row['start_date'] as String,
     endDate: row['end_date'] as String,
     isCurrent: row['is_current'] == true,
@@ -57,6 +59,7 @@ class BudgetSummary {
   final String name;
   final BigInt spent;
   final BigInt limit;
+  final String? id;
   final String? startDate;
   final String? endDate;
   final bool isCurrent;
@@ -139,8 +142,17 @@ class Ledger {
 abstract interface class TransactionRepository {
   Future<Ledger> load();
   Future<List<BudgetSummary>> budgets();
+  Future<void> createBudget({
+    required BigInt limit,
+    required String period,
+    required String startDate,
+    required String endDate,
+    String? categoryId,
+  });
+  Future<void> deleteBudget(String id);
   Future<HistoryPageData> history(HistoryFilter filter, int page);
   Future<List<FinanceCategory>> historyCategories();
+  Future<List<FinanceCategory>> categories(TransactionKind kind);
   Future<Ledger> create({
     String? destinationWalletId,
     String? categoryId,
@@ -163,13 +175,50 @@ class HttpTransactionRepository implements TransactionRepository {
       (await _api.list('budgets')).map(BudgetSummary.fromJson).toList();
 
   @override
+  Future<void> createBudget({
+    required BigInt limit,
+    required String period,
+    required String startDate,
+    required String endDate,
+    String? categoryId,
+  }) async {
+    await _api.send(
+      'POST',
+      'budgets',
+      body: {
+        'amount_limit': limit.toString(),
+        'period': period,
+        'start_date': startDate,
+        'end_date': endDate,
+        'category_id': ?categoryId,
+      },
+    );
+  }
+
+  @override
+  Future<void> deleteBudget(String id) async {
+    await _api.send('DELETE', 'budgets', body: {'id': id});
+  }
+
+  @override
   Future<List<FinanceCategory>> historyCategories() async => [
-    for (final kind in [TransactionKind.expense, TransactionKind.income])
-      for (final row in await _api.list(
-        'categories',
-        query: {'type': kind.name, 'include_inactive': '1'},
-      ))
-        (id: row['id'] as String, name: row['name'] as String, kind: kind),
+    ...await _categories(TransactionKind.expense, includeInactive: true),
+    ...await _categories(TransactionKind.income, includeInactive: true),
+  ];
+
+  @override
+  Future<List<FinanceCategory>> categories(TransactionKind kind) =>
+      _categories(kind);
+
+  Future<List<FinanceCategory>> _categories(
+    TransactionKind kind, {
+    bool includeInactive = false,
+  }) async => [
+    for (final row in await _api.list(
+      'categories',
+      query: {'type': kind.name, if (includeInactive) 'include_inactive': '1'},
+    ))
+      (id: row['id'] as String, name: row['name'] as String, kind: kind),
   ];
 
   @override
@@ -356,17 +405,51 @@ class FakeTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<BudgetSummary>> budgets() async => [
+    ..._createdBudgets,
     ?_ledger.budgetFor(DateTime.now()),
   ];
 
+  final List<BudgetSummary> _createdBudgets = [];
+  var _nextBudgetId = 1;
+
+  @override
+  Future<void> createBudget({
+    required BigInt limit,
+    required String period,
+    required String startDate,
+    required String endDate,
+    String? categoryId,
+  }) async {
+    _createdBudgets.add(
+      BudgetSummary(
+        categoryId ?? 'Tổng chi tiêu',
+        BigInt.zero,
+        limit,
+        id: 'budget-${_nextBudgetId++}',
+        startDate: startDate,
+        endDate: endDate,
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteBudget(String id) async {
+    _createdBudgets.removeWhere((budget) => budget.id == id);
+  }
+
   @override
   Future<List<FinanceCategory>> historyCategories() async => [
-    for (final kind in [TransactionKind.expense, TransactionKind.income])
-      for (final name
-          in kind == TransactionKind.expense
-              ? expenseCategories
-              : incomeCategories)
-        (id: name, name: name, kind: kind),
+    ...await categories(TransactionKind.expense),
+    ...await categories(TransactionKind.income),
+  ];
+
+  @override
+  Future<List<FinanceCategory>> categories(TransactionKind kind) async => [
+    for (final name
+        in kind == TransactionKind.expense
+            ? expenseCategories
+            : incomeCategories)
+      (id: name, name: name, kind: kind),
   ];
 
   @override

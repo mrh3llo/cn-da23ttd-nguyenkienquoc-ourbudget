@@ -48,6 +48,6 @@ API health chỉ đạt khi truy cập được schema đã migrate. Đường n
 
 ## Tái lập và bước tiếp theo
 
-Theo [README backend](../docs/backend.md), `src/database/README.md` của bản MySQL và [HTTP contract](../docs/http-api-contract.md). Mỗi lần chạy bộ kiểm thử CSDL dùng database `_test` mới, trống; không dùng hai database đã chứa kết quả thử để chạy lại. Các tiến trình MySQL/PHP phục vụ kiểm thử được dừng sau nghiệm thu, nên cần chạy server theo README khi thử tiếp.
+Theo [README backend](../docs/technical/backend.md), `src/database/README.md` của bản MySQL và [HTTP contract](../docs/technical/http-api-contract.md). Mỗi lần chạy bộ kiểm thử CSDL dùng database `_test` mới, trống; không dùng hai database đã chứa kết quả thử để chạy lại. Các tiến trình MySQL/PHP phục vụ kiểm thử được dừng sau nghiệm thu, nên cần chạy server theo README khi thử tiếp.
 
 Đồng bộ và mở kiểm tra ERD/PDM theo metadata trước khi đánh dấu toàn bộ bước 03 hoàn thành. Sau đó triển khai bước 04: session nội bộ, đăng ký/đăng nhập, Google token verification, xác minh email và các sự kiện auth. Tệp Word, thiết kế Figma và mô hình native không được chỉnh trong phần triển khai này. Không commit hoặc push trong phiên này.
