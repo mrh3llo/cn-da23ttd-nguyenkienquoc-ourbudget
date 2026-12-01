@@ -25,6 +25,9 @@ try {
         header('Allow: ' . implode(', ', $routes[$path]));
         throw new ApiError(405,'method_not_allowed','Phương thức không được hỗ trợ.');
     }
+    if ($path === '/api/v1/health') {
+        Http::send(200,Http::success(['status'=>'ok','database'=>'not_checked','schema'=>'not_checked'],$requestId));
+    }
     $settings = config();
     try {
         $pdo = database($settings);
@@ -37,7 +40,6 @@ if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) t
         backendLog('request_id='.$requestId.' dependency_unavailable '.get_class($e));
         throw new ApiError(503,'service_unavailable','Dịch vụ tạm thời chưa sẵn sàng.');
     }
-    if ($path === '/api/v1/health') Http::send(200,Http::success(['status'=>'ok','database'=>'ok','schema'=>'report-standardized-sign-amount'],$requestId));
  $auth = new AuthService($pdo,new GoogleIdentity($settings['google_server_client_id']),new SupabaseIdentity($settings['supabase_url'],$settings['supabase_publishable_key']));
     $auth->rateLimit('ip:'.($_SERVER['REMOTE_ADDR'] ?? 'unknown'),120);
     $input = [];

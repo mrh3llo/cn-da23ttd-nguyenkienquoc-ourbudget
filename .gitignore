@@ -20,6 +20,14 @@ AGENTS.md
 /src/backend/vendor/
 /src/backend/storage/*
 /src/logs/*
+
+# Local automated test directories; keep testing reports and documentation.
+**/test/
+**/tests/
+**/integration_test/
+!/src/testing-docs/
+!/src/testing-docs/**
+
 # JVM/Gradle crash dumps (native OOM on low-memory machines)
 hs_err_pid*.log
 replay_pid*.log

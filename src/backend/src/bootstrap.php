@@ -52,7 +52,7 @@ function database(array $settings): PDO
     $pdo = new PDO(
         "pgsql:host={$settings['db_host']};port={$settings['db_port']};dbname={$settings['db_name']};sslmode={$settings['db_sslmode']};connect_timeout=5",
         $settings['db_user'], $settings['db_password'],
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false,
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => true,
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
     );
     $pdo->exec("SET TIME ZONE 'Asia/Ho_Chi_Minh'");
