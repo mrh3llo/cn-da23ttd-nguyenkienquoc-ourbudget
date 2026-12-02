@@ -22,7 +22,7 @@ Môn học: Thực tập Đồ án Chuyên ngành
 
 Our Budget là ứng dụng quản lý chi tiêu cá nhân trên Android, được phát triển nhằm hỗ trợ người dùng, đặc biệt là sinh viên, theo dõi thu nhập, chi tiêu và số dư ví một cách thuận tiện. Dự án hướng đến việc nâng cao kiến thức chuyên môn về phát triển phần mềm, đồng thời vận dụng kiến thức quản lý tài chính cá nhân vào thực tế.
 
-Ứng dụng cung cấp giao diện thống nhất, hỗ trợ quản lý giao dịch, lập ngân sách và thống kê tài chính. Backend được triển khai trên Render, cho phép ứng dụng kết nối qua Internet mà không cần chạy máy chủ cục bộ.
+Ứng dụng cung cấp giao diện thống nhất, hỗ trợ quản lý giao dịch, lập ngân sách và thống kê tài chính. Backend được triển khai trên Render; CSDL PostgreSQL được triển khai trên Supabase, cho phép ứng dụng kết nối qua Internet mà không cần chạy máy chủ cục bộ.
 
 ## Mục tiêu
 
@@ -46,8 +46,6 @@ Our Budget là ứng dụng quản lý chi tiêu cá nhân trên Android, đư�
 | Quản lý tài khoản | Đăng ký, đăng nhập và quản lý thông tin tài khoản. |
 
 ## Hình ảnh giao diện
-
-Ảnh chụp giao diện thực tế và logo sẽ được bổ sung khi có tài nguyên chính thức.
 
 <p align="center">
   <img src="src/docs/images/home.jpg" alt="Trang chủ" width="220" />
