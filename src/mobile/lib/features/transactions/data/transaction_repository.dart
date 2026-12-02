@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:math';
 
 import '../../../core/format/finance_format.dart';
 import '../../../core/network/api_client.dart';
+import '../../categories/data/category_cache.dart';
 
 enum TransactionKind { expense, income, transfer }
 
@@ -153,6 +155,7 @@ abstract interface class TransactionRepository {
   Future<HistoryPageData> history(HistoryFilter filter, int page);
   Future<List<FinanceCategory>> historyCategories();
   Future<List<FinanceCategory>> categories(TransactionKind kind);
+  Stream<List<FinanceCategory>> watchCategories(TransactionKind kind);
   Future<Ledger> create({
     String? destinationWalletId,
     String? categoryId,
@@ -166,8 +169,9 @@ abstract interface class TransactionRepository {
 }
 
 class HttpTransactionRepository implements TransactionRepository {
-  HttpTransactionRepository(this._api);
+  HttpTransactionRepository(this._api, {this._categoryCache});
   final ApiClient _api;
+  final CategoryCache? _categoryCache;
   Ledger? _lastLedger;
 
   @override
@@ -208,7 +212,25 @@ class HttpTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<FinanceCategory>> categories(TransactionKind kind) =>
-      _categories(kind);
+      watchCategories(kind).last;
+
+  @override
+  Stream<List<FinanceCategory>> watchCategories(TransactionKind kind) {
+    final cache = _categoryCache;
+    if (cache == null) return Stream.fromFuture(_categories(kind));
+    return cache
+        .watch(kind.name)
+        .map(
+          (rows) => [
+            for (final row in rows)
+              (
+                id: row['id'] as String,
+                name: row['name'] as String,
+                kind: kind,
+              ),
+          ],
+        );
+  }
 
   Future<List<FinanceCategory>> _categories(
     TransactionKind kind, {
@@ -304,6 +326,7 @@ class HttpTransactionRepository implements TransactionRepository {
         'note': note,
       },
     );
+    unawaited(_categoryCache?.refreshWallets());
     final previous = _lastLedger;
     final entry = TransactionEntry.fromJson(response);
     final balances = {walletId: decodeVnd(response['wallet_current_balance'])};
@@ -343,6 +366,10 @@ class HttpTransactionRepository implements TransactionRepository {
 }
 
 class FakeTransactionRepository implements TransactionRepository {
+  @override
+  Stream<List<FinanceCategory>> watchCategories(TransactionKind kind) =>
+      categories(kind).asStream();
+
   FakeTransactionRepository({DateTime Function()? now}) {
     final today = vietnamTime((now ?? DateTime.now)());
     final yesterday = vietnamDateTime(

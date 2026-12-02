@@ -24,4 +24,4 @@ Kiểm thử máy chủ thử riêng bằng `flutter test integration_test/auth_
 
 Từ `src/mobile/`, chạy `flutter build apk --release --dart-define=API_BASE_URL=https://<máy-chủ-php>` với origin HTTPS của backend. Flutter tạo `build/app/outputs/flutter-apk/app-release.apk`. Cho phép lệnh build chạy bước chuẩn bị mặc định để Flutter sinh danh sách plugin đúng cho release.
 
-Gradle hiện ký bản release bằng khóa debug để kiểm thử. Để phân phối bản chính thức, cần cấu hình khóa ký phát hành và dùng origin backend triển khai thực tế. Cấu hình OAuth bằng URL Supabase và khóa publishable nếu môi trường triển khai có dùng OAuth.
+Bản release dùng cấu hình ký `release` trong `android/app/build.gradle.kts`, đọc `android/key.properties` và keystore riêng; nếu chưa có khóa, Gradle dừng build thay vì dùng khóa debug. Xem [hướng dẫn build debug](ANDROID_DEBUG_BUILD_GUIDE.md) và [hướng dẫn build release](ANDROID_RELEASE_BUILD_GUIDE.md). Cấu hình OAuth bằng URL Supabase và khóa publishable nếu môi trường triển khai có dùng OAuth.

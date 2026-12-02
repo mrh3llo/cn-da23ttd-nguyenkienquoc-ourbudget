@@ -17,7 +17,7 @@ class QuickTransactionBottomSheet extends StatefulWidget {
   });
 
   final List<Wallet> wallets;
-  final Future<List<FinanceCategory>> Function(TransactionKind) loadCategories;
+  final Stream<List<FinanceCategory>> Function(TransactionKind) loadCategories;
   final Future<FinanceCategory?> Function(TransactionKind)? pickCategory;
 
   @override
@@ -31,7 +31,7 @@ class _QuickTransactionBottomSheetState
   final _amount = TextEditingController();
   final _note = TextEditingController();
   var _kind = TransactionKind.expense;
-  Future<List<FinanceCategory>>? _categories;
+  Stream<List<FinanceCategory>>? _categories;
   String? _category;
   String? _categoryId;
   ({
@@ -269,7 +269,7 @@ class _QuickTransactionBottomSheetState
                         ),
                       ),
                     FormField<String>(
-                      key: ValueKey((_kind, _categoryId)),
+                      key: ValueKey(_kind),
                       initialValue: _category,
                       validator: (value) =>
                           _category == null ? 'Hãy chọn danh mục.' : null,
@@ -278,13 +278,13 @@ class _QuickTransactionBottomSheetState
                           return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              FutureBuilder<List<FinanceCategory>>(
-                                future: _categories ??= widget.loadCategories(
+                              StreamBuilder<List<FinanceCategory>>(
+                                key: ValueKey(_kind),
+                                stream: _categories ??= widget.loadCategories(
                                   _kind,
                                 ),
                                 builder: (context, snapshot) {
-                                  if (snapshot.connectionState !=
-                                      ConnectionState.done) {
+                                  if (!snapshot.hasData && !snapshot.hasError) {
                                     return const LinearProgressIndicator();
                                   }
                                   if (snapshot.hasError) {

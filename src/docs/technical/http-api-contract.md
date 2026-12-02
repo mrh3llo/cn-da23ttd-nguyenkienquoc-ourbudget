@@ -35,14 +35,21 @@ Danh sách dùng `page` (mặc định 1, tối thiểu 1) và `page_size` (mặ
 
 - `POST /api/v1/transactions` nhận `wallet_id`, `type` (`income` hoặc `expense`), `category_id` theo loại, `amount` dạng chuỗi nguyên có dấu theo loại, `occurred_at` và `note` tối đa 500 ký tự. Client cũ có thể gửi tên danh mục khớp chính xác qua `category` và suy loại theo dấu số tiền.
 - Flutter gửi `Idempotency-Key` ASCII 1–128 ký tự. Backend lưu khóa, hash và phản hồi trong cùng giao tác với giao dịch và số dư. Khi thử lại, Flutter giữ nguyên khóa và nội dung. Cùng khóa với nội dung khác trả HTTP 409. Phản hồi trước và sau phát lại đều là HTTP 201, gồm `id`, `wallet_id`, `wallet_name`, `type`, `category_id`, `category`, `amount`, `occurred_at`, `note` và `wallet_current_balance`. Khi phát lại, số dư được đọc lại từ ví.
-- `GET /api/v1/transactions` nhận `wallet_id`, `type`, `category_id`, `start_date`, `end_date`, `search`, `page` và `page_size`. Ghép `category_id` với `type=income` hoặc `type=expense`. Tìm kiếm khớp tên danh mục hoặc ghi chú. Mỗi hàng trả thêm định danh và tên ví đích nếu giao dịch là chuyển tiền.
+- `GET /api/v1/transactions` nhận `wallet_id`, `type`, `category_id`, `start_date`, `end_date`, `search`, `page` và `page_size`. Ghép `category_id` với `type=income` hoặc `type=expense`. Tìm kiếm khớp tên danh mục hoặc ghi chú. Mỗi hàng trả thêm định danh và tên ví đích nếu giao dịch là chuyển tiền. `created_at` là thời điểm ghi giao dịch vào CSDL, trả theo ISO 8601 với độ lệch `+07:00`. Màn hình thông báo gửi `sort=created_at` để lấy các giao dịch mới ghi trước. Thứ tự mặc định vẫn theo `occurred_at`.
 - `GET /api/v1/categories?type=expense&include_inactive=1` cho phép bộ lọc lịch sử chọn cả danh mục đã ngừng dùng thuộc tài khoản. Bộ chọn khi tạo giao dịch sử dụng danh mục hoạt động.
+- `GET /api/v1/categories?type=expense&sync=summary` trả `data.count` và `data.version` cho các danh mục chi đang hoạt động mà tài khoản được dùng. `sync=snapshot` trả thêm `data.items` gồm toàn bộ danh mục trong cùng ảnh chụp dữ liệu. `type=income` dùng cho danh mục thu. Máy chủ tính phiên bản từ ID, tên, biểu tượng và trạng thái danh mục hệ thống theo thứ tự ID. Cách gọi phân trang hiện tại vẫn được hỗ trợ.
 
 ## Chuyển tiền giữa hai ví
 
 `POST /api/v1/transfers` yêu cầu phiên đăng nhập và header `Idempotency-Key`. JSON gồm `wallet_id`, `destination_wallet_id`, `amount` là chuỗi số nguyên VND dương, cùng `occurred_at` và `note` tùy chọn. Hai ví phải khác nhau, đang hoạt động và thuộc tài khoản hiện tại. API khóa ví theo ID tăng dần rồi ghi một giao dịch và cập nhật cả hai số dư trong cùng giao tác.
 
+Khoản chi và khoản chuyển vượt số dư hiện tại của ví nguồn trả HTTP 422 với mã `insufficient_balance`. API kiểm tra số dư PostgreSQL trong cùng giao tác ghi.
+
 Phản hồi `201` gồm ID giao dịch, `type=transfer`, ví nguồn, ví đích, số tiền và hai trường số dư `wallet_current_balance`, `destination_wallet_current_balance`. Gửi lại cùng khóa và nội dung trả cùng ID cùng số dư hiện tại. Dùng lại khóa với nội dung khác trả `409`. Lịch sử hiển thị hướng chuyển theo hai ví.
+
+## Đồng bộ ví và loại ví
+
+`GET /api/v1/wallets` và `GET /api/v1/wallet-categories` hỗ trợ `sync=summary` để lấy `count` và `version`. `sync=snapshot` trả thêm `items`. Phiên bản phản ánh nội dung, kể cả tên loại ví và số dư. Đồng bộ ví giới hạn theo tài khoản hiện tại. Cả hai đường dẫn giữ định dạng cũ khi gọi theo cách hiện tại.
 
 ## Đọc ngân sách chi tiêu
 

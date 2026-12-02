@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../design_system/app_theme.dart';
+import '../../../widgets/password_input.dart';
 import 'auth_controller.dart';
 
 class AuthPage extends StatefulWidget {
@@ -16,6 +17,7 @@ class _AuthPageState extends State<AuthPage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirmation = TextEditingController();
   String _mode = 'login';
   String? _notice;
 
@@ -24,6 +26,7 @@ class _AuthPageState extends State<AuthPage> {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _confirmation.dispose();
     super.dispose();
   }
 
@@ -31,6 +34,7 @@ class _AuthPageState extends State<AuthPage> {
     _mode = mode;
     _notice = null;
     _password.clear();
+    _confirmation.clear();
   });
 
   Future<void> _submit(String mode) async {
@@ -51,6 +55,7 @@ class _AuthPageState extends State<AuthPage> {
       setState(() {
         _mode = 'login';
         _password.clear();
+        _confirmation.clear();
         _notice = auth.notice;
       });
     }
@@ -120,7 +125,8 @@ class _AuthPageState extends State<AuthPage> {
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
                     decoration: const InputDecoration(labelText: 'Email'),
-                    validator: (value) => value == null ||
+                    validator: (value) =>
+                        value == null ||
                             !RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
                                 .hasMatch(value.trim())
                         ? 'Nhập email hợp lệ.'
@@ -129,11 +135,10 @@ class _AuthPageState extends State<AuthPage> {
                   const SizedBox(height: spacing),
                 ],
                 if (mode != 'forgot') ...[
-                  TextFormField(
+                  PasswordInput(
+                    key: ValueKey(mode),
                     controller: _password,
                     enabled: !auth.busy,
-                    obscureText: true,
-                    autocorrect: false,
                     autofillHints: mode == 'login'
                         ? const [AutofillHints.password]
                         : const [AutofillHints.newPassword],
@@ -142,6 +147,21 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     validator: (value) => value == null || value.length < 8
                         ? 'Nhập ít nhất 8 ký tự.'
+                        : null,
+                  ),
+                  const SizedBox(height: spacing),
+                ],
+                if (mode == 'register') ...[
+                  PasswordInput(
+                    controller: _confirmation,
+                    enabled: !auth.busy,
+                    decoration: const InputDecoration(
+                      labelText: 'Nhập lại mật khẩu',
+                    ),
+                    validator: (value) => value == null || value.isEmpty
+                        ? 'Nhập lại mật khẩu.'
+                        : value != _password.text
+                        ? 'Hai mật khẩu không khớp.'
                         : null,
                   ),
                   const SizedBox(height: spacing),

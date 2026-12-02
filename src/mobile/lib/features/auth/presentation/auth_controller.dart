@@ -3,12 +3,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/config/api_config.dart';
 import '../../../core/network/api_client.dart';
+import '../../categories/data/category_cache.dart';
 import '../data/auth_repository.dart';
 
 enum SessionState { restoring, signedOut, signedIn, unavailable }
 
 class AuthController extends ChangeNotifier {
+  factory AuthController.supabase() {
+    final api = ApiClient(const ApiConfig());
+    return AuthController(AuthRepository(api, Supabase.instance.client), api);
+  }
+
   AuthController(this.repository, this.api) {
     api.sessionToken = () => repository.accessToken;
     api.onExpired = (token) {
@@ -29,6 +36,24 @@ class AuthController extends ChangeNotifier {
   bool busy = false;
   bool isPasswordRecovery = false;
   int generation = 0;
+  CategoryCache? _categoryCache;
+  int? _categoryGeneration;
+
+  CategoryCache? get categoryCache {
+    final id = user?['id'] as String?;
+    if (id == null) return null;
+    final session = generation;
+    if (_categoryGeneration != session) {
+      _categoryGeneration = session;
+      _categoryCache = CategoryCache(
+        api,
+        id,
+        () => !_disposed && generation == session && user?['id'] == id,
+      );
+    }
+    return _categoryCache;
+  }
+
   bool _disposed = false;
   late final StreamSubscription<AuthEvent> _subscription;
 
@@ -36,14 +61,24 @@ class AuthController extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  Future<void> _clearWalletCache() async {
+    try {
+      await categoryCache?.clearWallets();
+    } on Exception {
+      // Sign-out must finish even if device storage is unavailable.
+    }
+  }
+
   void _acceptSession() {
     final current = repository.currentUser;
     if (!repository.hasSession || current == null) {
+      unawaited(_clearWalletCache());
       state = SessionState.signedOut;
       user = null;
     } else {
       final changedAccount =
           state != SessionState.signedIn || user?['id'] != current['id'];
+      if (user?['id'] != current['id']) unawaited(_clearWalletCache());
       user = current;
       state = SessionState.signedIn;
       isPasswordRecovery = false;
@@ -56,11 +91,13 @@ class AuthController extends ChangeNotifier {
       case AuthEvent.initialSession:
         return;
       case AuthEvent.passwordRecovery:
+        unawaited(_clearWalletCache());
         isPasswordRecovery = true;
         user = null;
         state = SessionState.signedOut;
         generation++;
       case AuthEvent.signedOut:
+        unawaited(_clearWalletCache());
         user = null;
         isPasswordRecovery = false;
         state = SessionState.signedOut;
@@ -191,6 +228,7 @@ class AuthController extends ChangeNotifier {
   Future<void> logout({bool expired = false}) async {
     error = expired ? 'Phiên đã hết hạn. Vui lòng đăng nhập lại.' : null;
     try {
+      await _clearWalletCache();
       await repository.signOut();
     } on Exception {
       error = 'Đã xóa phiên trên thiết bị; máy chủ chưa xác nhận đăng xuất.';

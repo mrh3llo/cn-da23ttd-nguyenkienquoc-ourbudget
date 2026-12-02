@@ -38,7 +38,7 @@ class LedgerList extends StatelessWidget {
               ),
       );
     }
-    return RefreshIndicator(
+    return RefreshIndicator.noSpinner(
       onRefresh: model.load,
       child: ListView(
         key: PageStorageKey(pageKey),
@@ -46,7 +46,11 @@ class LedgerList extends StatelessWidget {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(spacing, 8, spacing, 72),
         children: [
-          if (model.loading) const LinearProgressIndicator(),
+          if (model.loading)
+            const Padding(
+              padding: EdgeInsets.only(bottom: spacing),
+              child: LinearProgressIndicator(),
+            ),
           if (model.failure case final failure?)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),

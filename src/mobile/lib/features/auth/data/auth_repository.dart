@@ -5,7 +5,14 @@ import '../../../core/network/api_client.dart';
 
 const authRedirectUrl = 'com.ourbudget.ourbudget://auth-callback';
 
-enum AuthEvent { initialSession, signedIn, signedOut, tokenRefreshed, passwordRecovery, userUpdated }
+enum AuthEvent {
+  initialSession,
+  signedIn,
+  signedOut,
+  tokenRefreshed,
+  passwordRecovery,
+  userUpdated,
+}
 
 abstract interface class AuthGateway {
   Stream<AuthEvent> get events;
@@ -17,6 +24,7 @@ abstract interface class AuthGateway {
   Future<bool> googleLogin();
   Future<void> forgot(String email);
   Future<void> reset(String password);
+  Future<void> changePassword(String currentPassword, String newPassword);
   Future<void> resendVerification(String email);
   Future<void> updateProfile(Map<String, dynamic> values);
   Future<bool> linkGoogle();
@@ -70,10 +78,15 @@ class AuthRepository implements AuthGateway {
     final user = client.auth.currentUser;
     if (user == null) return null;
     final metadata = user.userMetadata ?? const <String, dynamic>{};
-    final providers = user.identities?.map((identity) => identity.provider).toSet() ?? {};
+    final providers =
+        user.identities?.map((identity) => identity.provider).toSet() ?? {};
     return {
       'id': user.id,
-      'name': metadata['full_name'] ?? metadata['name'] ?? user.email?.split('@').first ?? 'Người dùng',
+      'name':
+          metadata['full_name'] ??
+          metadata['name'] ??
+          user.email?.split('@').first ??
+          'Người dùng',
       'email': user.email ?? '',
       'phone': metadata['phone'] ?? user.phone ?? '',
       'avatar_url': metadata['avatar_url'] ?? '',
@@ -88,9 +101,15 @@ class AuthRepository implements AuthGateway {
     final event = state.event;
     if (event == AuthChangeEvent.signedIn) return AuthEvent.signedIn;
     if (event == AuthChangeEvent.signedOut) return AuthEvent.signedOut;
-    if (event == AuthChangeEvent.tokenRefreshed) return AuthEvent.tokenRefreshed;
-    if (event == AuthChangeEvent.passwordRecovery) return AuthEvent.passwordRecovery;
-    if (event == AuthChangeEvent.initialSession) return AuthEvent.initialSession;
+    if (event == AuthChangeEvent.tokenRefreshed) {
+      return AuthEvent.tokenRefreshed;
+    }
+    if (event == AuthChangeEvent.passwordRecovery) {
+      return AuthEvent.passwordRecovery;
+    }
+    if (event == AuthChangeEvent.initialSession) {
+      return AuthEvent.initialSession;
+    }
     return AuthEvent.userUpdated;
   });
 
@@ -118,14 +137,42 @@ class AuthRepository implements AuthGateway {
   );
 
   @override
-  Future<void> forgot(String email) => client.auth.resetPasswordForEmail(
-    email,
-    redirectTo: authRedirectUrl,
-  );
+  Future<void> forgot(String email) =>
+      client.auth.resetPasswordForEmail(email, redirectTo: authRedirectUrl);
 
   @override
   Future<void> reset(String password) async {
     await client.auth.updateUser(UserAttributes(password: password));
+  }
+
+  @override
+  Future<void> changePassword(
+    String currentPassword,
+    String newPassword,
+  ) async {
+    final current = client.auth.currentUser;
+    final email = current?.email;
+    if (current == null || email == null || email.isEmpty) {
+      throw const AuthException(
+        'Vui lòng đăng nhập lại.',
+        code: 'session_not_found',
+      );
+    }
+    // The provider can be configured to make current_password optional on update.
+    final verified = await client.auth.signInWithPassword(
+      email: email,
+      password: currentPassword,
+    );
+    if (verified.user?.id != current.id ||
+        client.auth.currentUser?.id != current.id) {
+      throw const AuthException(
+        'Vui lòng đăng nhập lại.',
+        code: 'session_not_found',
+      );
+    }
+    await client.auth.updateUser(
+      UserAttributes(password: newPassword, currentPassword: currentPassword),
+    );
   }
 
   @override

@@ -1,7 +1,7 @@
 name: ourbudget
 description: "Ứng dụng quản lý chi tiêu cá nhân OurBudget."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.1.2+4
 
 environment:
   sdk: ^3.14.0
@@ -14,6 +14,7 @@ dependencies:
   provider: ^6.1.5+1
   supabase_flutter: 2.18.3
   timezone: ^0.11.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   integration_test:
@@ -25,6 +26,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
+    - android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
     - assets/icons/our-budget-wordmark.png
   fonts:
     - family: Inter

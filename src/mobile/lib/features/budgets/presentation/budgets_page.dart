@@ -18,7 +18,7 @@ class BudgetsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<LedgerViewModel>();
-    return RefreshIndicator(
+    return RefreshIndicator.noSpinner(
       onRefresh: model.refreshBudgets,
       child: ListView(
         key: const PageStorageKey('budgets'),
@@ -37,7 +37,11 @@ class BudgetsPage extends StatelessWidget {
             label: const Text('Thêm ngân sách'),
           ),
           const SizedBox(height: 8),
-          if (model.loadingBudgets) const LinearProgressIndicator(),
+          if (model.loadingBudgets)
+            const Padding(
+              padding: EdgeInsets.only(bottom: spacing),
+              child: LinearProgressIndicator(),
+            ),
           if (model.budgetLoadFailed)
             BudgetLoadError(retry: model.refreshBudgets),
           if (!model.loadingBudgets &&
@@ -66,7 +70,8 @@ class BudgetsPage extends StatelessWidget {
           context: context,
           isScrollControlled: true,
           builder: (_) => _BudgetForm(
-            categories: model.categories(TransactionKind.expense),
+            loadCategories: () =>
+                model.watchCategories(TransactionKind.expense),
           ),
         );
     if (values == null || !context.mounted) return;
@@ -121,9 +126,9 @@ class BudgetsPage extends StatelessWidget {
 }
 
 class _BudgetForm extends StatefulWidget {
-  const _BudgetForm({required this.categories});
+  const _BudgetForm({required this.loadCategories});
 
-  final Future<List<FinanceCategory>> categories;
+  final Stream<List<FinanceCategory>> Function() loadCategories;
 
   @override
   State<_BudgetForm> createState() => _BudgetFormState();
@@ -133,6 +138,7 @@ class _BudgetFormState extends State<_BudgetForm> {
   final _amount = TextEditingController();
   String _categoryId = '';
   String? _error;
+  late var _categories = widget.loadCategories();
 
   @override
   void dispose() {
@@ -145,77 +151,93 @@ class _BudgetFormState extends State<_BudgetForm> {
     final today = vietnamTime(DateTime.now());
     final start = DateTime(today.year, today.month, 1);
     final end = DateTime(today.year, today.month + 1, 0);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        spacing,
-        spacing,
-        spacing,
-        MediaQuery.viewInsetsOf(context).bottom + spacing,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            'Thêm ngân sách tháng ${today.month}/${today.year}',
-            style: Theme.of(context).textTheme.titleMedium,
+    return StreamBuilder<List<FinanceCategory>>(
+      stream: _categories,
+      builder: (context, snapshot) {
+        final categories = snapshot.data ?? const <FinanceCategory>[];
+        final categoryAvailable =
+            _categoryId.isEmpty ||
+            categories.any((category) => category.id == _categoryId);
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            spacing,
+            spacing,
+            spacing,
+            MediaQuery.viewInsetsOf(context).bottom + spacing,
           ),
-          const SizedBox(height: 12),
-          TextFormField(
-            key: const Key('budget-amount'),
-            controller: _amount,
-            autofocus: true,
-            keyboardType: TextInputType.number,
-            style: const TextStyle(fontFeatures: numeric),
-            decoration: const InputDecoration(
-              labelText: 'Hạn mức',
-              suffixText: 'đ',
-            ),
-            inputFormatters: [
-              TextInputFormatter.withFunction(
-                (old, next) =>
-                    RegExp(r'^[0-9.]*$').hasMatch(next.text) ? next : old,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Thêm ngân sách tháng ${today.month}/${today.year}',
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          FutureBuilder<List<FinanceCategory>>(
-            future: widget.categories,
-            builder: (context, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const LinearProgressIndicator();
-              }
-              return DropdownButtonFormField<String>(
-                initialValue: _categoryId,
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('budget-amount'),
+                controller: _amount,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                style: const TextStyle(fontFeatures: numeric),
+                decoration: const InputDecoration(
+                  labelText: 'Hạn mức',
+                  suffixText: 'đ',
+                ),
+                inputFormatters: [
+                  TextInputFormatter.withFunction(
+                    (old, next) =>
+                        RegExp(r'^[0-9.]*$').hasMatch(next.text) ? next : old,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              if (!snapshot.hasData && !snapshot.hasError)
+                const LinearProgressIndicator(),
+              if (snapshot.hasError)
+                TextButton(
+                  onPressed: () =>
+                      setState(() => _categories = widget.loadCategories()),
+                  child: const Text('Không tải được danh mục. Tải lại'),
+                ),
+              DropdownButtonFormField<String>(
+                key: ValueKey(categoryAvailable),
+                initialValue: categoryAvailable ? _categoryId : null,
                 isExpanded: true,
-                decoration: const InputDecoration(labelText: 'Danh mục'),
+                decoration: const InputDecoration(
+                  labelText: 'Chọn danh mục chi tiêu',
+                ),
                 items: [
                   const DropdownMenuItem(
                     value: '',
                     child: Text('Tất cả chi tiêu'),
                   ),
-                  for (final category
-                      in snapshot.data ?? const <FinanceCategory>[])
+                  for (final category in categories)
                     DropdownMenuItem(
                       value: category.id,
                       child: Text(category.name),
                     ),
                 ],
                 onChanged: (value) => setState(() => _categoryId = value ?? ''),
-              );
-            },
+              ),
+              if (!categoryAvailable)
+                const Text(
+                  'Danh mục không còn khả dụng. Hãy chọn lại.',
+                  style: TextStyle(color: expense),
+                ),
+              if (_error != null) ...[
+                const SizedBox(height: 8),
+                Text(_error!, style: const TextStyle(color: expense)),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: categoryAvailable ? () => _submit(start, end) : null,
+                child: const Text('Lưu ngân sách'),
+              ),
+            ],
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(_error!, style: const TextStyle(color: expense)),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => _submit(start, end),
-            child: const Text('Lưu ngân sách'),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 

@@ -1,11 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../core/config/api_config.dart';
-import '../core/network/api_client.dart';
 import '../design_system/app_theme.dart';
-import '../features/auth/data/auth_repository.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
 import '../features/budgets/presentation/budgets_page.dart';
@@ -36,13 +34,9 @@ class OurBudgetApp extends StatelessWidget {
     }
     return ChangeNotifierProvider(
       create: (_) {
-        final api = ApiClient(const ApiConfig());
-        return (authController ??
-              AuthController(
-                AuthRepository(api, Supabase.instance.client),
-                api,
-              ))
-          ..restore();
+        final auth = authController ?? AuthController.supabase();
+        if (auth.state == SessionState.restoring) unawaited(auth.restore());
+        return auth;
       },
       child: const _AuthenticatedApp(),
     );
@@ -90,12 +84,17 @@ class _AuthenticatedApp extends StatelessWidget {
           ),
         ),
         SessionState.signedIn => ChangeNotifierProvider(
-          create: (_) =>
-              LedgerViewModel(HttpTransactionRepository(auth.api))..load(),
+          create: (_) => LedgerViewModel(
+            HttpTransactionRepository(
+              auth.api,
+              categoryCache: auth.categoryCache,
+            ),
+          )..load(),
           child: Builder(
             builder: (context) => MainNavigationShell(
               key: ValueKey(auth.user!['id']),
               transactionsEnabled: true,
+              showNotifications: true,
               profileActions: ProfilePage.headerActions,
               home: (openHistory, openBudget) =>
                   HomePage(openHistory: openHistory, openBudget: openBudget),

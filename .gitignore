@@ -25,6 +25,8 @@ AGENTS.md
 **/test/
 **/tests/
 **/integration_test/
+!/src/mobile/test/
+!/src/mobile/test/**
 !/src/testing-docs/
 !/src/testing-docs/**
 

@@ -1,13 +1,20 @@
 import 'dart:async';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:ourbudget/app/ourbudget_app.dart';
 import 'package:ourbudget/app/launch_splash.dart';
 import 'package:ourbudget/core/config/api_config.dart';
 import 'package:ourbudget/core/network/api_client.dart';
+import 'package:ourbudget/design_system/app_theme.dart';
 import 'package:ourbudget/features/auth/presentation/auth_controller.dart';
 import 'package:ourbudget/features/auth/presentation/auth_page.dart';
+import 'package:ourbudget/features/finance/presentation/finance_directory_page.dart';
+import 'package:ourbudget/features/home/presentation/home_page.dart';
+import 'package:provider/provider.dart';
+import 'package:ourbudget/features/auth/data/auth_repository.dart'
+    show AuthEvent;
 
 import 'auth_controller_test.dart' show FakeAuth;
 
@@ -37,13 +44,15 @@ class _EmptyWalletApi extends ApiClient {
   Future<Map<String, dynamic>> get(
     String path, {
     Map<String, String> query = const {},
-  }) async => {
-    'has_transactions': false,
-    'income': '0',
-    'expense': '0',
-    'categories': [],
-    'weeks': [],
-  };
+  }) async => path == 'wallets'
+      ? {'count': 0, 'version': 'empty', 'items': []}
+      : {
+          'has_transactions': false,
+          'income': '0',
+          'expense': '0',
+          'categories': [],
+          'weeks': [],
+        };
 }
 
 class _DirectoryApi extends ApiClient {
@@ -52,12 +61,47 @@ class _DirectoryApi extends ApiClient {
   final created = <Map<String, dynamic>>[];
 
   @override
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String> query = const {},
+  }) async {
+    final rows = switch (path) {
+      'wallets' => [
+        {
+          'id': '1',
+          'name': 'Ví sinh hoạt hằng ngày có tên dài',
+          'category_name': 'Ví tiền mặt',
+          'current_balance': '9000000000',
+          'is_active': true,
+          'priority': 0,
+        },
+        {
+          'id': '2',
+          'name': 'Ví cũ',
+          'category_name': 'Ví tiền mặt',
+          'current_balance': '0',
+          'is_active': false,
+          'priority': 0,
+        },
+      ],
+      'categories' => await list(path, query: query),
+      _ => <Map<String, dynamic>>[],
+    };
+    return {
+      'count': rows.length,
+      'version': '$rows',
+      if (query['sync'] == 'snapshot') 'items': rows,
+    };
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> list(
     String path, {
     Map<String, String> query = const {},
   }) async => path == 'categories'
       ? [
           {
+            'id': '100',
             'name': query['type'] == 'income' ? 'Lương' : 'Ăn uống',
             'is_system': true,
           },
@@ -77,36 +121,150 @@ class _DirectoryApi extends ApiClient {
   }) async {
     expect(method, 'POST');
     expect(path, 'categories');
-    created.add(body!);
+    created.add({...body!, 'id': '${created.length + 1}'});
     return {'id': '${created.length}'};
   }
 }
 
 void main() {
-  testWidgets('logo nổi khi tải phiên rồi tự mở màn hình xác thực', (
-    tester,
-  ) async {
-    final gateway = FakeAuth();
-    final auth = _DelayedRestore(gateway);
-    await tester.pumpWidget(OurBudgetApp(authController: auth));
-    final splash = find.byType(LaunchSplash);
-    final logo = find.descendant(of: splash, matching: find.byType(Image));
-    expect(logo, findsOneWidget);
-    expect(find.byType(AuthPage), findsNothing);
-    await tester.pump(const Duration(milliseconds: 500));
-    final first = tester.getCenter(logo);
-    await tester.pump(const Duration(milliseconds: 900));
-    expect(tester.getCenter(logo).dy, isNot(first.dy));
-    auth.ready.complete();
+  testWidgets('quản lý ví tách ba hàng trên màn hình hẹp', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final gateway = FakeAuth()..signedIn();
+    final auth = AuthController(gateway, _DirectoryApi());
+    await auth.restore();
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(300, 680);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: auth,
+        child: const MaterialApp(home: FinanceDirectoryPage(wallets: true)),
+      ),
+    );
     await tester.pumpAndSettle();
-    expect(splash, findsNothing);
-    expect(find.byType(AuthPage), findsOneWidget);
+    final name = find.textContaining('Tên ví:').first;
+    final type = find.text('Loại ví: Ví tiền mặt').first;
+    final balance = find.textContaining('Số tiền:').first;
+    expect(tester.getTopLeft(type).dy, greaterThan(tester.getTopLeft(name).dy));
+    expect(
+      tester.getTopLeft(balance).dy,
+      greaterThan(tester.getTopLeft(type).dy),
+    );
+    expect(find.text('Đã ngừng dùng'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Kích hoạt lại'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    auth.dispose();
+    await gateway.close();
+  });
+
+  testWidgets('biểu tượng thông báo có trên cả bốn tab', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final gateway = FakeAuth()..signedIn();
+    final auth = AuthController(gateway, _EmptyWalletApi());
+    await auth.restore();
+    await tester.pumpWidget(OurBudgetApp(authController: auth));
+    await tester.pumpAndSettle();
+    for (final tab in [0, 1, 2, 3]) {
+      await tester.tap(find.byKey(ValueKey('tab-$tab')));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('Thông báo'), findsOneWidget);
+    }
     await tester.pumpWidget(const SizedBox.shrink());
     await gateway.close();
   });
+
+  testWidgets(
+    'xác nhận đăng ký và hiện mật khẩu độc lập trên các màn hình xác thực',
+    (tester) async {
+      final gateway = FakeAuth();
+      final auth = _DelayedRestore(gateway);
+      auth.ready.complete();
+      await tester.pumpWidget(OurBudgetApp(authController: auth));
+      await tester.pumpAndSettle();
+      final passwords = find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField && widget.decoration?.suffixIcon is IconButton,
+      );
+      bool hidden(int index) =>
+          tester.widget<TextField>(passwords.at(index)).obscureText;
+      await tester.tap(find.byTooltip('Hiện mật khẩu'));
+      await tester.pump();
+      expect(hidden(0), isFalse);
+
+      await tester.tap(find.text('Chưa có tài khoản? Đăng ký'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nhập lại mật khẩu'), findsOneWidget);
+      expect([hidden(0), hidden(1)], [true, true]);
+      await tester.tap(find.byTooltip('Hiện mật khẩu').last);
+      await tester.pump();
+      expect([hidden(0), hidden(1)], [true, false]);
+
+      final fields = find.byType(TextFormField);
+      await tester.enterText(fields.at(0), 'Người kiểm thử');
+      await tester.enterText(fields.at(1), 'test@example.com');
+      await tester.enterText(passwords.at(0), 'password-test');
+      await tester.enterText(passwords.at(1), 'different-test');
+      final submit = find.widgetWithText(FilledButton, 'Tạo tài khoản');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(find.text('Hai mật khẩu không khớp.'), findsOneWidget);
+      expect(gateway.registerCalls, 0);
+      await tester.enterText(passwords.at(1), 'password-test');
+      await tester.ensureVisible(submit);
+      await tester.tap(submit);
+      await tester.pumpAndSettle();
+      expect(gateway.registerCalls, 1);
+
+      gateway.eventsController.add(AuthEvent.passwordRecovery);
+      await tester.pumpAndSettle();
+      expect(find.text('Mật khẩu mới'), findsOneWidget);
+      expect(hidden(0), isTrue);
+      await tester.tap(find.byTooltip('Hiện mật khẩu'));
+      await tester.pump();
+      expect(hidden(0), isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await gateway.close();
+    },
+  );
+
+  for (final signedIn in [false, true]) {
+    final destination = signedIn ? HomePage : AuthPage;
+    testWidgets('logo tĩnh khi khôi phục phiên trước khi mở $destination', (
+      tester,
+    ) async {
+      final gateway = FakeAuth();
+      if (signedIn) gateway.signedIn();
+      final auth = _DelayedRestore(gateway);
+      await tester.pumpWidget(OurBudgetApp(authController: auth));
+      final splash = find.byType(LaunchSplash);
+      final logo = find.descendant(of: splash, matching: find.byType(Image));
+      final surface = find.descendant(
+        of: splash,
+        matching: find.byType(Scaffold),
+      );
+      expect(tester.widget<Scaffold>(surface).backgroundColor, primarySoft);
+      expect(find.byType(destination), findsNothing);
+      final center = tester.getCenter(logo);
+      expect(center, tester.getCenter(surface));
+      await tester.pump(const Duration(seconds: 1));
+      expect(tester.getCenter(logo), center);
+      auth.ready.complete();
+      await tester.pumpAndSettle();
+      expect(splash, findsNothing);
+      expect(find.byType(destination), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await gateway.close();
+    });
+  }
   testWidgets('loads existing categories and adds separately to each type', (
     tester,
   ) async {
+    FlutterSecureStorage.setMockInitialValues({});
     final gateway = FakeAuth();
     final api = _DirectoryApi();
     final auth = AuthController(gateway, api);
@@ -134,8 +292,8 @@ void main() {
       expect(find.text(name), findsOneWidget);
     }
     expect(api.created, [
-      {'name': 'Mua sách', 'type': 'expense'},
-      {'name': 'Tiền thưởng', 'type': 'income'},
+      {'id': '1', 'name': 'Mua sách', 'type': 'expense'},
+      {'id': '2', 'name': 'Tiền thưởng', 'type': 'income'},
     ]);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -178,7 +336,7 @@ void main() {
     expect(find.byType(AuthPage), findsOneWidget);
 
     gateway.signedIn();
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(auth.state, SessionState.signedIn);
     expect(find.byType(AuthPage), findsNothing);
 

@@ -2,10 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../design_system/app_theme.dart';
+import '../../../widgets/password_input.dart';
 import '../../auth/presentation/auth_controller.dart';
 import '../../finance/presentation/finance_directory_page.dart';
 import '../../reports/presentation/reports_page.dart';
 import '../../transactions/presentation/ledger_view_model.dart';
+import 'change_password_page.dart';
+import 'profile_info_pages.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -16,11 +19,6 @@ class ProfilePage extends StatelessWidget {
   }
 
   static List<Widget> headerActions(BuildContext context) => [
-    IconButton(
-      tooltip: 'Thông báo',
-      onPressed: () => _unavailable(context, 'Thông báo'),
-      icon: const Icon(Icons.notifications_outlined),
-    ),
     IconButton(
       tooltip: 'Cài đặt',
       onPressed: () => _unavailable(context, 'Cài đặt'),
@@ -36,11 +34,9 @@ class ProfilePage extends StatelessWidget {
       return const Center(child: Text('Chưa có thông tin tài khoản.'));
     }
 
-    void openAccount({bool editAvatar = false}) {
+    void openAccount() {
       Navigator.of(context).push<void>(
-        MaterialPageRoute(
-          builder: (_) => _AccountInformationPage(editAvatar: editAvatar),
-        ),
+        MaterialPageRoute(builder: (_) => const _AccountInformationPage()),
       );
     }
 
@@ -78,11 +74,7 @@ class ProfilePage extends StatelessWidget {
                 Row(
                   children: [
                     _ProfileAvatar(url: user['avatar_url'] as String? ?? ''),
-                    IconButton(
-                      tooltip: 'Chỉnh ảnh đại diện',
-                      onPressed: () => openAccount(editAvatar: true),
-                      icon: const Icon(Icons.edit_outlined),
-                    ),
+                    const SizedBox(width: spacing),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,15 +139,20 @@ class ProfilePage extends StatelessWidget {
                   ),
                   menuRow(
                     Icons.help_outline,
-                    'Trợ giúp & Phản hồi',
-                    () => _unavailable(context, 'Trợ giúp & Phản hồi'),
+                    'Trợ giúp và phản hồi',
+                    () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const HelpFeedbackPage(),
+                      ),
+                    ),
                   ),
                   menuRow(
                     Icons.info_outline,
-                    'Giới thiệu về ứng dụng',
-                    () => showAboutDialog(
-                      context: context,
-                      applicationName: 'OurBudget',
+                    'Giới thiệu ứng dụng',
+                    () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const AboutApplicationPage(),
+                      ),
                     ),
                   ),
                 ]),
@@ -227,8 +224,7 @@ class _ProfileAvatar extends StatelessWidget {
 }
 
 class _AccountInformationPage extends StatefulWidget {
-  const _AccountInformationPage({required this.editAvatar});
-  final bool editAvatar;
+  const _AccountInformationPage();
 
   @override
   State<_AccountInformationPage> createState() =>
@@ -321,17 +317,15 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
             ]) ...[
               TextField(
                 controller: entry.$1,
-                autofocus: widget.editAvatar && entry.$1 == _avatar,
                 enabled: !auth.busy,
                 decoration: InputDecoration(labelText: entry.$2),
               ),
               const SizedBox(height: spacing),
             ],
             if (user['has_password'] == true) ...[
-              TextField(
+              PasswordInput(
                 controller: _password,
                 enabled: !auth.busy,
-                obscureText: true,
                 decoration: const InputDecoration(
                   labelText: 'Mật khẩu hiện tại',
                   helperText: 'Dùng khi máy chủ yêu cầu xác thực lại.',
@@ -353,6 +347,21 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
                       'Đã cập nhật hồ sơ. Nếu đổi email, hãy xác minh địa chỉ mới.',
                     ),
               child: const Text('Lưu hồ sơ'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: const Text('Đổi mật khẩu'),
+              subtitle: user['has_password'] == true
+                  ? null
+                  : const Text('Tài khoản này chưa có mật khẩu hiện tại.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: auth.busy || user['has_password'] != true
+                  ? null
+                  : () => Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const ChangePasswordPage(),
+                      ),
+                    ),
             ),
             if (user['google_linked'] == true)
               const ListTile(

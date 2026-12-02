@@ -5,6 +5,7 @@ import 'app/launch_splash.dart';
 import 'app/ourbudget_app.dart';
 import 'design_system/app_theme.dart';
 import 'features/auth/data/auth_repository.dart';
+import 'features/auth/presentation/auth_controller.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -19,22 +20,29 @@ class _Startup extends StatefulWidget {
 }
 
 class _StartupState extends State<_Startup> {
-  late Future<void> _ready = _initialize();
+  late Future<AuthController?> _ready;
 
-  Future<void> _initialize() async {
-    await Future.wait([
-      _initializeSupabase(),
-      Future<void>.delayed(const Duration(milliseconds: 850)),
-    ], eagerError: true);
+  @override
+  void initState() {
+    super.initState();
+    _ready = _initialize();
+  }
+
+  Future<AuthController?> _initialize() async {
+    await _initializeSupabase();
+    if (const bool.fromEnvironment('DEMO_MODE')) return null;
+    final auth = AuthController.supabase();
+    await auth.restore();
+    return auth;
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
+  Widget build(BuildContext context) => FutureBuilder<AuthController?>(
     future: _ready,
     builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.done &&
           !snapshot.hasError) {
-        return const OurBudgetApp();
+        return OurBudgetApp(authController: snapshot.data);
       }
       return MaterialApp(
         title: 'OurBudget',
@@ -42,6 +50,7 @@ class _StartupState extends State<_Startup> {
         debugShowCheckedModeBanner: false,
         home: snapshot.hasError
             ? Scaffold(
+                backgroundColor: primarySoft,
                 body: Center(
                   child: FilledButton(
                     onPressed: () => setState(() {

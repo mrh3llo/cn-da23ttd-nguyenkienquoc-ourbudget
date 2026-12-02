@@ -7,6 +7,7 @@ import '../../../core/format/finance_format.dart';
 import '../../../core/network/api_client.dart';
 import '../../../design_system/app_theme.dart';
 import '../../auth/presentation/auth_controller.dart';
+import '../../categories/data/category_cache.dart';
 
 class FinanceDirectoryPage extends StatefulWidget {
   const FinanceDirectoryPage({super.key, this.wallets = false, this.pickType});
@@ -21,11 +22,17 @@ class FinanceDirectoryPage extends StatefulWidget {
 class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
   late String _type = widget.pickType ?? 'expense';
   late final ApiClient _api = context.read<AuthController>().api;
-  late Future<List<Map<String, dynamic>>> _items = _load();
+  late final _cache = context.read<AuthController>().categoryCache!;
+  String get _resource => widget.wallets ? CategoryCache.wallets : _type;
+  late Stream<List<Map<String, dynamic>>> _items = _load();
 
-  Future<List<Map<String, dynamic>>> _load() => widget.wallets
-      ? _api.list('wallets')
-      : _api.list('categories', query: {'type': _type});
+  Stream<List<Map<String, dynamic>>> _load() => _cache.watch(_resource);
+
+  Future<void> _afterMutation(String type) async {
+    if (!mounted) return;
+    await _cache.invalidate(widget.wallets ? CategoryCache.wallets : type);
+    if (mounted) _reload();
+  }
 
   void _reload() {
     setState(() {
@@ -34,16 +41,18 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
   }
 
   Future<void> _add() async {
+    final type = _type;
     final created = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) =>
             _EntryForm(api: _api, wallets: widget.wallets, type: _type),
       ),
     );
-    if (mounted && created == true) _reload();
+    if (created == true) await _afterMutation(type);
   }
 
   Future<void> _edit(Map<String, dynamic> item) async {
+    final type = _type;
     final updated = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => _EntryForm(
@@ -54,7 +63,7 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
         ),
       ),
     );
-    if (mounted && updated == true) _reload();
+    if (updated == true) await _afterMutation(type);
   }
 
   Future<void> _setDefault(Map<String, dynamic> item) async {
@@ -64,7 +73,7 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
         'wallets',
         body: {'id': item['id'], 'is_default': true},
       );
-      if (mounted) _reload();
+      await _afterMutation(_type);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -92,12 +101,13 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
     );
     if (confirmed == true && mounted) {
       try {
+        final type = _type;
         await _api.send(
           'DELETE',
           widget.wallets ? 'wallets' : 'categories',
-          body: {'id': item['id'], if (!widget.wallets) 'type': _type},
+          body: {'id': item['id'], if (!widget.wallets) 'type': type},
         );
-        if (mounted) _reload();
+        await _afterMutation(type);
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context)
@@ -142,10 +152,11 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
               const SizedBox(height: spacing),
             ],
             Expanded(
-              child: FutureBuilder(
-                future: _items,
+              child: StreamBuilder(
+                key: ValueKey(_type),
+                stream: _items,
                 builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
+                  if (!snapshot.hasData && !snapshot.hasError) {
                     return const Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
@@ -177,15 +188,45 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final item = items[index];
-                      final subtitle = widget.wallets
-                          ? '${item['category_name']} · ${formatVnd(BigInt.parse(item['current_balance'] as String))}'
-                          : item['is_system'] == true
+                      final subtitle = item['is_system'] == true
                           ? 'Danh mục hệ thống'
                           : 'Danh mục của bạn';
                       return Card(
                         child: ListTile(
-                          title: Text(item['name'] as String),
-                          subtitle: Text(subtitle),
+                          title: Text(
+                            widget.wallets
+                                ? "Tên ví: ${item['name']}"
+                                : item['name'] as String,
+                          ),
+                          subtitle: widget.wallets
+                              ? Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text("Loại ví: ${item['category_name']}"),
+                                    Text(
+                                      'Số tiền: ${formatVnd(BigInt.parse(item['current_balance'] as String))}',
+                                    ),
+                                    if (item['is_active'] != true)
+                                      const Text(
+                                        'Đã ngừng dùng',
+                                        style: TextStyle(
+                                          color: muted,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    if (item['is_active'] == true &&
+                                        item['priority'] == 0)
+                                      const Text(
+                                        'Mặc định',
+                                        style: TextStyle(
+                                          color: primary,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                  ],
+                                )
+                              : Text(subtitle),
                           onTap: widget.pickType != null
                               ? () => Navigator.pop(context, (
                                   id: item['id'] as String,
@@ -196,47 +237,33 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
                                     ? () => _edit(item)
                                     : null),
                           trailing: widget.wallets
-                              ? Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (item['is_active'] == true &&
-                                        item['priority'] == 0)
-                                      const Padding(
-                                        padding: EdgeInsets.only(right: 8),
-                                        child: Text(
-                                          'Mặc định',
-                                          style: TextStyle(
-                                            color: primary,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
+                              ? PopupMenuButton<String>(
+                                  onSelected: (val) {
+                                    if (val == 'edit') _edit(item);
+                                    if (val == 'default') {
+                                      _setDefault(item);
+                                    }
+                                    if (val == 'delete') _delete(item);
+                                  },
+                                  itemBuilder: (context) => [
+                                    const PopupMenuItem(
+                                      value: 'edit',
+                                      child: Text('Chỉnh sửa'),
+                                    ),
+                                    if (item['is_active'] != true)
+                                      const PopupMenuItem(
+                                        value: 'default',
+                                        child: Text('Kích hoạt lại'),
+                                      )
+                                    else if (item['priority'] != 0)
+                                      const PopupMenuItem(
+                                        value: 'default',
+                                        child: Text('Đặt làm mặc định'),
                                       ),
-                                    if (widget.pickType == null)
-                                      PopupMenuButton<String>(
-                                        onSelected: (val) {
-                                          if (val == 'edit') _edit(item);
-                                          if (val == 'default') {
-                                            _setDefault(item);
-                                          }
-                                          if (val == 'delete') _delete(item);
-                                        },
-                                        itemBuilder: (context) => [
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Text('Chỉnh sửa'),
-                                          ),
-                                          if (item['priority'] != 0 &&
-                                              item['is_active'] == true)
-                                            const PopupMenuItem(
-                                              value: 'default',
-                                              child: Text('Đặt làm mặc định'),
-                                            ),
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Text('Xóa / Ngừng dùng'),
-                                          ),
-                                        ],
-                                      ),
+                                    const PopupMenuItem(
+                                      value: 'delete',
+                                      child: Text('Xóa / Ngừng dùng'),
+                                    ),
                                   ],
                                 )
                               : widget.pickType == null
@@ -324,9 +351,9 @@ class _EntryFormState extends State<_EntryForm> {
   late String? _walletType = widget.item?['category_id'] as String?;
   String? _message;
   bool _saving = false;
-  late Future<Map<String, dynamic>> _walletTypes = widget.api.send(
-    'GET',
-    'wallet-categories',
+  late final _cache = context.read<AuthController>().categoryCache!;
+  late Stream<List<Map<String, dynamic>>> _walletTypes = _cache.watch(
+    CategoryCache.walletTypes,
   );
 
   @override
@@ -406,27 +433,30 @@ class _EntryFormState extends State<_EntryForm> {
                     value == null || value.trim().isEmpty ? 'Nhập tên.' : null,
               ),
               if (widget.wallets) ...[
-                FutureBuilder(
-                  future: _walletTypes,
+                StreamBuilder(
+                  stream: _walletTypes,
                   builder: (context, snapshot) {
-                    if (snapshot.connectionState != ConnectionState.done) {
+                    if (!snapshot.hasData && !snapshot.hasError) {
                       return const LinearProgressIndicator();
                     }
                     if (snapshot.hasError) {
                       return TextButton(
                         onPressed: () => setState(() {
-                          _walletTypes = widget.api.send(
-                            'GET',
-                            'wallet-categories',
+                          _walletTypes = _cache.watch(
+                            CategoryCache.walletTypes,
                           );
                         }),
                         child: Text('${_error(snapshot.error!)} Thử lại'),
                       );
                     }
-                    final types = (snapshot.data!['items'] as List)
-                        .cast<Map<String, dynamic>>();
-                    if (types.isEmpty) return const Text('Chưa có loại ví.');
+                    final types = snapshot.data!;
+                    final selection =
+                        types.any((type) => type['id'] == _walletType)
+                        ? _walletType
+                        : null;
                     return DropdownButtonFormField<String>(
+                      key: ValueKey(selection),
+                      initialValue: selection,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Loại nguồn tiền',

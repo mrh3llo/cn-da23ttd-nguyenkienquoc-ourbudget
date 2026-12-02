@@ -35,6 +35,10 @@ void main() {
         .endpoint(['transactions']);
     expect(uri.path, '/api/v1/transactions');
     expect(
+      const ApiConfig(baseUrl: 'https://example.invalid').endpoint(['']).path,
+      '/api/v1',
+    );
+    expect(
       () =>
           const ApiConfig(baseUrl: 'https://example.invalid/api/v1')
               .endpoint([]),

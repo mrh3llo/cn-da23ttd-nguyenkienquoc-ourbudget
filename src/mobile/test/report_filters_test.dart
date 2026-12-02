@@ -74,14 +74,17 @@ void main() {
       'expense': '25000',
       'categories': [
         {'name': 'Ăn uống', 'expense': '25000'},
+        {'name': 'Đi lại', 'expense': '1000'},
       ],
       'weeks': [
         {'week_start': '2026-11-23', 'income': '100000', 'expense': '25000'},
+        {'week_start': '2026-11-30', 'income': '0', 'expense': '1000'},
       ],
     });
     await tester.pumpAndSettle();
     expect(find.text('Thu: 100.000 đ'), findsOneWidget);
     expect(find.text('Ăn uống'), findsOneWidget);
     expect(find.text('Tuần từ 2026-11-23'), findsOneWidget);
+    expect(find.byType(Divider), findsNWidgets(2));
   });
 }

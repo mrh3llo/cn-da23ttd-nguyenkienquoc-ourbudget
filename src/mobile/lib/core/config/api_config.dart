@@ -16,6 +16,7 @@ class ApiConfig {
         (base.path.isNotEmpty && base.path != '/')) {
       throw const FormatException('API_BASE_URL phải là địa chỉ gốc HTTP(S).');
     }
-    return base.replace(pathSegments: ['api', 'v1', ...segments]);
+    final parts = segments.where((segment) => segment.isNotEmpty);
+    return base.replace(pathSegments: ['api', 'v1', ...parts]);
   }
 }

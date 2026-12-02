@@ -1,11 +1,21 @@
 import java.net.URI
 import java.util.Base64
+import java.util.Properties
 
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val releaseSigningPropertiesFile = rootProject.file("key.properties")
+val releaseSigningProperties = Properties().apply {
+    if (releaseSigningPropertiesFile.isFile) {
+        releaseSigningPropertiesFile.inputStream().use { load(it) }
+    }
+}
+val releaseKeystorePath = releaseSigningProperties.getProperty("storeFile").orEmpty()
+val releaseKeystore = releaseKeystorePath.takeIf(String::isNotBlank)?.let(rootProject::file)
 
 android {
     namespace = "com.ourbudget.ourbudget"
@@ -32,11 +42,18 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            keyAlias = releaseSigningProperties.getProperty("keyAlias")
+            keyPassword = releaseSigningProperties.getProperty("keyPassword")
+            storeFile = releaseKeystore
+            storePassword = releaseSigningProperties.getProperty("storePassword")
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
@@ -52,6 +69,24 @@ flutter {
 }
 
 val dartDefines = providers.gradleProperty("dart-defines").orElse("")
+val checkReleaseSigning by tasks.registering {
+    doLast {
+        require(releaseSigningPropertiesFile.isFile) {
+            "Release signing requires src/mobile/android/key.properties."
+        }
+        val requiredProperties = listOf("storeFile", "keyAlias", "keyPassword", "storePassword")
+        val missingProperties = requiredProperties.filter {
+            releaseSigningProperties.getProperty(it).isNullOrBlank()
+        }
+        require(missingProperties.isEmpty()) {
+            "Release signing configuration is missing: ${missingProperties.joinToString()}."
+        }
+        require(releaseKeystore?.isFile == true) {
+            "The release keystore specified by storeFile was not found."
+        }
+    }
+}
+
 val checkReleaseEndpoints by tasks.registering {
     inputs.property("dartDefines", dartDefines)
     doLast {
@@ -83,5 +118,5 @@ val checkReleaseEndpoints by tasks.registering {
 }
 
 tasks.matching { it.name == "preReleaseBuild" || it.name == "compileFlutterBuildRelease" }.configureEach {
-    dependsOn(checkReleaseEndpoints)
+    dependsOn(checkReleaseEndpoints, checkReleaseSigning)
 }

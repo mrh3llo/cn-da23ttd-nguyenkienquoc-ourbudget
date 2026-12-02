@@ -7,6 +7,7 @@ import '../design_system/app_theme.dart';
 import '../core/network/api_client.dart';
 import '../features/auth/presentation/auth_controller.dart';
 import '../features/finance/presentation/finance_directory_page.dart';
+import '../features/profile/presentation/transaction_notifications_page.dart';
 import '../features/transactions/data/transaction_repository.dart';
 import '../features/transactions/presentation/ledger_view_model.dart';
 import '../features/transactions/presentation/quick_transaction_bottom_sheet.dart';
@@ -18,11 +19,13 @@ class MainNavigationShell extends StatefulWidget {
     required this.home,
     this.transactionsEnabled = true,
     this.profileActions,
+    this.showNotifications = false,
   });
 
   final List<Widget> pages;
   final bool transactionsEnabled;
   final List<Widget> Function(BuildContext)? profileActions;
+  final bool showNotifications;
   final Widget Function(VoidCallback showHistory, VoidCallback showBudget) home;
 
   @override
@@ -78,7 +81,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         value: model,
         child: QuickTransactionBottomSheet(
           wallets: wallets,
-          loadCategories: model.categories,
+          loadCategories: model.watchCategories,
           pickCategory: (kind) => Navigator.of(sheetContext)
               .push<FinanceCategory>(
                 MaterialPageRoute(
@@ -103,7 +106,12 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     if (_loadingWallets) return;
     setState(() => _loadingWallets = true);
     try {
-      final api = context.read<AuthController>().api;
+      final auth = context.read<AuthController>();
+      final api = auth.api;
+      final categoryRepository = HttpTransactionRepository(
+        api,
+        categoryCache: auth.categoryCache,
+      );
       final items = await api.list('wallets');
       if (!mounted) return;
       final wallets = [
@@ -135,7 +143,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
         ),
         builder: (sheetContext) => QuickTransactionBottomSheet(
           wallets: wallets,
-          loadCategories: HttpTransactionRepository(api).categories,
+          loadCategories: categoryRepository.watchCategories,
           pickCategory: (kind) => Navigator.of(sheetContext)
               .push<FinanceCategory>(
                 MaterialPageRoute(
@@ -175,7 +183,19 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
       child: Scaffold(
         appBar: AppBar(
           title: Text(_labels[_index]),
-          actions: _index == 3 ? widget.profileActions?.call(context) : null,
+          actions: [
+            if (widget.showNotifications)
+              IconButton(
+                tooltip: 'Thông báo',
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => const TransactionNotificationsPage(),
+                  ),
+                ),
+                icon: const Icon(Icons.notifications_outlined),
+              ),
+            if (_index == 3) ...?widget.profileActions?.call(context),
+          ],
         ),
         body: IndexedStack(
           index: _index,

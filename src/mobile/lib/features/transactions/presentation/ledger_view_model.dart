@@ -70,8 +70,8 @@ class LedgerViewModel extends ChangeNotifier {
   Future<List<FinanceCategory>> historyCategories() =>
       _repository.historyCategories();
 
-  Future<List<FinanceCategory>> categories(TransactionKind kind) =>
-      _repository.categories(kind);
+  Stream<List<FinanceCategory>> watchCategories(TransactionKind kind) =>
+      _repository.watchCategories(kind);
 
   Future<void> load() async {
     if (loading || saving) return;

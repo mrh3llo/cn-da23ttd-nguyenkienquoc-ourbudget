@@ -167,18 +167,34 @@ class _ReportsPageState extends State<ReportsPage> {
                   ),
                   if (report.categories.isNotEmpty) ...[
                     const ListTile(title: Text('Chi theo danh mục')),
-                    for (final row in report.categories)
+                    for (final (index, row) in report.categories.indexed) ...[
                       ListTile(
                         title: Text(row.name),
                         trailing: Text(row.expense),
                       ),
+                      if (index < report.categories.length - 1)
+                        const Divider(
+                          height: 1,
+                          indent: spacing,
+                          endIndent: spacing,
+                          color: outline,
+                        ),
+                    ],
                   ],
                   const ListTile(title: Text('Thu chi theo tuần')),
-                  for (final row in report.weeks)
+                  for (final (index, row) in report.weeks.indexed) ...[
                     ListTile(
                       title: Text('Tuần từ ${row.start}'),
                       subtitle: Text('Thu ${row.income} · Chi ${row.expense}'),
                     ),
+                    if (index < report.weeks.length - 1)
+                      const Divider(
+                        height: 1,
+                        indent: spacing,
+                        endIndent: spacing,
+                        color: outline,
+                      ),
+                  ],
                 ],
               );
             },

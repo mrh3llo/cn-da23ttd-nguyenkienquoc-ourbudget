@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -17,8 +18,14 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  ApiClient(this.config);
+  ApiClient(
+    this.config, {
+    this.connectTimeout = const Duration(seconds: 15),
+    this.responseTimeout = const Duration(seconds: 30),
+  });
   final ApiConfig config;
+  final Duration connectTimeout;
+  final Duration responseTimeout;
   String? Function()? sessionToken;
   void Function(String token)? onExpired;
 
@@ -96,10 +103,49 @@ class ApiClient {
     Map<String, String>? query,
     Map<String, String>? headers,
   }) async {
+    var attempt = 0;
+    while (true) {
+      try {
+        return await _sendOnce(
+          method,
+          path,
+          body: body,
+          authenticated: authenticated,
+          explicitToken: explicitToken,
+          query: query,
+          headers: headers,
+        );
+      } on ApiException {
+        rethrow;
+      } on Exception catch (error) {
+        // Render free instances can take ~50s to wake; retrying a GET is safe.
+        final retry = method == 'GET' &&
+            attempt++ == 0 &&
+            (error is TimeoutException || error is SocketException);
+        if (!retry) {
+          throw const ApiException(
+            0,
+            'network_unavailable',
+            'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
+          );
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+    }
+  }
+
+  Future<Map<String, dynamic>> _sendOnce(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    bool authenticated = true,
+    String? explicitToken,
+    Map<String, String>? query,
+    Map<String, String>? headers,
+  }) async {
     final token =
         explicitToken ?? (authenticated ? sessionToken?.call() : null);
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10);
+    final client = HttpClient()..connectionTimeout = connectTimeout;
     try {
       final request = await client.openUrl(
         method,
@@ -115,13 +161,11 @@ class ApiClient {
         request.headers.set(HttpHeaders.authorizationHeader, 'Bearer $token');
       }
       if (body != null) request.write(jsonEncode(body));
-      final response = await request.close().timeout(
-        const Duration(seconds: 15),
-      );
+      final response = await request.close().timeout(responseTimeout);
       final raw = await response
           .transform(utf8.decoder)
           .join()
-          .timeout(const Duration(seconds: 15));
+          .timeout(responseTimeout);
       final json = jsonDecode(raw);
       if (json is! Map<String, dynamic>) throw const FormatException();
       if (response.statusCode >= 400) {
@@ -145,14 +189,6 @@ class ApiClient {
         );
       }
       return json;
-    } on ApiException {
-      rethrow;
-    } on Exception {
-      throw const ApiException(
-        0,
-        'network_unavailable',
-        'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.',
-      );
     } finally {
       client.close(force: true);
     }

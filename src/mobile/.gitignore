@@ -22,6 +22,9 @@ migrate_working_dir/
 # is commented out by default.
 #.vscode/
 
+# Local production dart-define values (see config/production.example.json)
+/config/production.json
+
 # Flutter/Dart/Pub related
 **/doc/api/
 .dart_tool/

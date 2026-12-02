@@ -1,4 +1,5 @@
-"""Generate brand assets from the official SVG; run from any directory.
+"""
+Generate brand assets from the official SVG; run from any directory.
 
 Install tool/requirements-brand.txt first. No runtime Flutter dependency.
 """
