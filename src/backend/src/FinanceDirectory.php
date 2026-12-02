@@ -7,8 +7,7 @@ final class FinanceDirectory
 
     public function wallets(int $userId, array $query): array
     {
-        return $this->page(
-            'SELECT w.wallets_id::text AS id, w.wallets_name AS name,
+        $sql = 'SELECT w.wallets_id::text AS id, w.wallets_name AS name,
                     w.walletcates_id::text AS category_id, c.walletcates_name AS category_name,
                     w.wallets_opening_balance::text AS opening_balance,
                     w.wallets_current_balance::text AS current_balance,
@@ -16,10 +15,15 @@ final class FinanceDirectory
              FROM public.wallets w
              JOIN public.wallet_categories c USING (walletcates_id)
              WHERE w.users_id = :owner
-             ORDER BY w.wallets_priority, w.wallets_id',
-            ['owner' => $userId],
-            $query
-        );
+             ORDER BY w.wallets_priority, w.wallets_id';
+        $params = ['owner' => $userId];
+        $sync = $query['sync'] ?? null;
+        if ($sync === 'summary' || $sync === 'snapshot') {
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute($params);
+            return [$this->directorySnapshot($stmt->fetchAll(PDO::FETCH_ASSOC), $sync), []];
+        }
+        return $this->page($sql, $params, $query);
     }
 
     private function categoryPrefix(mixed $type): string
@@ -36,6 +40,27 @@ final class FinanceDirectory
         $type = $query['type'] ?? null;
         $prefix = $this->categoryPrefix($type);
         $activeOnly = ($query['include_inactive'] ?? null) === '1' ? '' : 'is_active AND ';
+        $sync = $query['sync'] ?? null;
+        if ($sync === 'summary' || $sync === 'snapshot') {
+            $stmt = $this->pdo->prepare(
+                "SELECT count(*) AS count, md5(COALESCE(jsonb_agg(to_jsonb(c) ORDER BY c.sort_id)::text, '[]')) AS version"
+                . ($sync === 'snapshot' ? ", COALESCE(jsonb_agg(to_jsonb(c) - 'sort_id' ORDER BY c.sort_id), '[]') AS items" : '')
+                . " FROM (
+                    SELECT {$prefix}_id AS sort_id, {$prefix}_id::text AS id,
+                           {$prefix}_name AS name, {$prefix}_icon AS icon,
+                           (users_id IS NULL) AS is_system
+                    FROM public.{$prefix}_categories
+                    WHERE {$activeOnly}(users_id IS NULL OR users_id = :owner)
+                ) c"
+            );
+            $stmt->execute(['owner' => $userId]);
+            $row = $stmt->fetch();
+            $data = ['count' => (int)$row['count'], 'version' => $row['version']];
+            if ($sync === 'snapshot') {
+                $data['items'] = json_decode($row['items'], true, flags: JSON_THROW_ON_ERROR);
+            }
+            return [$data, []];
+        }
         return $this->page(
             "SELECT {$prefix}_id::text AS id, {$prefix}_name AS name, {$prefix}_icon AS icon,
                     CAST(:type AS text) AS type, (users_id IS NULL) AS is_system
@@ -46,12 +71,28 @@ final class FinanceDirectory
         );
     }
 
-    public function walletTypes(): array
+    public function walletTypes(array $query = []): array
     {
-        return ['items' => $this->pdo->query(
+        $items = $this->pdo->query(
             'SELECT walletcates_id::text AS id, walletcates_name AS name
              FROM public.wallet_categories ORDER BY walletcates_id'
-        )->fetchAll(PDO::FETCH_ASSOC)];
+        )->fetchAll(PDO::FETCH_ASSOC);
+        return $this->directorySnapshot($items, $query['sync'] ?? null);
+    }
+
+    private function directorySnapshot(array $items, mixed $sync): array
+    {
+        if ($sync !== 'summary' && $sync !== 'snapshot') {
+            return ['items' => $items];
+        }
+        $data = [
+            'count' => count($items),
+            'version' => hash('sha256', json_encode($items, JSON_THROW_ON_ERROR)),
+        ];
+        if ($sync === 'snapshot') {
+            $data['items'] = $items;
+        }
+        return $data;
     }
 
     public function createWallet(int $userId, array $input): array
@@ -440,6 +481,8 @@ final class FinanceDirectory
             }
         }
 
+        $sortColumn = ($query['sort'] ?? null) === 'created_at'
+            ? 'transactions_created_time' : 'transactions_occured_at';
         $sql = 'SELECT t.transactions_id::text AS id,
                        t.wallets_id::text AS wallet_id,
                        w.wallets_name AS wallet_name,
@@ -451,14 +494,15 @@ final class FinanceDirectory
                             WHEN t.outcome_id IS NOT NULL THEN \'expense\' ELSE \'transfer\' END AS type,
                        t.transactions_amount::text AS amount,
                        COALESCE(t.transactions_note, \'\') AS note,
-                       to_char(t.transactions_occured_at, \'YYYY-MM-DD"T"HH24:MI:SS+07:00\') AS occurred_at
+                       to_char(t.transactions_occured_at, \'YYYY-MM-DD"T"HH24:MI:SS+07:00\') AS occurred_at,
+                       to_char(t.transactions_created_time, \'YYYY-MM-DD"T"HH24:MI:SS+07:00\') AS created_at
                 FROM public.transactions t
                 JOIN public.wallets w ON w.wallets_id = t.wallets_id
                 LEFT JOIN public.wallets dw ON dw.wallets_id = t.destination_wallet_id
                 LEFT JOIN public.income_categories i ON i.income_id = t.income_id
                 LEFT JOIN public.outcome_categories o ON o.outcome_id = t.outcome_id
                 WHERE ' . implode(' AND ', $where) . '
-                ORDER BY t.transactions_occured_at DESC, t.transactions_id DESC';
+                ORDER BY t.' . $sortColumn . ' DESC, t.transactions_id DESC';
 
         return $this->page($sql, $params, $query);
     }
@@ -584,7 +628,7 @@ final class FinanceDirectory
         if ($category !== null) {
             $stmt = $this->pdo->prepare(
                 'SELECT 1 FROM public.outcome_categories
-                 WHERE outcome_id = ? AND (users_id IS NULL OR users_id = ?)'
+                 WHERE outcome_id = ? AND is_active AND (users_id IS NULL OR users_id = ?)'
             );
             $stmt->execute([$category, $userId]);
             if (!$stmt->fetchColumn()) {
@@ -740,12 +784,18 @@ final class FinanceDirectory
             }
             $balance = $this->pdo->prepare(
                 'UPDATE public.wallets SET wallets_current_balance = wallets_current_balance + CAST(? AS bigint)
-                 WHERE wallets_id = ? AND users_id = ? RETURNING wallets_current_balance::text'
+             WHERE wallets_id = ? AND users_id = ?
+               AND (CAST(? AS bigint) >= 0 OR wallets_current_balance::numeric + CAST(? AS bigint) >= 0)
+             RETURNING wallets_current_balance::text'
             );
-            $balance->execute([$transfer ? '-' . $amount : $amount, $walletId, $userId]);
+        $delta = $transfer ? '-' . $amount : $amount;
+        $balance->execute([$delta, $walletId, $userId, $delta, $delta]);
             $newBalance = $balance->fetchColumn();
+        if ($newBalance === false) {
+            throw new ApiError(422, 'insufficient_balance', 'Số dư ví không đủ.');
+        }
             if ($transfer) {
-                $balance->execute([$amount, $destination, $userId]);
+            $balance->execute([$amount, $destination, $userId, $amount, $amount]);
                 $destinationBalance = $balance->fetchColumn();
             }
             $transaction = $this->pdo->prepare(

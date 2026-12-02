@@ -81,7 +81,7 @@ if (array_diff($expected,$tables) || (int)$version !== 1 || $legacyType !== 0) t
             Http::send(200, Http::success($rows, $requestId, $meta));
         }
         if ($path === '/api/v1/wallet-categories') {
-            Http::send(200, Http::success($directory->walletTypes(), $requestId));
+            Http::send(200, Http::success($directory->walletTypes($_GET), $requestId));
         }
         if ($path === '/api/v1/transactions' || $path === '/api/v1/transfers') {
             if ($method === 'POST') {

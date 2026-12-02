@@ -72,6 +72,17 @@ foreach ([$owner, $other] as $token) {
 request('GET', 'transactions', 401);
 expect(request('GET', 'wallets', 200, $owner)['data'] === [], 'Phiên hợp lệ và tài khoản mới chưa có ví');
 $walletType = request('GET', 'wallet-categories', 200, $owner)['data']['items'][0]['id'];
+$types = request('GET', 'wallet-categories?sync=snapshot', 200, $owner)['data'];
+$renameType = $pdo->prepare('UPDATE public.wallet_categories SET walletcates_name = ? WHERE walletcates_id = ?');
+$typeName = $types['items'][0]['name'];
+$renameType->execute([$typeName . ' thử đồng bộ', $walletType]);
+try {
+    $renamed = request('GET', 'wallet-categories?sync=summary', 200, $owner)['data'];
+} finally {
+    $renameType->execute([$typeName, $walletType]);
+}
+expect($renamed['count'] === $types['count'] && $renamed['version'] !== $types['version']
+    && !array_key_exists('items', $renamed), 'Đổi tên loại ví làm đổi phiên bản dù số lượng giữ nguyên');
 $walletInput = ['category_id' => $walletType, 'opening_balance' => '100000'];
 $wallet = request('POST', 'wallets', 201, $owner, ['name' => 'Ví thử'] + $walletInput)['data']['id'];
 $second = request('POST', 'wallets', 201, $owner, ['name' => 'Ví phụ'] + $walletInput)['data']['id'];
@@ -102,6 +113,13 @@ $expense = [
 request('POST', 'transactions', 422, $other, $expense, 'x-foreign-wallet');
 request('POST', 'transactions', 422, $owner, array_replace($expense, ['amount' => '25000']), 'x-wrong-sign');
 $key = 'expense-' . $wallet;
+$versionBefore = request('GET', 'wallets?sync=snapshot', 200, $owner)['data'];
+$insufficient = request('POST', 'transactions', 422, $owner, array_replace($expense, ['amount' => '-100001']), 'x-unfunded');
+expect($versionBefore['count'] === 2 && count($versionBefore['items']) === 2
+    && request('GET', 'wallets?sync=summary', 200, $other)['data']['count'] === 0
+    && $insufficient['error']['code'] === 'insufficient_balance'
+    && request('GET', 'transactions', 200, $owner)['data'] === [],
+    'Đồng bộ ví theo tài khoản và từ chối khoản chi vượt số dư');
 
 // Bỏ phản hồi đầu tiên, sau đó gửi lại chính payload và khóa cũ.
 $socket = openPost($base, 'transactions', $owner, $expense, $key);
@@ -121,6 +139,8 @@ $income = array_replace($expense, ['type' => 'income', 'category_id' => $system[
     'amount' => '10000', 'occurred_at' => '2026-11-29T02:01:00+07:00', 'note' => 'Lương']);
 $created = request('POST', 'transactions', 201, $owner, $income, 'income-' . $wallet)['data'];
 expect($created['wallet_current_balance'] === '85000', 'Ghi thu 10.000 đ và cập nhật số dư');
+expect(request('GET', 'wallets?sync=summary', 200, $owner)['data']['version'] !== $versionBefore['version'],
+    'Phiên bản ví thay đổi cùng số dư');
 expect(request('POST', 'transactions', 201, $owner, $expense, $key)['data']['wallet_current_balance'] === '85000',
     'Phát lại trả số dư mới nhất');
 
@@ -214,6 +234,11 @@ try {
 $balances = request('GET', 'wallets', 200, $other)['data'];
 expect(array_column($balances, 'current_balance') === ['55000', '30000'],
     'Lỗi chèn giao dịch chuyển hoàn tác thay đổi ở cả hai ví');
+$unfundedTransfer = request('POST', 'transfers', 422, $other,
+    array_replace($transfer, ['amount' => '55001']), 'unfunded-' . $transferKey);
+expect($unfundedTransfer['error']['code'] === 'insufficient_balance'
+    && request('GET', 'wallets', 200, $other)['data'] === $balances,
+    'Chuyển vượt số dư giữ nguyên số dư cả hai ví');
 
 $reportPath = 'reports?start_date=2026-11-16&end_date=2026-11-29';
 request('GET', $reportPath, 401);
@@ -257,3 +282,33 @@ request('DELETE', 'budgets', 200, $owner, ['id' => $budget['id']]);
 $afterDelete = request('GET', 'budgets', 200, $owner)['data'];
 expect(!array_filter($afterDelete, fn($row) => $row['id'] === $budget['id']),
     'Xóa ngân sách của chính tài khoản, không xóa được của tài khoản khác.');
+
+if ($peer !== false && $peer !== $base && preg_match('#^http://127\.0\.0\.1:\d+$#D', $peer)) {
+    $concurrentCategory = request('GET', 'categories?type=expense', 200, $other)['data'][0]['id'];
+    $pdo->beginTransaction();
+    $lock = $pdo->prepare('SELECT wallets_id FROM public.wallets WHERE wallets_id = ? FOR UPDATE');
+    $lock->execute([$from]);
+    $debit = array_replace($expense, ['wallet_id' => $from, 'category_id' => $concurrentCategory, 'amount' => '-40000']);
+    $requests = [
+        openPost($base, 'transactions', $other, $debit, 'concurrent-a-' . $from),
+        openPost($peer, 'transactions', $other, $debit, 'concurrent-b-' . $from),
+    ];
+    $waiters = 0;
+    for ($attempt = 0; $attempt < 40 && $waiters < 2; $attempt++) {
+        usleep(50000);
+        $pdo->query('SELECT pg_stat_clear_snapshot()');
+        $waiters = (int)$pdo->query("SELECT count(*) FROM pg_stat_activity
+            WHERE datname = current_database() AND wait_event_type = 'Lock'
+            AND query LIKE 'SELECT wallets_id, wallets_name FROM public.wallets%'")->fetchColumn();
+    }
+    $pdo->commit();
+    $statuses = [];
+    foreach ($requests as $socket) {
+        $statuses[] = (int)explode(' ', fgets($socket) ?: ' ')[1];
+        fclose($socket);
+    }
+    sort($statuses);
+    $balanceById = array_column(request('GET', 'wallets', 200, $other)['data'], 'current_balance', 'id');
+    expect($waiters === 2 && $statuses === [201, 422] && $balanceById[$from] === '15000',
+        'Hai khoản chi đồng thời cùng ví: chỉ một khoản được ghi khi số dư chỉ đủ cho một khoản');
+}
