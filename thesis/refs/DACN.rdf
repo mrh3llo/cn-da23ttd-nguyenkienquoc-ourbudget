@@ -1,0 +1,211 @@
+<rdf:RDF
+ xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+ xmlns:z="http://www.zotero.org/namespaces/export#"
+ xmlns:dcterms="http://purl.org/dc/terms/"
+ xmlns:prism="http://prismstandard.org/namespaces/1.2/basic/"
+ xmlns:dc="http://purl.org/dc/elements/1.1/"
+ xmlns:bib="http://purl.org/net/biblio#"
+ xmlns:foaf="http://xmlns.com/foaf/0.1/"
+ xmlns:vcard="http://nwalsh.com/rdf/vCard#"
+ xmlns:link="http://purl.org/rss/1.0/modules/link/">
+    <bib:Article rdf:about="https://edutech-journals.org/index.php/j-hytel/article/view/166">
+        <z:itemType>journalArticle</z:itemType>
+        <dcterms:isPartOf>
+            <bib:Journal>
+                <prism:volume>3</prism:volume>
+                <dc:title>Journal of Hypermedia &amp; Technology-Enhanced Learning</dc:title>
+            </bib:Journal>
+        </dcterms:isPartOf>
+        <dc:publisher>
+            <foaf:Organization>
+               <foaf:name>Sagamedia Teknologi Nusantara</foaf:name>
+            </foaf:Organization>
+        </dc:publisher>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Imawan</foaf:surname>
+                        <foaf:givenName>Riswandha</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Putra</foaf:surname>
+                        <foaf:givenName>Wahyu Permana</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Alqahtani</foaf:surname>
+                        <foaf:givenName>Rabee</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Enhancing Financial Literacy in Young Adults: An Android-Based Personal Finance Management Tool</dc:title>
+        <dc:date>2025-01-27</dc:date>
+        <dc:identifier>
+            <dcterms:URI>
+                <rdf:value>https://edutech-journals.org/index.php/j-hytel/article/view/166</rdf:value>
+            </dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2026-10-22</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+    </bib:Article>
+    <bib:Report rdf:about="#item_3">
+        <z:itemType>report</z:itemType>
+        <dc:publisher>
+            <foaf:Organization>
+                <vcard:adr>
+                    <vcard:Address>
+                       <vcard:locality>Ninh Bình</vcard:locality>
+                    </vcard:Address>
+                </vcard:adr>
+                <foaf:name>Khoa Kinh tế, Trường Đại học Hoa Lư</foaf:name>
+            </foaf:Organization>
+        </dc:publisher>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Nguyễn Ngọc</foaf:surname>
+                        <foaf:givenName>Hà</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <link:link rdf:resource="#item_2"/>
+        <dc:title>Nâng cao năng lực Quản lý tài chính cá nhân của sinh viên khối ngành Kinh tế Trường Đại học Hoa Lư</dc:title>
+        <dcterms:dateSubmitted>2026-10-23</dcterms:dateSubmitted>
+        <z:language>vi</z:language>
+        <z:libraryCatalog>Zotero</z:libraryCatalog>
+        <z:type>Báo cáo kết quả thực hiện đề tài nghiên cứu khoa học sinh viên</z:type>
+    </bib:Report>
+    <z:Attachment rdf:about="#item_2">
+        <z:itemType>attachment</z:itemType>
+        <dc:title>PDF</dc:title>
+        <link:type>application/pdf</link:type>
+    </z:Attachment>
+    <bib:Document rdf:about="https://docs.flutter.dev/">
+        <z:itemType>webpage</z:itemType>
+        <dcterms:isPartOf>
+           <z:Website><dc:title>Flutter documentation</dc:title></z:Website>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                   <foaf:Person><foaf:surname>Flutter</foaf:surname></foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Flutter documentation</dc:title>
+        <dc:identifier>
+            <dcterms:URI>
+               <rdf:value>https://docs.flutter.dev/</rdf:value>
+            </dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2026-10-23</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+    </bib:Document>
+    <bib:Document rdf:about="https://dart.dev/docs">
+        <z:itemType>webpage</z:itemType>
+        <dcterms:isPartOf>
+           <z:Website><dc:title>Dart documentation</dc:title></z:Website>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                   <foaf:Person><foaf:surname>Dart</foaf:surname></foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Dart documentation</dc:title>
+        <dc:identifier>
+           <dcterms:URI><rdf:value>https://dart.dev/docs</rdf:value></dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2026-10-23</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+    </bib:Document>
+    <bib:Article rdf:about="#item_10">
+        <z:itemType>journalArticle</z:itemType>
+        <dcterms:isPartOf>
+            <bib:Journal>
+                <prism:volume>2</prism:volume>
+                <dc:title>International Research Journal of Modernization in Engineering Technology and Science</dc:title>
+                <prism:number>8</prism:number>
+            </bib:Journal>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Tashildar</foaf:surname>
+                        <foaf:givenName>Aakanksha</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Shah</foaf:surname>
+                        <foaf:givenName>Nisha</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+                <rdf:li>
+                    <foaf:Person>
+                        <foaf:surname>Gala</foaf:surname>
+                        <foaf:givenName>Rushabh</foaf:givenName>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Application Development Using Flutter</dc:title>
+        <dc:date>2020-08</dc:date>
+        <dcterms:dateSubmitted>2026-10-23</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+        <bib:pages>1262-1266</bib:pages>
+    </bib:Article>
+    <bib:Document rdf:about="https://www.php.net/manual/en/book.pgsql.php">
+        <z:itemType>webpage</z:itemType>
+        <dcterms:isPartOf>
+           <z:Website><dc:title>PostgreSQL</dc:title></z:Website>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                   <foaf:Person><foaf:surname>php</foaf:surname></foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Vendor Specific Database Extensions</dc:title>
+        <dc:identifier>
+            <dcterms:URI>
+               <rdf:value>https://www.php.net/manual/en/book.pgsql.php</rdf:value>
+            </dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2026-11-01</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+    </bib:Document>
+    <bib:Document rdf:about="https://supabase.com/docs/guides/database/connecting-to-postgres">
+        <z:itemType>webpage</z:itemType>
+        <dcterms:isPartOf>
+           <z:Website><dc:title>Connect to your database</dc:title></z:Website>
+        </dcterms:isPartOf>
+        <bib:authors>
+            <rdf:Seq>
+                <rdf:li>
+                    <foaf:Person>
+                       <foaf:surname>Supabase</foaf:surname>
+                    </foaf:Person>
+                </rdf:li>
+            </rdf:Seq>
+        </bib:authors>
+        <dc:title>Connect to your database</dc:title>
+        <dc:identifier>
+            <dcterms:URI>
+                <rdf:value>https://supabase.com/docs/guides/database/connecting-to-postgres</rdf:value>
+            </dcterms:URI>
+        </dc:identifier>
+        <dcterms:dateSubmitted>2026-11-01</dcterms:dateSubmitted>
+        <z:language>en</z:language>
+    </bib:Document>
+</rdf:RDF>
