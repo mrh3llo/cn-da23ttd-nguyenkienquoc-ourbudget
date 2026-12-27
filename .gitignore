@@ -27,6 +27,9 @@ AGENTS.md
 **/integration_test/
 !/src/mobile/test/
 !/src/mobile/test/**
+!/src/backend/tests/
+/src/backend/tests/*
+!/src/backend/tests/budget-periods-test.php
 !/src/testing-docs/
 !/src/testing-docs/**
 

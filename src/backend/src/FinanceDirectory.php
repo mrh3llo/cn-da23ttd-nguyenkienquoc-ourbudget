@@ -579,14 +579,33 @@ final class FinanceDirectory
     public function budgets(int $userId, array $query): array
     {
         return $this->page(
-            "SELECT b.budgets_id::text AS id, b.outcome_id::text AS category_id,
+            $this->budgetSelect() . ' ORDER BY is_current DESC, (b.outcome_id IS NULL) DESC,
+                 b.end_date ASC, b.start_date DESC, b.budgets_id ASC',
+            ['owner' => $userId],
+            $query
+        );
+    }
+
+    public function budget(int $userId, mixed $id): array
+    {
+        $id = $this->positiveInteger(is_int($id) ? (string)$id : $id, 2147483647, 'id');
+        $stmt = $this->pdo->prepare($this->budgetSelect() . ' AND b.budgets_id = :id');
+        $stmt->execute(['owner' => $userId, 'id' => $id]);
+        return $stmt->fetch() ?: throw new ApiError(404, 'not_found', 'Ngân sách không tồn tại.');
+    }
+
+    private function budgetSelect(): string
+    {
+        return "SELECT b.budgets_id::text AS id, b.outcome_id::text AS category_id,
                     COALESCE(c.outcome_name, 'Tổng chi tiêu') AS name,
-                    b.budgets_period AS period, to_char(b.budgets_start, 'YYYY-MM-DD') AS start_date,
-                    to_char(b.budgets_end, 'YYYY-MM-DD') AS end_date,
+                    b.budgets_period AS period, b.period_type,
+                    to_char(b.start_date, 'YYYY-MM-DD') AS start_date,
+                    to_char(b.end_date, 'YYYY-MM-DD') AS end_date,
                     b.budgets_amount_limit::text AS amount_limit,
                     usage.spent::text AS spent,
+                    div(usage.spent * 100, b.budgets_amount_limit)::text AS usage_percentage,
                     (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Ho_Chi_Minh')::date
-                        BETWEEN b.budgets_start AND b.budgets_end AS is_current
+                        BETWEEN b.start_date AND b.end_date AS is_current
              FROM public.budgets b
              LEFT JOIN public.outcome_categories c ON c.outcome_id = b.outcome_id
                  AND (c.users_id IS NULL OR c.users_id = b.users_id)
@@ -595,37 +614,107 @@ final class FinanceDirectory
                  FROM public.transactions t
                  WHERE t.users_id = b.users_id AND t.outcome_id IS NOT NULL
                      AND t.destination_wallet_id IS NULL AND t.transactions_amount < 0
-                     AND t.transactions_occured_at >= b.budgets_start::timestamp
-                     AND t.transactions_occured_at < b.budgets_end::timestamp + INTERVAL '1 day'
+                     AND t.transactions_occured_at >= b.start_date::timestamp
+                     AND t.transactions_occured_at < b.end_date::timestamp + INTERVAL '1 day'
                      AND (b.outcome_id IS NULL OR t.outcome_id = b.outcome_id)
              ) usage
              WHERE b.users_id = :owner AND b.income_id IS NULL
-                 AND (b.outcome_id IS NULL OR c.outcome_id IS NOT NULL)
-             ORDER BY is_current DESC, (b.outcome_id IS NULL) DESC,
-                 b.budgets_end ASC, b.budgets_start DESC, b.budgets_id ASC",
-            ['owner' => $userId],
-            $query
-        );
+                 AND (b.outcome_id IS NULL OR c.outcome_id IS NOT NULL)";
     }
 
     public function createBudget(int $userId, array $input): array
     {
+        $values = $this->budgetValues($userId, $input);
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO public.budgets (users_id, outcome_id, budgets_amount_limit,
+                budgets_period, period_type, budgets_start, budgets_end)
+             VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING budgets_id::text'
+        );
+        $stmt->execute([$userId, ...$values]);
+        return $this->budget($userId, $stmt->fetchColumn());
+    }
+
+    public function updateBudget(int $userId, mixed $id, array $input): array
+    {
+        $id = $this->positiveInteger(is_int($id) ? (string)$id : $id, 2147483647, 'id');
+        $this->pdo->beginTransaction();
+        try {
+            $lock = $this->pdo->prepare('SELECT 1 FROM public.budgets
+                WHERE budgets_id = ? AND users_id = ? AND income_id IS NULL FOR UPDATE');
+            $lock->execute([$id, $userId]);
+            if (!$lock->fetchColumn()) {
+                throw new ApiError(404, 'not_found', 'Ngân sách không tồn tại.');
+            }
+            $current = $this->budget($userId, $id);
+            $keepRange = !array_key_exists('period_type', $input) && !array_key_exists('period', $input);
+            $defaults = $current;
+            if (!$keepRange) {
+                unset($defaults['period_type'], $defaults['start_date'], $defaults['end_date']);
+            } elseif ($current['period_type'] !== 'custom') {
+                unset($input['start_date'], $input['end_date']);
+            }
+            $values = $this->budgetValues($userId, $input + $defaults, $current, $keepRange);
+            $stmt = $this->pdo->prepare(
+                'UPDATE public.budgets SET outcome_id = ?, budgets_amount_limit = ?,
+                    budgets_period = ?, period_type = ?, budgets_start = ?, budgets_end = ?
+                 WHERE budgets_id = ? AND users_id = ?'
+            );
+            $stmt->execute([...$values, $id, $userId]);
+            $result = $this->budget($userId, $id);
+            $this->pdo->commit();
+            return $result;
+        } catch (Throwable $error) {
+            $this->pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    private function budgetValues(int $userId, array $input, ?array $current = null, bool $keepRange = false): array
+    {
         $limit = $input['amount_limit'] ?? null;
-        $period = $input['period'] ?? null;
+        $legacy = $input['period'] ?? null;
         $start = $input['start_date'] ?? null;
         $end = $input['end_date'] ?? null;
         $category = $input['category_id'] ?? null;
-        $isDate = fn (mixed $value): bool => is_string($value)
-            && preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $m)
-            && checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
-        if (!is_string($limit) || !preg_match('/^[1-9][0-9]{0,18}$/D', $limit)
-            || !in_array($period, ['WEEK', 'MONTH', 'YEAR'], true)
-            || !$isDate($start) || !$isDate($end) || $end < $start
-            || ($category !== null && (!is_string($category)
-                || !preg_match('/^[1-9][0-9]{0,18}$/D', $category)))) {
-            throw new ApiError(422, 'validation_failed', 'Ngân sách không hợp lệ.');
+        if (!is_string($limit) || !preg_match('/^[1-9][0-9]{0,18}$/D', $limit)) {
+            throw new ApiError(422, 'validation_failed', 'Hạn mức phải là số nguyên dương có tối đa 19 chữ số.');
         }
-        if ($category !== null) {
+        $legacyTypes = ['WEEK' => 'weekly', 'MONTH' => 'monthly', 'YEAR' => 'custom'];
+        if (array_key_exists('period_type', $input)) {
+            $period = $input['period_type'];
+            if (!in_array($period, ['daily', 'weekly', 'monthly', 'custom'], true)) {
+                throw new ApiError(422, 'validation_failed', 'Chọn kỳ ngân sách theo ngày, theo tuần, theo tháng hoặc tùy chọn.');
+            }
+            if (!$keepRange) $legacy = $period === 'weekly' ? 'WEEK' : 'MONTH';
+        } else {
+            if (!is_string($legacy) || !isset($legacyTypes[$legacy])) {
+                throw new ApiError(422, 'validation_failed', 'Kỳ ngân sách không hợp lệ.');
+            }
+            $period = $legacyTypes[$legacy];
+            $keepRange = true;
+        }
+        if ($period === 'custom' || $keepRange) {
+            $isDate = fn (mixed $value): bool => is_string($value)
+                && preg_match('/^([0-9]{4})-([0-9]{2})-([0-9]{2})$/D', $value, $m)
+                && checkdate((int)$m[2], (int)$m[3], (int)$m[1]);
+            if (!$isDate($start) || !$isDate($end)) {
+                throw new ApiError(422, 'validation_failed', 'Nhập ngày bắt đầu và ngày kết thúc hợp lệ theo dạng YYYY-MM-DD.');
+            }
+            if ($end < $start) {
+                throw new ApiError(422, 'validation_failed', 'Ngày kết thúc không được trước ngày bắt đầu.');
+            }
+        } else {
+            $today = new DateTimeImmutable('today', new DateTimeZone('Asia/Ho_Chi_Minh'));
+            [$first, $last] = match ($period) {
+                'daily' => [$today, $today],
+                'weekly' => [$today->modify('monday this week'), $today->modify('sunday this week')],
+                'monthly' => [$today->modify('first day of this month'), $today->modify('last day of this month')],
+            };
+            $start = $first->format('Y-m-d');
+            $end = $last->format('Y-m-d');
+        }
+        if ($category !== null && $category !== ($current['category_id'] ?? null)) {
+            $this->positiveInteger($category, PHP_INT_MAX, 'category_id');
             $stmt = $this->pdo->prepare(
                 'SELECT 1 FROM public.outcome_categories
                  WHERE outcome_id = ? AND is_active AND (users_id IS NULL OR users_id = ?)'
@@ -635,13 +724,7 @@ final class FinanceDirectory
                 throw new ApiError(422, 'validation_failed', 'Danh mục ngân sách không tồn tại.');
             }
         }
-        $insert = $this->pdo->prepare(
-            'INSERT INTO public.budgets (users_id, outcome_id, budgets_amount_limit,
-                budgets_period, budgets_start, budgets_end)
-             VALUES (?, ?, ?, ?, ?, ?) RETURNING budgets_id::text'
-        );
-        $insert->execute([$userId, $category, $limit, $period, $start, $end]);
-        return ['id' => $insert->fetchColumn()];
+        return [$category, $limit, $legacy, $period, $start, $end];
     }
 
     public function deleteBudget(int $userId, mixed $budgetId): array
