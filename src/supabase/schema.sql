@@ -112,6 +112,10 @@ CREATE TABLE public.budgets (
     income_id bigint REFERENCES public.income_categories (income_id),
     budgets_amount_limit numeric(19, 0) NOT NULL CHECK (budgets_amount_limit > 0),
     budgets_period varchar(5) NOT NULL CHECK (budgets_period IN ('WEEK', 'MONTH', 'YEAR')),
+    period_type text NOT NULL DEFAULT 'custom',
+    start_date date GENERATED ALWAYS AS (budgets_start) STORED NOT NULL,
+    end_date date GENERATED ALWAYS AS (budgets_end) STORED NOT NULL,
+    CONSTRAINT ck_budgets_period_type CHECK (period_type IN ('daily', 'weekly', 'monthly', 'custom')),
     budgets_start date NOT NULL,
     budgets_end date NOT NULL,
     budgets_created_at timestamp without time zone NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -234,32 +238,43 @@ INSERT INTO public.wallet_categories (walletcates_name, walletcates_icon) VALUES
     ('Tài khoản ngân hàng', 'account_balance'),
     ('Ví điện tử', 'account_balance_wallet');
 
-INSERT INTO public.income_categories (income_name, income_icon) VALUES
-    ('Lương chính', 'work'),
-    ('Thưởng', 'emoji_events'),
-    ('Làm thêm / Freelance', 'laptop'),
-    ('Kinh doanh', 'storefront'),
-    ('Đầu tư', 'trending_up'),
-    ('Lãi tiết kiệm', 'savings'),
-    ('Cho thuê tài sản', 'apartment'),
-    ('Quà tặng / Lì xì', 'redeem'),
-    ('Hoàn tiền', 'currency_exchange'),
-    ('Thu nợ', 'request_quote'),
-    ('Thanh lý đồ cũ', 'sell'),
-    ('Thu nhập khác', 'add');
+-- Danh mục hệ thống chuẩn. Giữ bản ghi cũ để bảo toàn khóa ngoại và lịch sử.
+LOCK TABLE public.income_categories, public.outcome_categories IN SHARE ROW EXCLUSIVE MODE;
 
-INSERT INTO public.outcome_categories (outcome_name, outcome_icon) VALUES
-    ('Ăn uống', 'restaurant'),
-    ('Đi chợ / Siêu thị', 'shopping_cart'),
-    ('Di chuyển', 'directions_bus'),
-    ('Nhà cửa', 'home'),
-    ('Hóa đơn & Tiện ích', 'receipt_long'),
-    ('Mua sắm', 'shopping_bag'),
-    ('Sức khỏe & Y tế', 'medical_services'),
-    ('Giải trí', 'movie'),
-    ('Giáo dục', 'school'),
-    ('Hiếu hỉ & Quà tặng', 'card_giftcard'),
-    ('Gia đình', 'family_restroom'),
-    ('Chi phí khác', 'more_horiz');
+WITH approved(name, icon) AS (
+    VALUES ('Lương', 'payments'), ('Thưởng & Hỗ trợ', 'emoji_events'),
+           ('Thu nhập phụ', 'laptop'), ('Khác', 'more_horiz')
+), selected AS (
+    SELECT a.name, a.icon, min(c.income_id) AS id
+    FROM approved a LEFT JOIN public.income_categories c
+        ON c.users_id IS NULL AND c.income_name = a.name
+    GROUP BY a.name, a.icon
+), updated AS (
+    UPDATE public.income_categories c
+    SET is_active = EXISTS (SELECT 1 FROM selected s WHERE s.id = c.income_id),
+        income_icon = COALESCE((SELECT s.icon FROM selected s WHERE s.id = c.income_id), c.income_icon)
+    WHERE c.users_id IS NULL
+)
+INSERT INTO public.income_categories (income_name, income_icon)
+SELECT name, icon FROM selected WHERE id IS NULL;
+
+WITH approved(name, icon) AS (
+    VALUES ('Ăn uống', 'restaurant'), ('Đi lại', 'directions_bus'),
+           ('Nhà ở & Hóa đơn', 'receipt_long'), ('Mua sắm', 'shopping_bag'),
+           ('Học tập & Công việc', 'school'), ('Sức khỏe', 'medical_services'),
+           ('Giải trí & Xã hội', 'movie'), ('Khác', 'more_horiz')
+), selected AS (
+    SELECT a.name, a.icon, min(c.outcome_id) AS id
+    FROM approved a LEFT JOIN public.outcome_categories c
+        ON c.users_id IS NULL AND c.outcome_name = a.name
+    GROUP BY a.name, a.icon
+), updated AS (
+    UPDATE public.outcome_categories c
+    SET is_active = EXISTS (SELECT 1 FROM selected s WHERE s.id = c.outcome_id),
+        outcome_icon = COALESCE((SELECT s.icon FROM selected s WHERE s.id = c.outcome_id), c.outcome_icon)
+    WHERE c.users_id IS NULL
+)
+INSERT INTO public.outcome_categories (outcome_name, outcome_icon)
+SELECT name, icon FROM selected WHERE id IS NULL;
 
 COMMIT;
