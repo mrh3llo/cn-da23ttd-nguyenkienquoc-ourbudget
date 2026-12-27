@@ -28,7 +28,11 @@ class HomePage extends StatelessWidget {
         if (model.budgetLoadFailed)
           BudgetLoadError(retry: model.refreshBudgets),
         if (budget != null)
-          BudgetProgressCard(budget: budget, onTap: openBudget),
+          BudgetProgressCard(
+            budget: budget,
+            onTap: openBudget,
+            showPeriod: false,
+          ),
         const SizedBox(height: 12),
         IncomeExpenseChart(ledger: ledger),
         const SizedBox(height: 12),

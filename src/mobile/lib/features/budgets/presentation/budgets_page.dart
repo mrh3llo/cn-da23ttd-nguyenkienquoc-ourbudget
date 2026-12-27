@@ -51,6 +51,9 @@ class BudgetsPage extends StatelessWidget {
           for (final budget in model.budgets) ...[
             BudgetProgressCard(
               budget: budget,
+              onTap: budget.id == null
+                  ? null
+                  : () => _openBudget(context, model, budget.id!),
               onDelete: budget.id == null
                   ? null
                   : () => _deleteBudget(context, model, budget),
@@ -62,27 +65,58 @@ class BudgetsPage extends StatelessWidget {
     );
   }
 
-  Future<void> _addBudget(BuildContext context, LedgerViewModel model) async {
-    final values =
-        await showModalBottomSheet<
-          ({BigInt limit, String? categoryId, String startDate, String endDate})
-        >(
-          context: context,
-          isScrollControlled: true,
-          builder: (_) => _BudgetForm(
-            loadCategories: () =>
-                model.watchCategories(TransactionKind.expense),
-          ),
-        );
+  Future<void> _openBudget(
+    BuildContext context,
+    LedgerViewModel model,
+    String id,
+  ) async {
+    try {
+      final budget = await model.budget(id);
+      if (!context.mounted) return;
+      final edit = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Chi tiết ngân sách'),
+          content: BudgetProgressCard(budget: budget),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Đóng'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Sửa ngân sách'),
+            ),
+          ],
+        ),
+      );
+      if (edit == true && context.mounted) {
+        await _addBudget(context, model, budget: budget);
+      }
+    } on ApiException catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    }
+  }
+
+  Future<void> _addBudget(
+    BuildContext context,
+    LedgerViewModel model, {
+    BudgetSummary? budget,
+  }) async {
+    final values = await showModalBottomSheet<BudgetDraft>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _BudgetForm(
+        budget: budget,
+        loadCategories: () => model.watchCategories(TransactionKind.expense),
+      ),
+    );
     if (values == null || !context.mounted) return;
     try {
-      await model.createBudget(
-        limit: values.limit,
-        period: 'MONTH',
-        startDate: values.startDate,
-        endDate: values.endDate,
-        categoryId: values.categoryId,
-      );
+      await model.saveBudget(values, existing: budget);
     } on ApiException catch (error) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
@@ -126,17 +160,23 @@ class BudgetsPage extends StatelessWidget {
 }
 
 class _BudgetForm extends StatefulWidget {
-  const _BudgetForm({required this.loadCategories});
+  const _BudgetForm({required this.loadCategories, this.budget});
 
   final Stream<List<FinanceCategory>> Function() loadCategories;
+  final BudgetSummary? budget;
 
   @override
   State<_BudgetForm> createState() => _BudgetFormState();
 }
 
 class _BudgetFormState extends State<_BudgetForm> {
-  final _amount = TextEditingController();
-  String _categoryId = '';
+  late final _amount = TextEditingController(
+    text: widget.budget?.limit.toString(),
+  );
+  late String _categoryId = widget.budget?.categoryId ?? '';
+  late BudgetPeriod _period = widget.budget?.period ?? BudgetPeriod.monthly;
+  late DateTime? _start = DateTime.tryParse(widget.budget?.startDate ?? '');
+  late DateTime? _end = DateTime.tryParse(widget.budget?.endDate ?? '');
   String? _error;
   late var _categories = widget.loadCategories();
 
@@ -148,17 +188,19 @@ class _BudgetFormState extends State<_BudgetForm> {
 
   @override
   Widget build(BuildContext context) {
-    final today = vietnamTime(DateTime.now());
-    final start = DateTime(today.year, today.month, 1);
-    final end = DateTime(today.year, today.month + 1, 0);
     return StreamBuilder<List<FinanceCategory>>(
       stream: _categories,
       builder: (context, snapshot) {
         final categories = snapshot.data ?? const <FinanceCategory>[];
+        final previous = widget.budget?.categoryId;
+        final showPrevious =
+            previous != null &&
+            !categories.any((category) => category.id == previous);
         final categoryAvailable =
             _categoryId.isEmpty ||
+            _categoryId == previous ||
             categories.any((category) => category.id == _categoryId);
-        return Padding(
+        return SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             spacing,
             spacing,
@@ -170,7 +212,7 @@ class _BudgetFormState extends State<_BudgetForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Thêm ngân sách tháng ${today.month}/${today.year}',
+                widget.budget == null ? 'Thêm ngân sách' : 'Sửa ngân sách',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 12),
@@ -217,6 +259,11 @@ class _BudgetFormState extends State<_BudgetForm> {
                       value: category.id,
                       child: Text(category.name),
                     ),
+                  if (showPrevious)
+                    DropdownMenuItem(
+                      value: previous,
+                      child: Text(widget.budget!.name),
+                    ),
                 ],
                 onChanged: (value) => setState(() => _categoryId = value ?? ''),
               ),
@@ -225,13 +272,30 @@ class _BudgetFormState extends State<_BudgetForm> {
                   'Danh mục không còn khả dụng. Hãy chọn lại.',
                   style: TextStyle(color: expense),
                 ),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<BudgetPeriod>(
+                initialValue: _period,
+                decoration: const InputDecoration(labelText: 'Kỳ ngân sách'),
+                items: [
+                  for (final period in BudgetPeriod.values)
+                    DropdownMenuItem(value: period, child: Text(period.label)),
+                ],
+                onChanged: (value) => setState(() {
+                  _period = value!;
+                  _error = null;
+                }),
+              ),
+              if (_period == BudgetPeriod.custom) ...[
+                _dateField('Ngày bắt đầu', _start, (date) => _start = date),
+                _dateField('Ngày kết thúc', _end, (date) => _end = date),
+              ],
               if (_error != null) ...[
                 const SizedBox(height: 8),
                 Text(_error!, style: const TextStyle(color: expense)),
               ],
               const SizedBox(height: 16),
               FilledButton(
-                onPressed: categoryAvailable ? () => _submit(start, end) : null,
+                onPressed: categoryAvailable ? _submit : null,
                 child: const Text('Lưu ngân sách'),
               ),
             ],
@@ -241,20 +305,61 @@ class _BudgetFormState extends State<_BudgetForm> {
     );
   }
 
-  void _submit(DateTime start, DateTime end) {
-    String date(DateTime value) =>
-        '${value.year}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+  Widget _dateField(
+    String label,
+    DateTime? value,
+    ValueChanged<DateTime> assign,
+  ) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(label),
+    subtitle: Text(
+      value == null
+          ? 'Chưa chọn'
+          : '${value.day.toString().padLeft(2, '0')}/${value.month.toString().padLeft(2, '0')}/${value.year}',
+    ),
+    trailing: const Icon(Icons.calendar_today_outlined),
+    onTap: () async {
+      final now = vietnamTime(DateTime.now());
+      final date = await showDatePicker(
+        context: context,
+        initialDate: value ?? DateTime(now.year, now.month, now.day),
+        firstDate: DateTime(1),
+        lastDate: DateTime(9999, 12, 31),
+        helpText: label,
+      );
+      if (date != null && mounted) {
+        setState(() {
+          assign(date);
+          _error = null;
+        });
+      }
+    },
+  );
+
+  void _submit() {
+    String? date(DateTime? value) => value?.toIso8601String().split('T').first;
     final text = _amount.text.replaceAll('.', '');
     final limit = text.isEmpty ? null : BigInt.tryParse(text);
     if (limit == null || limit <= BigInt.zero) {
       setState(() => _error = 'Hạn mức phải lớn hơn 0.');
       return;
     }
+    if (_period == BudgetPeriod.custom) {
+      if (_start == null || _end == null) {
+        setState(() => _error = 'Chọn ngày bắt đầu và ngày kết thúc.');
+        return;
+      }
+      if (_end!.isBefore(_start!)) {
+        setState(() => _error = 'Ngày kết thúc không được trước ngày bắt đầu.');
+        return;
+      }
+    }
     Navigator.pop(context, (
       limit: limit,
       categoryId: _categoryId.isEmpty ? null : _categoryId,
-      startDate: date(start),
-      endDate: date(end),
+      period: _period,
+      startDate: _period == BudgetPeriod.custom ? date(_start) : null,
+      endDate: _period == BudgetPeriod.custom ? date(_end) : null,
     ));
   }
 }

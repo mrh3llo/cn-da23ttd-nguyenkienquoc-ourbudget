@@ -43,6 +43,8 @@ class BudgetSummary {
     this.spent,
     this.limit, {
     this.id,
+    this.categoryId,
+    this.period = BudgetPeriod.monthly,
     this.startDate,
     this.endDate,
     this.isCurrent = true,
@@ -53,6 +55,14 @@ class BudgetSummary {
     decodeVnd(row['spent']),
     decodeVnd(row['amount_limit']),
     id: row['id'] as String?,
+    categoryId: row['category_id'] as String?,
+    period:
+        BudgetPeriod.values.asNameMap()[row['period_type']] ??
+        switch (row['period']) {
+          'WEEK' => BudgetPeriod.weekly,
+          'YEAR' => BudgetPeriod.custom,
+          _ => BudgetPeriod.monthly,
+        },
     startDate: row['start_date'] as String,
     endDate: row['end_date'] as String,
     isCurrent: row['is_current'] == true,
@@ -62,10 +72,30 @@ class BudgetSummary {
   final BigInt spent;
   final BigInt limit;
   final String? id;
+  final String? categoryId;
+  final BudgetPeriod period;
   final String? startDate;
   final String? endDate;
   final bool isCurrent;
 }
+
+enum BudgetPeriod {
+  daily('Theo ngày'),
+  weekly('Theo tuần'),
+  monthly('Theo tháng'),
+  custom('Tùy chọn');
+
+  const BudgetPeriod(this.label);
+  final String label;
+}
+
+typedef BudgetDraft = ({
+  BigInt limit,
+  String? categoryId,
+  BudgetPeriod period,
+  String? startDate,
+  String? endDate,
+});
 
 class TransactionEntry {
   TransactionEntry({
@@ -144,13 +174,8 @@ class Ledger {
 abstract interface class TransactionRepository {
   Future<Ledger> load();
   Future<List<BudgetSummary>> budgets();
-  Future<void> createBudget({
-    required BigInt limit,
-    required String period,
-    required String startDate,
-    required String endDate,
-    String? categoryId,
-  });
+  Future<BudgetSummary> budget(String id);
+  Future<void> saveBudget(BudgetDraft draft, {BudgetSummary? existing});
   Future<void> deleteBudget(String id);
   Future<HistoryPageData> history(HistoryFilter filter, int page);
   Future<List<FinanceCategory>> historyCategories();
@@ -179,22 +204,24 @@ class HttpTransactionRepository implements TransactionRepository {
       (await _api.list('budgets')).map(BudgetSummary.fromJson).toList();
 
   @override
-  Future<void> createBudget({
-    required BigInt limit,
-    required String period,
-    required String startDate,
-    required String endDate,
-    String? categoryId,
-  }) async {
+  Future<BudgetSummary> budget(String id) async =>
+      BudgetSummary.fromJson(await _api.get('budgets', query: {'id': id}));
+
+  @override
+  Future<void> saveBudget(BudgetDraft draft, {BudgetSummary? existing}) async {
+    final id = existing?.id;
     await _api.send(
-      'POST',
+      id == null ? 'POST' : 'PATCH',
       'budgets',
       body: {
-        'amount_limit': limit.toString(),
-        'period': period,
-        'start_date': startDate,
-        'end_date': endDate,
-        'category_id': ?categoryId,
+        'id': ?id,
+        'amount_limit': draft.limit.toString(),
+        if (existing?.period != draft.period) 'period_type': draft.period.name,
+        if (draft.period == BudgetPeriod.custom) ...{
+          'start_date': draft.startDate,
+          'end_date': draft.endDate,
+        },
+        'category_id': draft.categoryId,
       },
     );
   }
@@ -440,23 +467,28 @@ class FakeTransactionRepository implements TransactionRepository {
   var _nextBudgetId = 1;
 
   @override
-  Future<void> createBudget({
-    required BigInt limit,
-    required String period,
-    required String startDate,
-    required String endDate,
-    String? categoryId,
-  }) async {
-    _createdBudgets.add(
-      BudgetSummary(
-        categoryId ?? 'Tổng chi tiêu',
-        BigInt.zero,
-        limit,
-        id: 'budget-${_nextBudgetId++}',
-        startDate: startDate,
-        endDate: endDate,
-      ),
+  Future<BudgetSummary> budget(String id) async =>
+      _createdBudgets.firstWhere((budget) => budget.id == id);
+
+  @override
+  Future<void> saveBudget(BudgetDraft draft, {BudgetSummary? existing}) async {
+    final id = existing?.id;
+    final updated = BudgetSummary(
+      draft.categoryId ?? 'Tổng chi tiêu',
+      BigInt.zero,
+      draft.limit,
+      id: id ?? 'budget-${_nextBudgetId++}',
+      categoryId: draft.categoryId,
+      period: draft.period,
+      startDate: draft.startDate,
+      endDate: draft.endDate,
     );
+    if (id == null) {
+      _createdBudgets.add(updated);
+    } else {
+      final index = _createdBudgets.indexWhere((budget) => budget.id == id);
+      _createdBudgets[index] = updated;
+    }
   }
 
   @override

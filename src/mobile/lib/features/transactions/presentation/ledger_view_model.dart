@@ -43,20 +43,10 @@ class LedgerViewModel extends ChangeNotifier {
     }
   }
 
-  Future<void> createBudget({
-    required BigInt limit,
-    required String period,
-    required String startDate,
-    required String endDate,
-    String? categoryId,
-  }) async {
-    await _repository.createBudget(
-      limit: limit,
-      period: period,
-      startDate: startDate,
-      endDate: endDate,
-      categoryId: categoryId,
-    );
+  Future<BudgetSummary> budget(String id) => _repository.budget(id);
+
+  Future<void> saveBudget(BudgetDraft draft, {BudgetSummary? existing}) async {
+    await _repository.saveBudget(draft, existing: existing);
     await refreshBudgets();
   }
 

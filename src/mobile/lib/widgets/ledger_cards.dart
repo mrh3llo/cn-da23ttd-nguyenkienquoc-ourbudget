@@ -62,11 +62,13 @@ class BudgetProgressCard extends StatelessWidget {
     required this.budget,
     this.onTap,
     this.onDelete,
+    this.showPeriod = true,
   });
 
   final BudgetSummary budget;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
+  final bool showPeriod;
 
   @override
   Widget build(BuildContext context) {
@@ -111,9 +113,17 @@ class BudgetProgressCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              if (budget.startDate != null && budget.endDate != null)
+              if (showPeriod)
                 Text(
-                  '${budget.startDate} – ${budget.endDate}',
+                  budget.period.label,
+                  style: const TextStyle(color: muted, fontSize: 12),
+                ),
+              if ((!showPeriod || budget.period == BudgetPeriod.custom) &&
+                  budget.startDate != null &&
+                  budget.endDate != null)
+                Text(
+                  '${displayDate(DateTime.parse("${budget.startDate}T00:00:00Z"))} – '
+                  '${displayDate(DateTime.parse("${budget.endDate}T00:00:00Z"))}',
                   style: const TextStyle(color: muted, fontSize: 12),
                 ),
               Text(
@@ -141,10 +151,17 @@ class BudgetProgressCard extends StatelessWidget {
 IconData categoryIcon(String label) => switch (label) {
   'Ăn uống' => Icons.restaurant_outlined,
   'Di chuyển' => Icons.directions_bus_outlined,
+  'Đi lại' => Icons.directions_bus_outlined,
   'Mua sắm' => Icons.shopping_bag_outlined,
   'Hóa đơn' => Icons.receipt_long_outlined,
+  'Nhà ở & Hóa đơn' => Icons.receipt_long_outlined,
+  'Học tập & Công việc' => Icons.school_outlined,
+  'Sức khỏe' => Icons.medical_services_outlined,
+  'Giải trí & Xã hội' => Icons.movie_outlined,
   'Lương' => Icons.payments_outlined,
   'Thưởng' => Icons.card_giftcard_outlined,
+  'Thưởng & Hỗ trợ' => Icons.emoji_events_outlined,
+  'Thu nhập phụ' => Icons.laptop_outlined,
   'Hoàn tiền' => Icons.replay_outlined,
   _ => Icons.category_outlined,
 };
