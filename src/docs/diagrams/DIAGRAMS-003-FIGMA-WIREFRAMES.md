@@ -22,7 +22,7 @@ Khung **Kiểm kê và ghi chú duyệt** trên cùng trang liệt kê màu và 
 3. Trong **Plugins → Development → Our Budget · Wireframes**, chọn **Giao diện chi tiết** hoặc **Wireframe 36 khung**. Mỗi lệnh xuất một trang có hậu tố **· Xác thực** để giữ bản cũ cho việc đối chiếu. Chạy lại cùng lệnh sẽ mở trang tương ứng đã tạo.
 4. Mở **Present** và chọn **Tài khoản và đăng nhập**. Dùng cụm nút **Đăng nhập / Đăng ký** để chuyển chế độ. Nút Google dưới biểu mẫu mô phỏng xác thực thành công bằng cách mở **Trang chủ**. Cả hai trang đều có luồng **Ghi chép hằng ngày**.
 
-Trang giao diện chi tiết có chín màn hình, gồm bảy màn hình chức năng và hai màn hình tài khoản. Luồng khôi phục mật khẩu có trong bộ wireframe. Xem [user flow UC1–UC24](user-flow-our-budget.md) để theo dõi từng bước.
+Trang giao diện chi tiết có chín màn hình, gồm bảy màn hình chức năng và hai màn hình tài khoản. Luồng khôi phục mật khẩu có trong bộ wireframe. Xem [user flow UC1–UC24](DIAGRAMS-002-USER-FLOWS.md) để theo dõi từng bước.
 
 [Logo chữ Our Budget dạng SVG](../../dgr/wireframes-figma/our-budget-wordmark.svg) có nền trong suốt và chữ đã chuyển thành đường vector. Cả hai bộ đặt logo phía trên tiêu đề **Đăng nhập** và **Đăng ký**. Nút Google dùng biểu tượng G từ [bộ nhận diện của Google](https://developers.google.com/identity/branding-guidelines).
 

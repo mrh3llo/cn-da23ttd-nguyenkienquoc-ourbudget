@@ -26,7 +26,7 @@ Tài liệu hướng dẫn tạo, cài và kiểm tra APK **debug** của ứng 
 | Backend Render | `https://ourbudget.onrender.com` | Kiểm tra HTTP ngày 02/12/2026; xem mục 3 |
 | APK debug | `src/mobile/build/app/outputs/flutter-apk/app-debug.apk` | Flutter |
 
-APK debug dùng đúng `applicationId` của bản release. Vì vậy không cài được APK debug và APK release cùng lúc nếu hai bản ký bằng khóa khác nhau; xem mục 11 và [hướng dẫn release](ANDROID_RELEASE_BUILD_GUIDE.md).
+APK debug dùng đúng `applicationId` của bản release. Vì vậy không cài được APK debug và APK release cùng lúc nếu hai bản ký bằng khóa khác nhau; xem mục 11 và [hướng dẫn release](GUIDES-007-ANDROID-RELEASE-BUILD.md).
 
 ## Cơ chế cấu hình backend
 
@@ -289,7 +289,7 @@ Sau khi sửa Dart/Android, chạy lại từ `src/mobile/`:
 
 - Sửa UI/logic Dart: build lại là đủ, không cần `flutter clean`.
 - Đổi `API_BASE_URL`, dependency, resource, `build.gradle.kts`, manifest: chạy `flutter clean`, `flutter pub get` rồi build lại.
-- Đổi tên/phiên bản ứng dụng: xem mục **Application Versioning** trong [hướng dẫn release](ANDROID_RELEASE_BUILD_GUIDE.md); APK debug cũng lấy `versionName`/`versionCode` từ `pubspec.yaml`.
+- Đổi tên/phiên bản ứng dụng: xem mục **Application Versioning** trong [hướng dẫn release](GUIDES-007-ANDROID-RELEASE-BUILD.md); APK debug cũng lấy `versionName`/`versionCode` từ `pubspec.yaml`.
 
 ---
 
@@ -443,3 +443,7 @@ adb install -r '.\build\app\outputs\flutter-apk\app-debug.apk'
 - Tài liệu không chạy build/cài đặt trong lần soạn; các đường dẫn SDK/JDK phản ánh máy phát triển hiện tại, cần sửa nếu dùng máy khác.
 - URL Render lấy từ tài liệu dự án và được kiểm tra health ngày 02/12/2026; nếu service được tạo lại với tên khác, cập nhật `API_BASE_URL`.
 - Backend trên Render đang chạy một revision trả `database: not_checked`; xác nhận lại commit deploy nếu app gặp route chưa có.
+
+## Triển khai Backend API trên Render
+
+Tạo **Web Service** dùng Dockerfile tại gốc kho. Cấu hình các biến kết nối PostgreSQL, URL Supabase và khóa công khai Supabase theo hướng dẫn Backend API. Giữ thông tin xác thực PostgreSQL trên máy chủ. Đặt đường dẫn kiểm tra trạng thái là `/api/v1/health`. Endpoint công khai này xác nhận dịch vụ HTTP đang phản hồi. Kiểm tra đăng nhập hoặc endpoint có sử dụng dữ liệu để xác minh kết nối PostgreSQL. [Cấu hình Backend API](GUIDES-001-BACKEND-API-SETUP.md)

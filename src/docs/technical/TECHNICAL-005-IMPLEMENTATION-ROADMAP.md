@@ -1,9 +1,9 @@
 # Lộ trình triển khai OurBudget cho Android
-API PHP dùng Supabase PostgreSQL từ ngày 22/11/2026. Các tham chiếu MySQL cũ mô tả phương án ban đầu trong báo cáo. [Ghi chú chuyển đổi](../guides/supabase-migration.md) · [Hướng dẫn triển khai](../guides/supabase-deployment.md) · [Quy ước dự án](../project-conventions.md)
+API PHP dùng Supabase PostgreSQL từ ngày 22/11/2026. Các tham chiếu MySQL cũ mô tả phương án ban đầu trong báo cáo. [Ghi chú chuyển đổi](../guides/GUIDES-003-MYSQL-TO-POSTGRESQL.md) · [Hướng dẫn triển khai](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md) · [Quy ước dự án](TECHNICAL-001-PROJECT-CONVENTIONS.md)
 
-**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ các điều chỉnh kỹ thuật đã duyệt. Xem [schema khởi tạo](../../supabase/schema.sql) và [hướng dẫn nâng cấp](../guides/supabase-deployment.md).
+**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ các điều chỉnh kỹ thuật đã duyệt. Xem [schema khởi tạo](../../supabase/schema.sql) và [hướng dẫn nâng cấp](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md).
 
-Hiện trạng bắt đầu là cây thư mục `src/mobile/`. Mốc đầu tiên là chạy được ứng dụng Flutter trong Android Studio. Mốc chức năng đầu tiên là đăng nhập, tạo hoặc chọn ví, ghi một khoản thu/chi và thấy số dư cùng lịch sử cập nhật từ API. Sau đó mới hoàn thiện sửa/xóa, chuyển tiền, ngân sách và báo cáo. Kế hoạch bao gồm phần PHP/MySQL cần có để nghiệm thu ứng dụng với dữ liệu thật. [Cây thư mục Flutter](../guides/mobile.md) · [Kiến trúc hệ thống](../architecture/final-system-architecture.md) · [Kiến trúc Flutter](../architecture/flutter-app-architecture.md) · [Use-case UC1–UC24](../diagrams/use-case-diagram.md) · [Luồng Figma](../diagrams/user-flow-our-budget.md)
+Hiện trạng bắt đầu là cây thư mục `src/mobile/`. Mốc đầu tiên là chạy được ứng dụng Flutter trong Android Studio. Mốc chức năng đầu tiên là đăng nhập, tạo hoặc chọn ví, ghi một khoản thu/chi và thấy số dư cùng lịch sử cập nhật từ API. Sau đó mới hoàn thiện sửa/xóa, chuyển tiền, ngân sách và báo cáo. Kế hoạch bao gồm phần PHP/MySQL cần có để nghiệm thu ứng dụng với dữ liệu thật. [Cây thư mục Flutter](../architecture/ARCHITECTURE-002-FLUTTER-APPLICATION.md) · [Kiến trúc hệ thống](../architecture/ARCHITECTURE-001-SYSTEM-OVERVIEW.md) · [Kiến trúc Flutter](../architecture/ARCHITECTURE-002-FLUTTER-APPLICATION.md) · [Use-case UC1–UC24](../diagrams/DIAGRAMS-001-USE-CASES.md) · [Luồng Figma](../diagrams/DIAGRAMS-002-USER-FLOWS.md)
 
 ## Cách thực hiện từng bước
 
@@ -40,7 +40,7 @@ Làm theo thứ tự trong bảng. Trong mỗi bước có tích hợp, xác đ�
 
 ## Bước 03. Chuẩn bị PHP/MySQL và hợp đồng dùng chung
 
-**Cập nhật 22/11/2026:** backend dùng Supabase PostgreSQL qua API PHP. Schema bảy thực thể nằm trong các migration tại `src/supabase/migrations`; chưa chuyển dữ liệu từ MySQL. Xem [ghi chú chuyển đổi](../guides/supabase-migration.md) và [hướng dẫn triển khai](../guides/supabase-deployment.md).
+**Cập nhật 22/11/2026:** backend dùng Supabase PostgreSQL qua API PHP. Schema bảy thực thể nằm trong các migration tại `src/supabase/migrations`; chưa chuyển dữ liệu từ MySQL. Xem [ghi chú chuyển đổi](../guides/GUIDES-003-MYSQL-TO-POSTGRESQL.md) và [hướng dẫn triển khai](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md).
 
 
 1. Kiểm tra nơi đặt mã PHP, môi trường chạy, MySQL và cách cung cấp cấu hình phát triển. Kiểm tra đích PowerDesigner trước khi sinh SQL vì PDM hiện đặt SAP SQL Anywhere 17. Đối chiếu ERD và PDM với kiến trúc đích MySQL InnoDB, sau đó dùng migration hoặc DDL đã kiểm tra trên cơ sở dữ liệu phát triển. Cơ sở dữ liệu này cần dựng lại được từ schema và dữ liệu mẫu.
@@ -81,7 +81,7 @@ Làm theo thứ tự trong bảng. Trong mỗi bước có tích hợp, xác đ�
 
 **Nghiệm thu** Chuyển 20.000 đ khi A có 75.000 đ và B có 10.000 đ cho kết quả A còn 55.000 đ, B có 30.000 đ và tổng vẫn là 85.000 đ. Ca ghi đồng thời giữ đúng số dư. Ca lỗi sau một bước ghi hoàn tác toàn bộ giao tác.
 
-**Cập nhật 29/11/2026.** API và biểu mẫu chuyển ví đã được triển khai. Kiểm thử HTTP xác nhận số dư, phát lại và hoàn tác khi lỗi. Sửa/xóa giao dịch và ca chuyển ví đồng thời còn chờ. [Báo cáo kiểm thử](../../bugs/TEST-007-launch-splash-and-transfers.md)
+**Cập nhật 29/11/2026.** API và biểu mẫu chuyển ví đã được triển khai. Kiểm thử HTTP xác nhận số dư, phát lại và hoàn tác khi lỗi. Sửa/xóa giao dịch và ca chuyển ví đồng thời còn chờ. [Báo cáo kiểm thử](../../testing-docs/test/TEST-007-launch-splash-and-transfers.md)
 
 ## Bước 08. Ngân sách và cảnh báo · UC20–UC21, UC24
 
@@ -91,7 +91,7 @@ Làm theo thứ tự trong bảng. Trong mỗi bước có tích hợp, xác đ�
 
 **Nghiệm thu** Với hạn mức 100.000 đ, kiểm tra dưới 80.000 đ, đúng 80.000 đ, đúng 100.000 đ và trên 100.000 đ. Kiểm tra giao dịch ngay trước và đúng mốc đầu kỳ, chuyển nội bộ, sửa khoản chi sang kỳ khác, và lưu thành công khi đọc ngân sách thất bại.
 
-**Cập nhật 29/11/2026.** Đã nối đọc ngân sách từ PostgreSQL, hiển thị tiến độ và tải lại sau ghi giao dịch. Tạo, sửa, xóa và kiểm tra trùng còn chờ. [Báo cáo kiểm thử](../../bugs/TEST-008-budget-spending.md)
+**Cập nhật 29/11/2026.** Đã nối đọc ngân sách từ PostgreSQL, hiển thị tiến độ và tải lại sau ghi giao dịch. Tạo, sửa, xóa và kiểm tra trùng còn chờ. [Báo cáo kiểm thử](../../testing-docs/test/TEST-008-budget-spending.md)
 
 ## Bước 09. Báo cáo thống kê · UC22
 
@@ -101,7 +101,7 @@ Làm theo thứ tự trong bảng. Trong mỗi bước có tích hợp, xác đ�
 
 **Nghiệm thu** Cùng kỳ và ví, tổng thu/chi và chuỗi biểu đồ khớp với tập giao dịch thử. Giao dịch chuyển nội bộ giữ nguyên các tổng. Kỳ trống và lỗi tải có thể phân biệt.
 
-**Cập nhật 29/11/2026.** API báo cáo và màn hình số liệu theo tháng hoặc ví đã được nối từ Ngân sách và Cá nhân. Phần biểu đồ vòng và cột nhóm còn chờ. [Báo cáo kiểm thử](../../bugs/TEST-009-report-summary.md)
+**Cập nhật 29/11/2026.** API báo cáo và màn hình số liệu theo tháng hoặc ví đã được nối từ Ngân sách và Cá nhân. Phần biểu đồ vòng và cột nhóm còn chờ. [Báo cáo kiểm thử](../../testing-docs/test/TEST-009-report-summary.md)
 
 ## Bước 10. Hồi quy, nghiệm thu và bàn giao
 
@@ -142,7 +142,7 @@ Dùng mailbox thử có kiểm soát khi nghiệm thu email. Đăng ký tự c�
 
 ## Ràng buộc dữ liệu hiện hành
 
-Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](../guides/supabase-deployment.md).
+Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md).
 
 ## Đánh giá tiến độ ngày 26/11/2026
 
@@ -155,11 +155,11 @@ Không có transactions_type: xét ví đích trước dấu tiền; chuyển v�
 | 03 | Backend, schema và hợp đồng HTTP | PHP API tại `src/backend/`, 4 migration Supabase, 7 thực thể, `/api/v1/health` trả `database: ok` | — (đã chuyển từ MySQL sang Supabase PostgreSQL, có ghi chú) | **Hoàn thành** | 100% | `src/backend/public/index.php` route table; `src/supabase/migrations/*.sql`; health check thực tế ngày 26/11/2026 |
 | 04 | Tài khoản, hồ sơ, phiên · UC1–UC5 | Đăng ký/đăng nhập email, Google OAuth qua Supabase, quên/đặt lại mật khẩu, xác minh email, đăng xuất, cập nhật hồ sơ, liên kết Google, lưu phiên bằng secure storage | Chạy Google OAuth trên thiết bị thật; kiểm tra tài khoản A/B trên máy thật | **Hoàn thành** | 90% | `lib/features/auth/*`, `lib/features/profile/*`; `auth_controller_test.dart` (10 test), `auth_widget_flow_test.dart` (3 test); endpoint `/api/v1/auth/*`, `/api/v1/me` |
 | 05 | Nguồn tiền và danh mục · UC6–UC9, UC11–UC14 | Danh sách, tạo, sửa (tên, loại ví, số dư đầu kỳ tự bù trừ vào số dư hiện tại), xóa/ngừng dùng ví, đổi ví mặc định và chuẩn hóa priority 0..N−1 trong giao tác; danh mục thu/chi xem, tạo, sửa, xóa danh mục tùy chỉnh; danh mục hệ thống ở chế độ chỉ đọc | Kiểm thử cô lập tài khoản trên API thật và kiểm thử tải đồng thời | **Hoàn thành** | 95% | `FinanceDirectory.php` có đầy đủ `create/update/deleteWallet`, `create/update/deleteCategory`, `normalizePriorities`; `public/index.php` hỗ trợ `GET/POST/PATCH/DELETE /wallets` và `/categories`; `finance_directory_page.dart` hỗ trợ sửa/xóa/đổi mặc định ví và sửa/xóa danh mục tùy chỉnh; `wallet-category-rules-test.php` pass |
-| 06 | Ghi thu/chi, Trang chủ, Lịch sử · UC15–UC17, UC23 | Tạo giao dịch qua API với `Idempotency-Key`, cập nhật số dư trong cùng giao tác, chống ghi trùng khi gửi lại, Trang chủ + Lịch sử nhóm theo ngày, lọc ví/danh mục/khoảng ngày/từ khóa, phân trang và giữ bộ lọc khi đổi tab | Đối chiếu trực quan với Figma trên thiết bị thật; kiểm thử ghi đồng thời trên database thật | **Hoàn thành** | 95% | `quick_transaction_bottom_sheet.dart`, `history_page.dart`, `ledger_view_model.dart`, `transaction_repository.dart`; `transactions-test.php`; 28/28 Flutter test; chi tiết tại [Báo cáo kiểm thử Bước 6](../../bugs/REPORT-004-step06-tets.md) |
+| 06 | Ghi thu/chi, Trang chủ, Lịch sử · UC15–UC17, UC23 | Tạo giao dịch qua API với `Idempotency-Key`, cập nhật số dư trong cùng giao tác, chống ghi trùng khi gửi lại, Trang chủ + Lịch sử nhóm theo ngày, lọc ví/danh mục/khoảng ngày/từ khóa, phân trang và giữ bộ lọc khi đổi tab | Đối chiếu trực quan với Figma trên thiết bị thật; kiểm thử ghi đồng thời trên database thật | **Hoàn thành** | 95% | `quick_transaction_bottom_sheet.dart`, `history_page.dart`, `ledger_view_model.dart`, `transaction_repository.dart`; `transactions-test.php`; 28/28 Flutter test; chi tiết tại [Báo cáo kiểm thử Bước 6](../../testing-docs/report/REPORT-004-step06-tets.md) |
 | 07 | Sửa, xóa giao dịch và chuyển tiền · UC10, UC18–UC19 | Mô hình `TransactionKind.transfer`, quy tắc không tính chuyển ví vào thu/chi/ngân sách, test toán học ví | API `PATCH/DELETE /transactions`; API `POST /transfers`; UI sửa/xóa/chuyển tiền; hoàn tác số dư; email sự kiện | **Chưa thực hiện** | 10% | `transaction_repository.dart`, `test/transfer_test.dart` chỉ chạy repository giả; route table backend không có endpoint sửa/xóa/chuyển |
 | 08 | Ngân sách và cảnh báo · UC20–UC21, UC24 | Đọc ngân sách từ API, thẻ tiến trình; thêm ngân sách tháng (hạn mức, danh mục) và xóa ngân sách | Sửa ngân sách, chọn kỳ tuần/năm trên UI, cảnh báo sau commit | **Đang thực hiện** | 40% | `POST/DELETE /api/v1/budgets` trong `FinanceDirectory.php`; form thêm và nút xóa trong `budgets_page.dart`; `budget_write_test.dart`; ca HTTP trong `transactions-test.php` |
 | 09 | Báo cáo thống kê · UC22 | Biểu đồ thu/chi trên Trang chủ (ngày/tháng/năm) tính từ giao dịch đã tải, loại chuyển ví, có test | API báo cáo, lọc kỳ/ví, biểu đồ danh mục, màn hình báo cáo và điều hướng từ Ngân sách/Cá nhân | **Đang thực hiện** | 30% | `income_expense_chart.dart`; `income_expense_chart_test.dart` (3 test); không có `reports/` trong `lib/` hay route backend |
-| 10 | Hồi quy, nghiệm thu, bàn giao | `flutter analyze` sạch, 34/34 unit/widget test, APK debug build được, tài liệu build APK và script PowerShell | Cài và nghiệm thu trên thiết bị thật; integration test; kiểm thử PHP trên database `_test` cho toàn bộ route; đối chiếu Figma; báo cáo UC1–UC24 | **Đang thực hiện** | 30% | `src/docs/guides/ANDROID_DEBUG_APK_BUILD.md`; `integration_test/*.dart` chưa chạy (không có thiết bị/máy ảo); `src/supabase/tests/verify*.php` chưa chạy trong lần đánh giá này |
+| 10 | Hồi quy, nghiệm thu, bàn giao | `flutter analyze` sạch, 34/34 unit/widget test, APK debug build được, tài liệu build APK và script PowerShell | Cài và nghiệm thu trên thiết bị thật; integration test; kiểm thử PHP trên database `_test` cho toàn bộ route; đối chiếu Figma; báo cáo UC1–UC24 | **Đang thực hiện** | 30% | `src/docs/guides/GUIDES-006-ANDROID-DEBUG-BUILD.md`; `integration_test/*.dart` chưa chạy (không có thiết bị/máy ảo); `src/supabase/tests/verify*.php` chưa chạy trong lần đánh giá này |
 
 **Tổng hợp:** khoảng **69%** khối lượng 10 bước (trung bình có trọng số bằng nhau). Ba bước nền (01–03), luồng tài khoản (04), nguồn tiền (05), ghi thu/chi (06) và phần thêm/xóa ngân sách (08) đã dùng được; phần còn thiếu chủ yếu là sửa/xóa/chuyển tiền, sửa ngân sách và báo cáo từ API.
 
@@ -172,7 +172,7 @@ Không có transactions_type: xét ví đích trước dấu tiền; chuyển v�
 
 - Bước 05: hoàn tất `PATCH/DELETE` cho ví và danh mục, chuẩn hóa priority trong giao tác, chặn sửa danh mục hệ thống; `wallet-category-rules-test.php` pass.
 - Bước 06: Lịch sử nối bộ lọc khoảng ngày/danh mục/từ khóa và phân trang với API, bỏ phản hồi đến muộn, gửi lại cùng khóa khi mất phản hồi; Ghi nhanh giữ nội dung khi lỗi. `flutter analyze` sạch, `flutter test --concurrency=1` qua 28/28, `transactions-test.php` pass trên database `_test`, migration `20261128090000_finance_write_integrity.sql` đã áp dụng và `/api/v1/health` trả `database: ok`.
-- Chi tiết từng ca và các ca chưa chạy được (thiết bị thật, Figma, ghi đồng thời) ở [Báo cáo kiểm thử Bước 6](../../bugs/REPORT-004-step06-tets.md).
+- Chi tiết từng ca và các ca chưa chạy được (thiết bị thật, Figma, ghi đồng thời) ở [Báo cáo kiểm thử Bước 6](../../testing-docs/report/REPORT-004-step06-tets.md).
 
 ### Công việc bổ sung theo bảng đề xuất
 

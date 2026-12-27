@@ -1,13 +1,13 @@
 # Kiến trúc hệ thống OurBudget
-Cập nhật triển khai 22/11/2026: ứng dụng hiện dùng Supabase PostgreSQL qua API PHP. Các mô tả MySQL phía dưới phản ánh báo cáo hoặc phương án ban đầu; xem [ghi chú chuyển đổi](../guides/supabase-migration.md) và [hướng dẫn Supabase](../guides/supabase-deployment.md).
+Cập nhật triển khai 22/11/2026: ứng dụng hiện dùng Supabase PostgreSQL qua API PHP. Các mô tả MySQL phía dưới phản ánh báo cáo hoặc phương án ban đầu; xem [ghi chú chuyển đổi](../guides/GUIDES-003-MYSQL-TO-POSTGRESQL.md) và [hướng dẫn Supabase](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md).
 
-**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ ngoại lệ đã duyệt tại [chuyển CSDL sang Supabase PostgreSQL](../guides/supabase-deployment.md). các migration PostgreSQL trong `src/supabase/migrations` là nguồn schema triển khai; chưa áp dụng CSDL cá nhân.
+**Cập nhật 22/11/2026:** chỉ dùng bảng và thuộc tính trong Word, trừ ngoại lệ đã duyệt tại [chuyển CSDL sang Supabase PostgreSQL](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md). các migration PostgreSQL trong `src/supabase/migrations` là nguồn schema triển khai; chưa áp dụng CSDL cá nhân.
 
 Bản chốt thiết kế cho OurBudget trên Android. Phiên bản đầu bao phủ UC1–UC24, gồm tài khoản, nguồn tiền nhập thủ công, danh mục thu/chi, giao dịch, ngân sách và báo cáo. Ảnh hóa đơn thuộc hướng phát triển sau phiên bản đầu. Ví điện tử và tài khoản ngân hàng được theo dõi như nguồn tiền nhập thủ công, độc lập với hệ thống của tổ chức cung cấp dịch vụ.
 
-## Đối chiếu với báo cáo đề tài
+## Đối chiếu lịch sử với báo cáo đề tài
 
-Kiến trúc đề xuất tương thích với nền tảng công nghệ và phạm vi nghiệp vụ chính trong bản Word. Các khác biệt nằm ở hợp đồng API, quy ước dữ liệu và mức chi tiết của đặc tả. Bảng dưới đây ghi rõ phần báo cáo đã có và các điểm cần đồng bộ theo bản chốt. [Bản Word](../../../thesis/doc/2.2.%20Báo%20cáo%20đề%20tài%20-%20CSDL%20PostgreSQL.docx) · [Bản đề xuất](system-architecture.md) · [Đặc tả use-case](../diagrams/use-case-diagram.md)
+Bảng sau ghi nhận đối chiếu phương án ban đầu với bản Word tại thời điểm thiết kế. Hệ thống hiện hành dùng PostgreSQL. Các khác biệt nằm ở hợp đồng API, quy ước dữ liệu và mức chi tiết của đặc tả. Bảng dưới đây ghi rõ phần báo cáo đã có và các điểm cần đồng bộ theo bản chốt. [Bản Word](../../../thesis/doc/2.%20Báo%20cáo%20đề%20tài.docx) · [Bản đề xuất](ARCHITECTURE-001-SYSTEM-OVERVIEW.md) · [Đặc tả use-case](../diagrams/DIAGRAMS-001-USE-CASES.md)
 
 | Nội dung | Đối chiếu với bản Word | Nội dung cần đồng bộ |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Kiến trúc đề xuất tương thích với nền tảng công nghệ và ph�
 | --- | --- |
 | Ứng dụng Flutter/Dart | Phát triển bằng Android Studio, chạy trên Android. Giao diện kiểm tra biểu mẫu, gửi yêu cầu HTTPS/JSON và dùng Provider để cập nhật trạng thái hiển thị từ dữ liệu máy chủ. |
 | RESTful API PHP | Triển khai một ứng dụng máy chủ, tổ chức theo phân hệ. Bộ định tuyến và controller xử lý HTTP/JSON, lớp xác thực xác định tài khoản, lớp dịch vụ kiểm tra nghiệp vụ và quản lý giao tác, lớp truy cập dữ liệu dùng PDO với câu lệnh tham số hóa. |
-| MySQL InnoDB | Nguồn dữ liệu chính, dùng `utf8mb4`, khóa ngoại và chỉ mục cho lịch sử giao dịch, ngân sách và báo cáo. Kết nối cơ sở dữ liệu thuộc về API PHP. |
+| Supabase PostgreSQL | Lưu dữ liệu, khóa ngoại và chỉ mục cho giao dịch, ngân sách và báo cáo. API PHP kết nối PostgreSQL bằng PDO. |
 | Google Identity (đề xuất) | Xác minh danh tính Google để backend liên kết tài khoản và cấp phiên OurBudget. |
 | Worker email | Đọc queue tệp riêng sau commit, khóa tệp khi gửi và retry tối đa năm lần. |
 
@@ -49,11 +49,11 @@ UC23 cập nhật số dư và UC24 kiểm tra hạn mức được thực hiệ
 
 **Ví và chuyển tiền.** Duy trì `wallets_opening_balance` và `wallets_current_balance`. Ví mới có số dư hiện tại bằng số dư đầu kỳ. Khi thay đổi số dư đầu kỳ theo UC8, cập nhật số dư hiện tại theo phần chênh lệch trong cùng giao tác. `wallets_priority` là thứ tự không âm: ví mặc định đang hoạt động có giá trị 0, tiếp theo là 1, 2, … Chọn theo `wallets_priority ASC, wallets_id ASC`; ID là tiêu chí phụ khi dữ liệu cũ còn trùng. Thêm/đổi thứ tự/ngừng hoạt động ví phải chuẩn hóa thứ tự nhóm ví hoạt động trong cùng giao tác theo tài khoản. Khi không có ví hoạt động, người dùng cần tạo hoặc kích hoạt một ví trước khi ghi giao dịch.
 
-Lưu chuyển nội bộ thành một bản ghi `transactions` có loại `TRANSFER`, ví nguồn tại `wallets_id`, ví đích tại `destination_wallet_id` và số tiền dương. Hai trường ví là khóa ngoại, phải trỏ đến hai ví khác nhau thuộc cùng tài khoản. Dùng trường loại giao dịch để phân biệt `INCOME`, `EXPENSE` và `TRANSFER`. Lịch sử có thể hiển thị chuyển nội bộ với loại riêng. Tổng thu, tổng chi và tổng dùng cho ngân sách chỉ lấy các loại thu hoặc chi tương ứng.
+Chuyển nội bộ dùng một bản ghi `transactions` có số tiền dương và hai ví khác nhau thuộc cùng tài khoản. `wallets_id` là ví nguồn và `destination_wallet_id` là ví đích. API nhận diện chuyển nội bộ bằng ví đích, còn khoản thu và chi được phân loại theo dấu tiền. Báo cáo và ngân sách loại các giao dịch chuyển nội bộ.
 
 **Lưu trữ lịch sử.** Khi ví hoặc danh mục tùy chỉnh đã có bản ghi liên quan, thao tác xóa chuyển tài nguyên sang trạng thái ngừng hoạt động. Tài nguyên này vẫn hiển thị trong lịch sử và được loại khỏi danh sách lựa chọn cho giao dịch mới. Các khóa ngoại tương ứng dùng `ON DELETE RESTRICT` để bảo toàn dữ liệu tham chiếu.
 
-**Ngân sách và thời gian.** Mỗi bản ghi `budgets` thuộc một tài khoản. Khóa ngoại `outcome_id` xác định ngân sách theo danh mục chi, còn `NULL` biểu thị ngân sách tổng. Khóa ngoại và phạm vi truy cập phải bảo đảm danh mục thuộc tài khoản hoặc là danh mục hệ thống. Kỳ tuần hoặc tháng lưu ngày bắt đầu và kết thúc theo `Asia/Ho_Chi_Minh`. PHP và phiên kết nối MySQL dùng cùng quy ước múi giờ. Ngày giờ phát sinh dùng `DATETIME` theo giờ Việt Nam, còn API trao đổi thời điểm theo ISO 8601 có độ lệch múi giờ. Truy vấn theo khoảng từ đầu ngày bắt đầu, tính cả mốc này, đến đầu ngày kế tiếp sau ngày kết thúc, loại trừ mốc cuối.
+**Ngân sách và thời gian.** Mỗi bản ghi `budgets` thuộc một tài khoản. Khóa ngoại `outcome_id` xác định ngân sách theo danh mục chi, còn `NULL` biểu thị ngân sách tổng. Khóa ngoại và phạm vi truy cập phải bảo đảm danh mục thuộc tài khoản hoặc là danh mục hệ thống. Bốn kiểu kỳ gồm ngày, tuần, tháng và tùy chọn. Ngày kỳ là `DATE` theo lịch Việt Nam. Khoảng tính đã chi bao gồm cả ngày đầu và ngày cuối. [Đặc tả kỳ ngân sách](../features/FEATURES-001-BUDGET-PERIODS.md)
 
 Tỷ lệ sử dụng là tổng độ lớn các khoản chi hợp lệ trong kỳ chia cho hạn mức dương và nhân 100%. Ngân sách theo danh mục lọc thêm danh mục chi, còn ngân sách tổng lấy toàn bộ khoản chi của tài khoản. Các ngưỡng là bình thường khi dưới 80%, cảnh báo từ 80% đến dưới 100% và vượt mức từ 100% trở lên. Báo cáo và ngân sách cùng lọc theo thời điểm phát sinh để thay đổi ngày hoặc danh mục được phản ánh ở cả kỳ và danh mục cũ lẫn mới khi truy vấn lại.
 
@@ -69,7 +69,7 @@ Quyền truy cập được kiểm tra theo người dùng lấy từ phiên xá
 
 ## Đặc tả triển khai và tiêu chí nghiệm thu
 
-### Mở rộng đề xuất Google, icon và email
+### Đề xuất lịch sử về Google, biểu tượng và email
 
 Google ID token được xác minh trên PHP; liên kết bằng thuộc tính UNIQUE `user_google_sub` trong users, không tự ghép theo email. Mật khẩu cho phép NULL với Google-only. Token phiên và mã xác minh/khôi phục cũng là thuộc tính users. Một tài khoản chỉ có một phiên hiện hành, tối đa 30 ngày.
 
@@ -79,10 +79,10 @@ PHP ghi queue tệp sau commit, worker khóa tệp và kiểm tra lại người
 
 ### Điều kiện triển khai
 
-ERD và PDM đích MySQL cần thể hiện các khóa ngoại, chỉ mục, quan hệ tài khoản, phiên đăng nhập, khôi phục mật khẩu và chống ghi trùng trước khi sinh DDL từ mô hình. Bước 03 dùng PHP 8.2/PDO trực tiếp, chưa cần framework; PHPMailer phụ trách MIME/SMTP. Cấu hình nằm ngoài webroot và đọc giá trị cục bộ/biến môi trường. Mô hình native còn chờ đồng bộ theo metadata MySQL; chi tiết endpoint nghiệp vụ được chốt trong bước 04–09. [Hợp đồng HTTP](../technical/http-api-contract.md) và [cách chạy](../technical/backend.md).
+Phương án PDM ban đầu đề xuất MySQL. Lược đồ thực thi hiện nay dùng PostgreSQL, còn tệp PDM PowerDesigner đặt đích SAP SQL Anywhere 17. Khi đồng bộ mô hình, cần thể hiện các khóa ngoại, chỉ mục, quan hệ tài khoản, phiên đăng nhập, khôi phục mật khẩu và chống ghi trùng trước khi sinh DDL từ mô hình. Bước 03 dùng PHP 8.2/PDO trực tiếp, chưa cần framework; PHPMailer phụ trách MIME/SMTP. Cấu hình nằm ngoài webroot và đọc giá trị cục bộ/biến môi trường. Mô hình native còn chờ đồng bộ theo lược đồ PostgreSQL; chi tiết endpoint nghiệp vụ được chốt trong bước 04–09. [Hợp đồng HTTP](../technical/TECHNICAL-002-HTTP-API-CONTRACT.md) và [cách chạy](../guides/GUIDES-001-BACKEND-API-SETUP.md).
 
 Các ca nghiệm thu trọng tâm bao gồm cách ly hai tài khoản, thu hồi phiên, từ chối mã khôi phục hết hạn hoặc đã dùng, tạo giao dịch chỉ một lần khi gửi lại, cập nhật số dư đúng khi ghi đồng thời và rollback khi một bước ghi thất bại. Đối với báo cáo và ngân sách, cần kiểm tra chuyển nội bộ, sửa hoặc xóa khoản chi, giao dịch sát biên kỳ, các ngưỡng 80% và 100%, và trường hợp truy vấn ngân sách lỗi sau khi giao dịch đã lưu.
 
 ## Ràng buộc dữ liệu hiện hành
 
-Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](../guides/supabase-deployment.md).
+Không có transactions_type: xét ví đích trước dấu tiền; chuyển ví không tính vào thu/chi hoặc ngân sách. Các đề xuất khóa chống lặp, xóa mềm hoặc thuộc tính ngoài Word phải được duyệt riêng. Queue ghi sau commit, không nguyên tử với CSDL. Xem [chuẩn hóa](../guides/GUIDES-002-SUPABASE-DEPLOYMENT.md).

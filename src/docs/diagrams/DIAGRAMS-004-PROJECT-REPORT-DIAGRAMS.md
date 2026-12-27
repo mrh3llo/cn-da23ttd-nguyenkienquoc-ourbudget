@@ -1,6 +1,6 @@
 # Sơ đồ đối chiếu báo cáo OurBudget
 
-Sử dụng kèm [hồ sơ sửa báo cáo](../reports/PROJECT_REPORT_ALIGNMENT.md). Các sơ đồ mô tả bản hiện thực đã đọc trong kho. Mã UC giữ theo [đặc tả gốc](use-case-diagram.md).
+Sử dụng kèm [hồ sơ sửa báo cáo](../reports/REPORTS-001-PROJECT-REPORT-ALIGNMENT.md). Các sơ đồ mô tả bản hiện thực đã đọc trong kho. Mã UC giữ theo [đặc tả gốc](DIAGRAMS-001-USE-CASES.md).
 
 ## A. Kiến trúc triển khai — mục 3.5.1 và Hình 3.9
 
@@ -252,4 +252,4 @@ erDiagram
     INCOME_CATEGORIES o|--o{ BUDGETS : "FK tùy chọn"
 ```
 
-Kiểu dữ liệu đầy đủ, khóa ghép, quy tắc kiểm tra và mô tả thuộc tính được trình bày trong [các bảng thay thế](../reports/project-report-alignment-tables.md#từ-điển-dữ-liệu--bảng-31-đến-37).
+Kiểu dữ liệu đầy đủ, khóa ghép, quy tắc kiểm tra và mô tả thuộc tính được trình bày trong [các bảng thay thế](../reports/REPORTS-002-PROJECT-REPORT-TABLES.md#từ-điển-dữ-liệu--bảng-31-đến-37).

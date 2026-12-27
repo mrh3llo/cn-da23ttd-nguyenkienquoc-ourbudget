@@ -1,6 +1,6 @@
 # Cấu hình môi trường Flutter/Gradle cho OurBudget trên Windows
 
-Tài liệu kỹ thuật cho máy phát triển đang dùng. Quy trình build release đầy đủ nằm trong [ANDROID_RELEASE_BUILD_GUIDE.md](ANDROID_RELEASE_BUILD_GUIDE.md). Các giá trị dưới đây đã được chạy và xác minh ngày 02/12/2026.
+Tài liệu kỹ thuật cho máy phát triển đang dùng. Quy trình build release đầy đủ nằm trong [hướng dẫn tạo APK release](GUIDES-007-ANDROID-RELEASE-BUILD.md). Các giá trị dưới đây đã được chạy và xác minh ngày 02/12/2026.
 
 ## 1. Biến môi trường
 

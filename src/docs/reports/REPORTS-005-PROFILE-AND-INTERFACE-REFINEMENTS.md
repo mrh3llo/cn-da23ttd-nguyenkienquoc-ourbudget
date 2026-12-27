@@ -5,7 +5,7 @@
 - Trang Cá nhân mở màn hình Trợ giúp và phản hồi và Giới thiệu ứng dụng. Trợ giúp đang ở trạng thái vô hiệu hóa. Phản hồi mở biểu mẫu trong trình duyệt ngoài. Chỉnh sửa hồ sơ và ảnh đại diện vẫn nằm trong Thông tin tài khoản.
 - Đổi mật khẩu dùng Supabase Auth để xác minh mật khẩu hiện tại rồi cập nhật mật khẩu mới. Biểu mẫu báo lỗi chung dưới ba trường và khóa nút gửi trong lúc xử lý. Tùy chọn đổi mật khẩu bị vô hiệu hóa với tài khoản chưa có mật khẩu hiện tại.
 
-[Hợp đồng HTTP](../technical/http-api-contract.md) mô tả trường `created_at` và tùy chọn sắp xếp. CSDL đã có cột thời điểm ghi giao dịch, nên đợt này không cần migration hay cập nhật `schema.sql`.
+[Hợp đồng HTTP](../technical/TECHNICAL-002-HTTP-API-CONTRACT.md) mô tả trường `created_at` và tùy chọn sắp xếp. CSDL đã có cột thời điểm ghi giao dịch, nên đợt này không cần migration hay cập nhật `schema.sql`.
 
 ## Tệp triển khai
 

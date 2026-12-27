@@ -1,6 +1,6 @@
 # Đề xuất bổ sung: thứ tự ví, icon, Google và email
 
-**Cập nhật 21/11/2026:** chỉ dùng 7 thực thể trong báo cáo, được thêm thuộc tính. Bước 03 đã chuyển CSDL có sao lưu; mã xác thực bước 04 dùng cấu trúc mới. Xem [đối chiếu báo cáo](../reports/report-alignment-step03-step04.md) và [kiểm thử hiện hành](../../bugs/TEST-005-step04-report-entities.md).
+**Cập nhật 21/11/2026:** chỉ dùng 7 thực thể trong báo cáo, được thêm thuộc tính. Bước 03 đã chuyển CSDL có sao lưu; mã xác thực bước 04 dùng cấu trúc mới. Xem [đối chiếu báo cáo](../reports/REPORTS-004-FOUNDATION-ALIGNMENT.md) và [kiểm thử hiện hành](../../testing-docs/test/TEST-005-step04-report-entities.md).
 
 ## 1. Thứ tự ưu tiên ví
 
@@ -54,7 +54,7 @@ Ghi queue lỗi trả mail_warning nhưng không hoàn tác dữ liệu đã com
 
 Unique sự kiện ngăn tạo trùng queue tệp khi phát lại yêu cầu; với sửa/xóa, sự kiện gắn với lần thay đổi được commit, không dùng chỉ ID giao dịch làm unique cho mọi lần sửa. SMTP thông thường không bảo đảm gửi đúng một lần khi worker mất phản hồi sau lúc máy chủ mail đã nhận: dùng Message-ID ổn định và dedup phía nhà cung cấp nếu có, ghi rõ khả năng trùng thư hiếm gặp. Kiểm thử mất phản hồi và retry trước khi hứa “không bao giờ trùng email”.
 
-Google Sign-In không cấp quyền gửi email tự động. Tài khoản gửi thư của hệ thống được cấu hình riêng; không xin quyền đọc/gửi Gmail của mọi người dùng. Cho môi trường đồ án, đề xuất Gmail SMTP với App Password nếu tài khoản cho phép. Khi phát hành, đánh giá dịch vụ email giao dịch hoặc SMTP tổ chức và cấu hình domain người gửi theo nhà cung cấp. [Hướng dẫn setup](../guides/google-email-setup.md)
+Google Sign-In không cấp quyền gửi email tự động. Tài khoản gửi thư của hệ thống được cấu hình riêng; không xin quyền đọc/gửi Gmail của mọi người dùng. Cho môi trường đồ án, đề xuất Gmail SMTP với App Password nếu tài khoản cho phép. Khi phát hành, đánh giá dịch vụ email giao dịch hoặc SMTP tổ chức và cấu hình domain người gửi theo nhà cung cấp. [Hướng dẫn setup](../guides/GUIDES-004-GOOGLE-AND-EMAIL-SETUP.md)
 
 ## 5. Ảnh hưởng tới dữ liệu và nghiệm thu
 
@@ -64,4 +64,4 @@ Các ca nghiệm thu bổ sung gồm vị trí ví 0/1/2 và đổi mặc địn
 
 ## Ràng buộc dữ liệu hiện hành
 
-Chỉ dùng bảy thực thể trong Word. Bước 06–07 bổ sung khóa yêu cầu, hash nội dung và phản hồi tạo ban đầu vào transactions, UNIQUE theo tài khoản/khóa; giữ metadata khi xóa mềm, không tạo bảng idempotency. Đây là kế hoạch chưa triển khai ở bước 04. Queue email ghi sau commit, không nguyên tử với CSDL. Xem [đối chiếu báo cáo](../reports/report-alignment-step03-step04.md) cho thuộc tính, giới hạn và đoạn văn khoa học.
+Chỉ dùng bảy thực thể trong Word. Bước 06–07 bổ sung khóa yêu cầu, hash nội dung và phản hồi tạo ban đầu vào transactions, UNIQUE theo tài khoản/khóa; giữ metadata khi xóa mềm, không tạo bảng idempotency. Đây là kế hoạch chưa triển khai ở bước 04. Queue email ghi sau commit, không nguyên tử với CSDL. Xem [đối chiếu báo cáo](../reports/REPORTS-004-FOUNDATION-ALIGNMENT.md) cho thuộc tính, giới hạn và đoạn văn khoa học.

@@ -1,9 +1,9 @@
 # Kiến trúc và hướng dẫn triển khai ứng dụng Flutter OurBudget
 
-> Chốt ngày 21/11/2026: không thêm thực thể ngoài Word. [Đối chiếu bước 03–04](../reports/report-alignment-step03-step04.md) thay thế các đề xuất cũ về bảng kỹ thuật; chỉ bổ sung thuộc tính, dùng queue tệp và một phiên trên mỗi tài khoản.
+> Chốt ngày 21/11/2026: không thêm thực thể ngoài Word. [Đối chiếu bước 03–04](../reports/REPORTS-004-FOUNDATION-ALIGNMENT.md) thay thế các đề xuất cũ về bảng kỹ thuật; chỉ bổ sung thuộc tính, dùng queue tệp và một phiên trên mỗi tài khoản.
 
 
-Đề xuất triển khai một ứng dụng Flutter/Dart dành cho Android, mở và chạy từ Android Studio. Tổ chức giao diện theo tính năng, dùng Provider với ChangeNotifier để quản lý trạng thái và gọi RESTful API PHP qua HTTPS/JSON. API xác nhận các thay đổi tài chính và cung cấp số liệu dùng cho ví, ngân sách và báo cáo. Phạm vi nghiệp vụ là UC1–UC24. Phiên bản đầu ghi chép nguồn tiền thủ công, còn ảnh hóa đơn thuộc hướng phát triển sau. [Kiến trúc hệ thống đã chốt](final-system-architecture.md) · [Đặc tả use-case](../diagrams/use-case-diagram.md)
+Đề xuất triển khai một ứng dụng Flutter/Dart dành cho Android, mở và chạy từ Android Studio. Tổ chức giao diện theo tính năng, dùng Provider với ChangeNotifier để quản lý trạng thái và gọi RESTful API PHP qua HTTPS/JSON. API xác nhận các thay đổi tài chính và cung cấp số liệu dùng cho ví, ngân sách và báo cáo. Phạm vi nghiệp vụ là UC1–UC24. Phiên bản đầu ghi chép nguồn tiền thủ công, còn ảnh hóa đơn thuộc hướng phát triển sau. [Kiến trúc hệ thống đã chốt](ARCHITECTURE-001-SYSTEM-OVERVIEW.md) · [Đặc tả use-case](../diagrams/DIAGRAMS-001-USE-CASES.md)
 
 ## 1. Dự án trong Android Studio
 
@@ -27,7 +27,7 @@ Dùng một cấu hình `API_BASE_URL` theo môi trường qua tham số `--dart
 
 ## 2. Hiện thực hóa giao diện Figma
 
-Đối chiếu diện mạo trên trang **Detail Themes**, các nhánh tương tác trên **Wireframes** và thành phần dùng lại trên **Component Library**. Dùng quy chuẩn giao diện để triển khai token, còn kiến trúc đã chốt quyết định nguồn dữ liệu, quy tắc tiền và trạng thái nghiệp vụ. Khung 390 × 844 là mốc so sánh bố cục. Dùng kích thước logic, vùng an toàn và bố cục cuộn để chạy được khi mở bàn phím, tăng cỡ chữ hoặc dùng thiết bị hẹp. Dữ liệu minh họa trong prototype chỉ dùng cho thử nghiệm giao diện. Các thông số chính bên dưới có thể dùng khi bản quy chuẩn cục bộ chưa có trong checkout. [Figma Our Budget](https://www.figma.com/design/PYUVQbAKdYyTAcvQGcxzfg/Our-Budget?node-id=2-45) · [Bản mẫu trong repo](../diagrams/figma-wireframes.md)
+Đối chiếu diện mạo trên trang **Detail Themes**, các nhánh tương tác trên **Wireframes** và thành phần dùng lại trên **Component Library**. Dùng quy chuẩn giao diện để triển khai token, còn kiến trúc đã chốt quyết định nguồn dữ liệu, quy tắc tiền và trạng thái nghiệp vụ. Khung 390 × 844 là mốc so sánh bố cục. Dùng kích thước logic, vùng an toàn và bố cục cuộn để chạy được khi mở bàn phím, tăng cỡ chữ hoặc dùng thiết bị hẹp. Dữ liệu minh họa trong prototype chỉ dùng cho thử nghiệm giao diện. Các thông số chính bên dưới có thể dùng khi bản quy chuẩn cục bộ chưa có trong checkout. [Figma Our Budget](https://www.figma.com/design/PYUVQbAKdYyTAcvQGcxzfg/Our-Budget?node-id=2-45) · [Bản mẫu trong repo](../diagrams/DIAGRAMS-003-FIGMA-WIREFRAMES.md)
 
 ### Token và thành phần dùng chung
 
@@ -50,7 +50,7 @@ Dùng một cấu hình `API_BASE_URL` theo môi trường qua tham số `--dart
 | Ngân sách · UC20–UC21 | Chọn ngân sách tổng hoặc ngân sách theo danh mục chi, kỳ tuần hoặc tháng và hạn mức dương. Mở thẻ theo ID. Dùng trạng thái an toàn, cảnh báo và vượt hạn mức theo ngưỡng máy chủ. Thanh tiến trình dừng ở 100% về chiều dài, còn nhãn giữ tỷ lệ thực, ví dụ 102%. |
 | Báo cáo thống kê · UC22 | Mở từ Ngân sách hoặc Cá nhân. Các tổng, cơ cấu chi và xu hướng theo tuần dùng cùng kỳ và phạm vi ví. Dùng biểu đồ vòng và cột nhóm trong hai thẻ riêng theo Figma. Đặc tả UC22 minh họa biến động bằng biểu đồ đường, nên cần đồng bộ mô tả hình thức khi bàn giao. Phân biệt kỳ trống với lỗi đọc dữ liệu. |
 
-UC23 và UC24 xuất hiện dưới dạng kết quả cập nhật số dư và ngân sách trên giao diện. Mỗi danh sách hoặc thẻ dữ liệu có trạng thái tải lần đầu, có dữ liệu, rỗng, lỗi tải và đang làm mới. Khi làm mới thất bại, giữ dữ liệu gần nhất của cùng bộ lọc và báo lỗi cạnh phần liên quan. Biểu mẫu giữ dữ liệu khi lưu lỗi, gắn thông báo kiểm tra vào trường phù hợp và hỗ trợ nút Back của Android. Dùng nhãn trợ năng cho nút chỉ có biểu tượng, đọc được lỗi và trạng thái ngân sách bằng văn bản. [Luồng giao diện UC1–UC24](../diagrams/user-flow-our-budget.md)
+UC23 và UC24 xuất hiện dưới dạng kết quả cập nhật số dư và ngân sách trên giao diện. Mỗi danh sách hoặc thẻ dữ liệu có trạng thái tải lần đầu, có dữ liệu, rỗng, lỗi tải và đang làm mới. Khi làm mới thất bại, giữ dữ liệu gần nhất của cùng bộ lọc và báo lỗi cạnh phần liên quan. Biểu mẫu giữ dữ liệu khi lưu lỗi, gắn thông báo kiểm tra vào trường phù hợp và hỗ trợ nút Back của Android. Dùng nhãn trợ năng cho nút chỉ có biểu tượng, đọc được lỗi và trạng thái ngân sách bằng văn bản. [Luồng giao diện UC1–UC24](../diagrams/DIAGRAMS-002-USER-FLOWS.md)
 
 ## 3. Tích hợp API và quản lý trạng thái
 
@@ -65,7 +65,7 @@ UC23 và UC24 xuất hiện dưới dạng kết quả cập nhật số dư và
 
 Giải mã giá trị tiền từ chuỗi số nguyên có dấu theo đơn vị đồng. Dùng `BigInt` cho giá trị và phép cộng tiền. Khi truyền dữ liệu, giữ định dạng chuỗi theo hợp đồng. Dấu thu/chi phải nhất quán với loại giao dịch, còn chuyển nội bộ mang số tiền dương nhưng hiển thị theo loại `TRANSFER`. Ô nhập dùng độ lớn dương và chuyển sang biểu diễn API theo quy ước đã thống nhất. Định dạng tiếng Việt ở ranh giới giao diện. Nếu thư viện biểu đồ cần số thực, chỉ chuyển tỷ lệ vẽ, còn nhãn và tổng tiền lấy từ giá trị chính xác.
 
-Trao đổi thời điểm bằng ISO 8601 có độ lệch múi giờ theo hợp đồng. Khi nhóm theo ngày, chọn kỳ hoặc nhập lại ngày giờ, dùng `Asia/Ho_Chi_Minh`, kể cả khi điện thoại đặt múi giờ khác. Ngày bắt đầu và kết thúc của kỳ là ngày lịch. Khi hợp đồng nhận mốc thời điểm, dùng đầu ngày bắt đầu và đầu ngày kế tiếp sau ngày cuối kỳ theo khoảng đầu gồm, cuối loại trừ. Số liệu ngân sách và báo cáo lấy từ API, với các ngưỡng dưới 80%, từ 80% đến dưới 100%, và từ 100% trở lên. [Quy ước dữ liệu đã chốt](final-system-architecture.md)
+Trao đổi thời điểm bằng ISO 8601 có độ lệch múi giờ theo hợp đồng. Khi nhóm theo ngày, chọn kỳ hoặc nhập lại ngày giờ, dùng `Asia/Ho_Chi_Minh`, kể cả khi điện thoại đặt múi giờ khác. Ngày bắt đầu và kết thúc của kỳ là ngày lịch. Khi hợp đồng nhận mốc thời điểm, dùng đầu ngày bắt đầu và đầu ngày kế tiếp sau ngày cuối kỳ theo khoảng đầu gồm, cuối loại trừ. Số liệu ngân sách và báo cáo lấy từ API, với các ngưỡng dưới 80%, từ 80% đến dưới 100%, và từ 100% trở lên. [Quy ước dữ liệu đã chốt](ARCHITECTURE-001-SYSTEM-OVERVIEW.md)
 
 | Phản hồi | Hành vi ứng dụng |
 | --- | --- |
@@ -98,11 +98,11 @@ Mỗi màn hình hoặc biểu mẫu có ViewModel riêng. Giữ trạng thái t
 
 ### Bổ sung thiết kế ngày 20/11/2026 — chưa triển khai
 
-Trong `auth/`, dự kiến dùng `google_sign_in` để lấy ID token, gửi PHP và nhận phiên OurBudget. ViewModel xử lý chọn/hủy tài khoản, lỗi token và yêu cầu liên kết tài khoản hiện có. Token Google không thay thế token API; khôi phục phiên không tự tạo sự kiện đăng nhập mới. [Setup Google](../guides/google-email-setup.md).
+Trong `auth/`, dự kiến dùng `google_sign_in` để lấy ID token, gửi PHP và nhận phiên OurBudget. ViewModel xử lý chọn/hủy tài khoản, lỗi token và yêu cầu liên kết tài khoản hiện có. Token Google không thay thế token API; khôi phục phiên không tự tạo sự kiện đăng nhập mới. [Setup Google](../guides/GUIDES-004-GOOGLE-AND-EMAIL-SETUP.md).
 
 Nguồn tiền dùng `wallets_priority` tăng dần, mặc định 0, tiếp theo 1, 2, …; bộ chọn lấy thứ tự được API xác nhận. Danh mục/loại ví dùng mã icon ánh xạ sang Material Icons cục bộ và fallback; logo thương hiệu là asset được duyệt. Flaticon là phương án thay thế, không phải phụ thuộc mặc định. Không thêm gói chỉ để thay bộ icon đã có.
 
-Email do backend gửi sau thao tác thành công; Flutter hiển thị kết quả nghiệp vụ, không chờ SMTP hoặc giữ mật khẩu mail. Nếu hiển thị trạng thái thư, phân biệt gửi lỗi với giao dịch đã lưu; không yêu cầu ghi lại giao dịch để gửi lại thư. Thêm giao diện xác minh email/liên kết Google theo hợp đồng. [Quy tắc và ca nghiệm thu](../technical/proposal-google-email-icons.md).
+Email do backend gửi sau thao tác thành công; Flutter hiển thị kết quả nghiệp vụ, không chờ SMTP hoặc giữ mật khẩu mail. Nếu hiển thị trạng thái thư, phân biệt gửi lỗi với giao dịch đã lưu; không yêu cầu ghi lại giao dịch để gửi lại thư. Thêm giao diện xác minh email/liên kết Google theo hợp đồng. [Quy tắc và ca nghiệm thu](../technical/TECHNICAL-007-GOOGLE-EMAIL-AND-ICONS-PROPOSAL.md).
 
 ### Thứ tự thực hiện
 
@@ -112,3 +112,13 @@ Email do backend gửi sau thao tác thành công; Flutter hiển thị kết qu
 4. **Hoàn thiện phạm vi.** Tích hợp ngân sách tổng, ngân sách theo danh mục và báo cáo. Kiểm tra UC1–UC24, đặc biệt là lọc theo kỳ, số tiền lớn, mốc đổi ngày ở Việt Nam, ngưỡng 80% và 100%, cảnh báo thất bại sau commit, và hai tài khoản đăng nhập nối tiếp trên cùng thiết bị.
 
 Tiêu chí bàn giao gồm `flutter analyze`, kiểm thử đơn vị và widget, cùng kiểm thử tích hợp trên Android cho đăng nhập, giao dịch, chuyển tiền và đọc báo cáo. Đối chiếu từng màn hình với Figma khi có quyền đọc chi tiết. Đối chiếu yêu cầu và phản hồi thực tế với hợp đồng API trước khi nghiệm thu phần kết nối.
+
+## Chạy ứng dụng Android và kiểm thử với API
+
+Mở `src/mobile` trong Android Studio với plugin Flutter và Dart, chọn thiết bị Android và chạy `lib/main.dart`. Dữ liệu demo được bật qua `--dart-define=DEMO_MODE=true`. Để kiểm tra API trên trình giả lập Android, dùng máy chủ và cơ sở dữ liệu thử riêng với `mail_transport=file`.
+
+```powershell
+flutter test integration_test/auth_flow_test.dart integration_test/backend_connection_test.dart -d emulator-5554 --dart-define=API_BASE_URL=http://10.0.2.2:18080
+```
+
+Luồng kiểm tra dùng HTTP và kho phiên Android. Việc đăng nhập Google với tài khoản thật cần kiểm tra riêng. Bản release cần khóa ký riêng. [Tạo APK debug](../guides/GUIDES-006-ANDROID-DEBUG-BUILD.md) · [Ký APK release](../guides/GUIDES-007-ANDROID-RELEASE-BUILD.md)

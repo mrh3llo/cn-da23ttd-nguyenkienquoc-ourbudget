@@ -16,7 +16,7 @@
 | `GET /api/v1/categories?type=income` hoặc `type=expense` | Đọc danh mục dùng chung và danh mục thuộc phiên hiện tại |
 | `POST /api/v1/categories` | Nhận `name` và `type`. Backend gán chủ sở hữu từ phiên xác thực |
 
-Migration [category_ownership](../supabase/migrations/20261123093303_category_ownership.sql) thêm khóa ngoại `users_id` cho hai bảng danh mục. Giá trị để trống xác định danh mục dùng chung. Dữ liệu đã nhập tiếp tục xuất hiện với mọi tài khoản. Danh mục tạo qua ứng dụng được lọc theo chủ sở hữu. Migration đã được áp dụng trên Supabase với phiên bản `20261123093303`.
+Migration [category_ownership](../../supabase/migrations/20261123093303_category_ownership.sql) thêm khóa ngoại `users_id` cho hai bảng danh mục. Giá trị để trống xác định danh mục dùng chung. Dữ liệu đã nhập tiếp tục xuất hiện với mọi tài khoản. Danh mục tạo qua ứng dụng được lọc theo chủ sở hữu. Migration đã được áp dụng trên Supabase với phiên bản `20261123093303`.
 
 ## Chạy thử bằng USB
 

@@ -113,5 +113,5 @@ Tất cả request dùng tài khoản thử, không đọc hay sửa dữ liệu
 - `src/mobile/lib/core/network/api_client.dart`
 - `src/mobile/lib/core/config/api_config.dart`
 - `src/mobile/test/api_client_retry_test.dart`
-- `src/docs/guides/ANDROID_RELEASE_BUILD_GUIDE.md`
+- `src/docs/guides/GUIDES-007-ANDROID-RELEASE-BUILD.md`
 - Log sanitized: `src/logs/production-connectivity-2026-12-02.log`

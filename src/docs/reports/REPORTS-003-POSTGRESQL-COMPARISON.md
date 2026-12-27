@@ -1,6 +1,6 @@
 # Đối chiếu báo cáo PostgreSQL với dự án OurBudget
 
-Bản đối chiếu dùng [2.2. Báo cáo đề tài - CSDL PostgreSQL.docx](../../../thesis/doc/2.2.%20Báo%20cáo%20đề%20tài%20-%20CSDL%20PostgreSQL.docx), mã nguồn hiện tại, migration, lộ trình và biên bản kiểm thử. Các chức năng dự kiến vẫn có thể xuất hiện trong đặc tả và thiết kế. Phần kết quả cần ghi rõ chức năng đã triển khai, dữ liệu mô phỏng và mức kiểm chứng.
+Bản đối chiếu dùng [2. Báo cáo đề tài.docx](../../../thesis/doc/2.%20Báo%20cáo%20đề%20tài.docx), mã nguồn hiện tại, migration, lộ trình và biên bản kiểm thử. Các chức năng dự kiến vẫn có thể xuất hiện trong đặc tả và thiết kế. Phần kết quả cần ghi rõ chức năng đã triển khai, dữ liệu mô phỏng và mức kiểm chứng.
 
 ## 1. Mục lục, công nghệ và phạm vi
 
@@ -8,7 +8,7 @@ Bản đối chiếu dùng [2.2. Báo cáo đề tài - CSDL PostgreSQL.docx](..
 - **§3.5.3.** Quy tắc ví mặc định là chọn ví đang hoạt động theo `wallets_priority` tăng dần rồi theo ID. Ví đầu tiên có thứ tự 0. Khi tạo ví, API khởi tạo số dư hiện tại bằng số dư đầu kỳ và cấp thứ tự trong giao tác có khóa hàng chủ sở hữu. Việc điều chỉnh số dư đầu kỳ, đổi mặc định, ngừng hoặc kích hoạt lại ví còn trong lộ trình.
 - **§3.5.3–3.5.4.** Chuyển các đoạn ghi/sửa/xóa giao dịch, chuyển ví, chống ghi lặp, tổng hợp báo cáo và cảnh báo ngân sách sang phần thiết kế dự kiến. Sửa điều kiện “Vượt hạn mức” thành `R ≥ 100%`, thống nhất với tiêu chí cuối chương. Khi mô tả an toàn SQL, ghi việc dùng câu lệnh chuẩn bị sẵn và tham số hóa truy vấn, tránh khẳng định loại bỏ tuyệt đối rủi ro.
 
-Nguồn đối chiếu: [nghiệp vụ ví và danh mục](../../backend/src/FinanceDirectory.php), [lộ trình](../technical/implementation-roadmap.md).
+Nguồn đối chiếu: [nghiệp vụ ví và danh mục](../../backend/src/FinanceDirectory.php), [lộ trình](../technical/TECHNICAL-005-IMPLEMENTATION-ROADMAP.md).
 
 ## 2. Cơ sở dữ liệu — §3.3.1–3.3.2
 
@@ -53,7 +53,7 @@ Nguồn đối chiếu: [định tuyến PHP](../../backend/public/index.php), [
 - **§3.4 và §3.6.2, giao diện.** Cập nhật hình Cá nhân theo bố cục hồ sơ có trạng thái xác minh, mục Thông tin tài khoản, Quản lý ví, Danh mục, hỗ trợ và giới thiệu. Thông tin tài khoản mở màn hình chỉnh sửa hồ sơ riêng. Nút Đăng xuất dùng màu đỏ theo hệ thống thiết kế. Thanh điều hướng có bốn đích Trang chủ, Lịch sử, Ngân sách, Cá nhân và nút tròn `+` ở giữa chỉ hiển thị biểu tượng, có nhãn hỗ trợ truy cập. Trợ giúp & Phản hồi hiện đưa ra thông báo chưa khả dụng.
 - **§3.6.3, API và Provider.** `AuthController` dùng `ChangeNotifier` để phản ánh trạng thái xác thực và tải hồ sơ dùng cho cổng điều hướng. Màn hình ví/danh mục gọi API PHP để đọc và tạo dữ liệu, dùng trạng thái cục bộ cho biểu mẫu và làm mới danh sách. Khi thiếu ví hoạt động, nút `+` mở Quản lý ví. Khi có ví, biểu mẫu nhanh tải ví và danh mục thật, còn nút lưu ghi vào repository mô phỏng. Gắn nhãn dữ liệu mẫu vào hình minh họa Trang chủ, Lịch sử và Ngân sách nếu các hình lấy từ luồng hiện tại.
 
-Nguồn đối chiếu: [khởi tạo ứng dụng](../../mobile/lib/app/ourbudget_app.dart), [Cá nhân](../../mobile/lib/features/profile/presentation/profile_page.dart), [thanh điều hướng](../../mobile/lib/widgets/main_navigation_shell.dart), [ví và danh mục](../../mobile/lib/features/finance/presentation/finance_directory_page.dart), [repository giao dịch](../../mobile/lib/features/transactions/data/transaction_repository.dart), [hệ thống thiết kế](../technical/design-system.md).
+Nguồn đối chiếu: [khởi tạo ứng dụng](../../mobile/lib/app/ourbudget_app.dart), [Cá nhân](../../mobile/lib/features/profile/presentation/profile_page.dart), [thanh điều hướng](../../mobile/lib/widgets/main_navigation_shell.dart), [ví và danh mục](../../mobile/lib/features/finance/presentation/finance_directory_page.dart), [repository giao dịch](../../mobile/lib/features/transactions/data/transaction_repository.dart), [hệ thống thiết kế](../technical/TECHNICAL-003-DESIGN-SYSTEM.md).
 
 ## 5. Kiểm thử và kết quả — cuối Chương 3, Chương 4–5
 
@@ -68,4 +68,4 @@ Chương 4 và Chương 5 còn đoạn hướng dẫn của mẫu báo cáo. Tha
 
 Ưu tiên sửa mục lục, từ điển dữ liệu và bảng API trước, sau đó đồng bộ các hình và viết Chương 4–5. Kiểm tra lại số bảng, chú thích hình và tham chiếu chéo khi xuất PDF.
 
-Nguồn đối chiếu: [kiểm thử Supabase Auth](../../bugs/REPORT-001-supabase-auth-testing-report.md), [biên bản Google OAuth](../../bugs/REPORT-002-google-oauth.md), [biên bản ví và danh mục Bước 05](../../bugs/REPORT-003-step05-wallet-category.md).
+Nguồn đối chiếu: [kiểm thử Supabase Auth](../../testing-docs/report/REPORT-001-supabase-auth-testing-report.md), [biên bản Google OAuth](../../testing-docs/report/REPORT-002-google-oauth.md), [biên bản ví và danh mục Bước 05](../../testing-docs/report/REPORT-003-step05-wallet-category.md).

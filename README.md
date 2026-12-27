@@ -167,7 +167,7 @@ Giữ nguyên Application ID và khóa ký khi phát hành bản cập nhật. S
 
 ### Tài liệu hướng dẫn chi tiết
 
-Xem thư mục `src/docs/` trong mã nguồn. Các tài liệu dự kiến gồm `ANDROID_DEBUG_BUILD_GUIDE.md` và `ANDROID_RELEASE_BUILD_GUIDE.md` nếu đã được bổ sung vào repository.
+Xem cây tài liệu, quy trình tạo APK và đặc tả nghiệp vụ. [Mục lục](src/docs/README.md) · [Tạo APK debug](src/docs/guides/GUIDES-006-ANDROID-DEBUG-BUILD.md) · [Tạo APK release](src/docs/guides/GUIDES-007-ANDROID-RELEASE-BUILD.md) · [Kỳ ngân sách](src/docs/features/FEATURES-001-BUDGET-PERIODS.md)
 
 ## Tải ứng dụng
 

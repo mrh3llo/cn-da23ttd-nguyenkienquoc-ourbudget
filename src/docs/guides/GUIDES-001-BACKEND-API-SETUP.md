@@ -67,7 +67,7 @@ cp .env.example .env
 Sau đó:
 
 1. Điền `DB_PASSWORD` (và các giá trị `DB_*` nếu khác) trong `src/backend/.env`.
-2. Với dự án Supabase mới và trống, chạy [lược đồ hợp nhất](../../supabase/schema.sql) một lần. Với dự án đang dùng, chỉ áp dụng phiên bản còn thiếu theo [hướng dẫn nâng cấp](supabase-deployment.md).
+2. Với dự án Supabase mới và trống, chạy [lược đồ hợp nhất](../../supabase/schema.sql) một lần. Với dự án đang dùng, chỉ áp dụng phiên bản còn thiếu theo [hướng dẫn nâng cấp](GUIDES-002-SUPABASE-DEPLOYMENT.md).
 3. Có thể kiểm tra schema bằng các script dưới đây. Trỏ PHP tới CSDL thử trống có tên kết thúc bằng `_test` và chạy hai lệnh theo thứ tự từ `src/backend/`.
 
 ```powershell
@@ -118,7 +118,7 @@ DB_USERNAME=postgres.<project-ref>
 DB_PASSWORD=<MAT_KHAU_DATABASE>
 ```
 
-Dùng chế độ session (cổng `5432`), không dùng transaction pooler (cổng `6543`), vì backend giữ một kết nối PDO lâu dài.
+Ưu tiên Session Pooler (cổng `5432`) cho cấu hình bên trên. Nếu triển khai qua Transaction Pooler, lấy đúng thông số Supabase cấp và kiểm tra các endpoint có truy cập dữ liệu với môi trường thử. PDO hiện bật mô phỏng câu lệnh chuẩn bị.
 
 ### Cấu hình email (tuỳ chọn)
 
@@ -346,3 +346,7 @@ Xem log: server built-in in log ra cửa sổ terminal; mỗi phản hồi lỗi
 8. `POST /api/v1/transactions` tạo được giao dịch và số dư ví thay đổi.
 9. Thiết bị thật mở được `http://<IP-LAN>:8080/api/v1/health`.
 10. Flutter chạy với `--dart-define=API_BASE_URL=http://<IP-LAN>:8080` và tải được dữ liệu.
+
+## Quyền ghi log và truy vết
+
+Cấp quyền ghi `src/logs/backend-php.log` cho tiến trình PHP. Khi không ghi được, API chuyển sang log lỗi của PHP. Đối chiếu lỗi qua `meta.request_id`. API và mail worker dùng chung thư mục runtime.

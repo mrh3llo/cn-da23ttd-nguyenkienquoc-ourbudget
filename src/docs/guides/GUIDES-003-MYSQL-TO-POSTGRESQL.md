@@ -30,7 +30,7 @@ không xóa hay chuyển dữ liệu của CSDL cũ. Việc xuất dữ liệu, 
 giá trị BINARY(32) sang bytea, nhập theo thứ tự khóa ngoại, kiểm tra số dư
 và chuyển endpoint cần thực hiện trước khi cắt chuyển thực tế.
 
-Xem [hướng dẫn triển khai Supabase](supabase-deployment.md) để chạy migration
+Xem [hướng dẫn triển khai Supabase](GUIDES-002-SUPABASE-DEPLOYMENT.md) để chạy migration
 và cấu hình backend. Kết nối trực tiếp Supabase cần mạng IPv6 hoặc add-on
 IPv4; backend chỉ IPv4 cần dùng session pooler. Đây là chế độ tương thích với
 kết nối PDO tồn tại và prepared statements.

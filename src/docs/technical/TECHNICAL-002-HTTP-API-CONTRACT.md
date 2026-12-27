@@ -51,13 +51,17 @@ Phản hồi `201` gồm ID giao dịch, `type=transfer`, ví nguồn, ví đíc
 
 `GET /api/v1/wallets` và `GET /api/v1/wallet-categories` hỗ trợ `sync=summary` để lấy `count` và `version`. `sync=snapshot` trả thêm `items`. Phiên bản phản ánh nội dung, kể cả tên loại ví và số dư. Đồng bộ ví giới hạn theo tài khoản hiện tại. Cả hai đường dẫn giữ định dạng cũ khi gọi theo cách hiện tại.
 
-## Đọc ngân sách chi tiêu
+<a id="đọc-ngân-sách-chi-tiêu"></a>
 
-`GET /api/v1/budgets` yêu cầu phiên đăng nhập và hỗ trợ `page`, `page_size`. Mỗi mục gồm `id`, `category_id` (null với ngân sách tổng), `name`, `period` (`WEEK`, `MONTH`, `YEAR`), `start_date`, `end_date`, `amount_limit`, `spent` và `is_current`. ID và tiền trả dạng chuỗi. Các ngày có dạng `YYYY-MM-DD`.
+## Ngân sách chi tiêu
+
+`GET /api/v1/budgets` yêu cầu phiên đăng nhập và hỗ trợ `page`, `page_size`. Dùng `GET /api/v1/budgets?id=<id>` để đọc một ngân sách. Mỗi mục gồm `id`, `category_id` (null với ngân sách tổng), `name`, `period_type`, `start_date`, `end_date`, `amount_limit`, `spent`, `usage_percentage` và `is_current`. ID, tiền và tỷ lệ nguyên trả dạng chuỗi. Các ngày có dạng `YYYY-MM-DD`. Trường `period` được giữ cho client cũ.
+
+`POST /api/v1/budgets` tạo ngân sách và trả HTTP 201. `PATCH /api/v1/budgets` cập nhật theo `id` trong nội dung JSON. Hạn mức là chuỗi số nguyên dương theo đơn vị đồng. Chọn `daily`, `weekly`, `monthly` hoặc `custom` qua `period_type`. Kỳ tùy chọn cần đủ hai ngày với ngày kết thúc bằng hoặc sau ngày bắt đầu. Ba kỳ cố định tính ngày theo giờ Việt Nam tại lúc tạo hoặc đổi kỳ. Khi sửa hạn mức, có thể bỏ `period_type` để giữ kỳ đã lưu. API trả HTTP 422 cho dữ liệu không hợp lệ và HTTP 404 nếu ngân sách nằm ngoài tài khoản hiện tại. [Đặc tả kỳ ngân sách](../features/FEATURES-001-BUDGET-PERIODS.md)
 
 Số đã chi là tổng độ lớn khoản chi của tài khoản và phạm vi danh mục, tính từ đầu ngày bắt đầu đến trước đầu ngày sau ngày kết thúc theo giờ Việt Nam. Khoản thu và chuyển ví nội bộ nằm ngoài phép tính.
 
-Trang chủ chọn ngân sách hiệu lực đầu tiên trong thứ tự API. Ngân sách tổng được ưu tiên, sau đó xét kỳ kết thúc sớm hơn, kỳ bắt đầu muộn hơn và ID nhỏ hơn. Mỗi bản ghi hiện có được đọc riêng. Việc kiểm tra ngân sách trùng sẽ được áp dụng khi bổ sung API ghi.
+Trang chủ chọn ngân sách hiệu lực đầu tiên trong thứ tự API. Ngân sách tổng được ưu tiên, sau đó xét kỳ kết thúc sớm hơn, kỳ bắt đầu muộn hơn và ID nhỏ hơn.
 
 ## Báo cáo thu chi
 

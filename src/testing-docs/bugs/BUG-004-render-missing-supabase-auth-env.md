@@ -61,8 +61,8 @@ Chi tiết từng request nằm trong [REPORT-005](../report/REPORT-005-producti
 - `src/mobile/test/api_client_retry_test.dart` (mới)
 - `src/mobile/test/finance_format_test.dart`
 - `src/mobile/pubspec.yaml` (`0.1.1+2` → `0.1.2+3`)
-- `src/docs/guides/ANDROID_RELEASE_BUILD_GUIDE.md`
-- `src/docs/guides/ANDROID_DEBUG_BUILD_GUIDE.md`
+- `src/docs/guides/GUIDES-007-ANDROID-RELEASE-BUILD.md`
+- `src/docs/guides/GUIDES-006-ANDROID-DEBUG-BUILD.md`
 
 ## Việc còn lại
 

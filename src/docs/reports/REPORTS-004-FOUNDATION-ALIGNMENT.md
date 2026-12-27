@@ -39,7 +39,7 @@ Mã xác minh email có hiệu lực 30 phút và mã khôi phục mật khẩu 
 
 Giữ các mã UC1–UC5, bổ sung luồng Google, xác minh email, xác thực lại khi đổi email, một phiên trên mỗi tài khoản và thông báo khi không thể thu hồi phiên do mất mạng. Avatar hiện nhận URL HTTPS; không mô tả chức năng tải ảnh từ thư viện thiết bị. Luồng khôi phục nhập email, mã nhận trong thư và mật khẩu mới, chưa có deep link HTTPS công khai.
 
-Bước 03 đã có schema bảy bảng, seed, API health, hợp đồng HTTP, kiểm thử ràng buộc và đường chuyển đổi có sao lưu. Bước 04 đã có mã PHP/Flutter cho đăng ký, đăng nhập mật khẩu/Google, hồ sơ, liên kết Google, xác minh email, quên/đặt lại mật khẩu và đăng xuất. Kết quả kiểm thử và các mục chưa xác nhận được ghi riêng trong [TEST-005](../../bugs/TEST-005-step04-report-entities.md); không suy diễn chữ ký JWT giả lập thành bằng chứng đăng nhập Google thật trên thiết bị.
+Bước 03 đã có schema bảy bảng, seed, API health, hợp đồng HTTP, kiểm thử ràng buộc và đường chuyển đổi có sao lưu. Bước 04 đã có mã PHP/Flutter cho đăng ký, đăng nhập mật khẩu/Google, hồ sơ, liên kết Google, xác minh email, quên/đặt lại mật khẩu và đăng xuất. Kết quả kiểm thử và các mục chưa xác nhận được ghi riêng trong [TEST-005](../../testing-docs/test/TEST-005-step04-report-entities.md); không suy diễn chữ ký JWT giả lập thành bằng chứng đăng nhập Google thật trên thiết bị.
 
 Các chức năng ví, danh mục, thu/chi, chuyển tiền, ngân sách và thống kê thật thuộc bước 05–09. Giao diện mẫu bước 02 chỉ chạy khi bật `DEMO_MODE=true`; tài khoản thật không hiển thị dữ liệu tài chính mẫu. Email theo thu/chi mới có bộ xử lý hàng đợi, chưa có API thu/chi phát sự kiện. Không đưa các luồng này vào nhóm đã nghiệm thu.
 

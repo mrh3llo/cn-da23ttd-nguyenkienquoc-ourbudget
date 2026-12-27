@@ -1,8 +1,8 @@
 # Our Budget — Giao diện chính và user flow
 
-**Bổ sung đề xuất 20/11/2026:** nút Google trong bản mẫu sẽ đi qua xác minh Google ID token tại PHP, có nhánh hủy/lỗi và liên kết tài khoản trùng email; chưa phải chức năng đã chạy. Bổ sung màn hình xác minh email, ví mặc định thứ tự 0 rồi tăng dần, bộ chọn Material Icons cục bộ và fallback cho logo. Email đăng ký/đăng nhập/tạo–sửa–xóa thu chi được backend gửi sau thành công, không chặn màn hình lưu khi SMTP lỗi. Bản mẫu Figma và mã giao diện chưa được cập nhật cho các nhánh này. [Đặc tả đầy đủ](../technical/proposal-google-email-icons.md).
+**Bổ sung đề xuất 20/11/2026:** nút Google trong bản mẫu sẽ đi qua xác minh Google ID token tại PHP, có nhánh hủy/lỗi và liên kết tài khoản trùng email; chưa phải chức năng đã chạy. Bổ sung màn hình xác minh email, ví mặc định thứ tự 0 rồi tăng dần, bộ chọn Material Icons cục bộ và fallback cho logo. Email đăng ký/đăng nhập/tạo–sửa–xóa thu chi được backend gửi sau thành công, không chặn màn hình lưu khi SMTP lỗi. Bản mẫu Figma và mã giao diện chưa được cập nhật cho các nhánh này. [Đặc tả đầy đủ](../technical/TECHNICAL-007-GOOGLE-EMAIL-AND-ICONS-PROPOSAL.md).
 
-Bản thiết kế để duyệt trước khi lập trình. Đối chiếu với [đặc tả UC1–UC24](use-case-diagram.md), [đề xuất kiến trúc](../architecture/system-architecture.md), [wireframe và hướng dẫn xuất Figma](figma-wireframes.md).
+Bản thiết kế để duyệt trước khi lập trình. Đối chiếu với [đặc tả UC1–UC24](DIAGRAMS-001-USE-CASES.md), [đề xuất kiến trúc](../architecture/ARCHITECTURE-001-SYSTEM-OVERVIEW.md), [wireframe và hướng dẫn xuất Figma](DIAGRAMS-003-FIGMA-WIREFRAMES.md).
 
 ## Giao diện chính
 
@@ -71,5 +71,5 @@ Chín khung Android 390 × 844 dùng Inter, các biến màu và component của
 
 ## Bàn giao triển khai
 
-- Dùng [đề xuất kiến trúc](../architecture/system-architecture.md) để đối chiếu nhóm tài nguyên API. Duyệt hợp đồng API, chính sách xóa có liên kết, phạm vi ngân sách và cách xử lý phiên trước khi lập trình.
+- Dùng [đề xuất kiến trúc](../architecture/ARCHITECTURE-001-SYSTEM-OVERVIEW.md) để đối chiếu nhóm tài nguyên API. Duyệt hợp đồng API, chính sách xóa có liên kết, phạm vi ngân sách và cách xử lý phiên trước khi lập trình.
 - Khi kiểm thử giao diện, xác nhận đủ chín khung Figma và thử các liên kết **Đăng nhập → Đăng ký → Đăng nhập/Trang chủ**, **Trang chủ → Lịch sử**, **Ngân sách → Báo cáo** và **Cá nhân → Nguồn tiền/Danh mục**. Dùng các bảng UC để kiểm thử thành công, hủy, dữ liệu sai, mất phiên và lỗi lưu trong ứng dụng.

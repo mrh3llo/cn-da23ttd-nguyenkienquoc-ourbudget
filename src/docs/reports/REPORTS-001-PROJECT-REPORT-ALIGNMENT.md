@@ -1,6 +1,6 @@
 # Đối chiếu báo cáo đồ án và ứng dụng OurBudget
 
-**Mốc đối chiếu** — mã nguồn trong thư mục làm việc ngày 01/12/2026, gồm các thay đổi chưa commit trên nền `11deb76`. Nhật ký kiểm thử dùng làm minh chứng có ngày 30/11/2026. **Bản đề xuất để chỉnh sửa** — báo cáo CSDL PostgreSQL. Số trang là số in trên PDF PostgreSQL gồm 56 trang, chưa tính việc dàn lại sau khi sửa. Dùng số mục để tìm đoạn tương ứng trong Word. Bản PDF 57 trang còn mô tả MySQL, được xem là tài liệu lịch sử trong lần đối chiếu này. [Word PostgreSQL](<../../../thesis/doc/2.2. Báo cáo đề tài - CSDL PostgreSQL.docx>) · [PDF PostgreSQL](<../../../thesis/pdf/2.2. Báo cáo đề tài - CSDL PostgreSQL.pdf>) · [PDF trước chuyển đổi](<../../../thesis/pdf/2. Báo cáo đề tài.pdf>)
+**Mốc đối chiếu** — mã nguồn trong thư mục làm việc ngày 01/12/2026, gồm các thay đổi chưa commit trên nền `11deb76`. Nhật ký kiểm thử dùng làm minh chứng có ngày 30/11/2026. **Bản đề xuất để chỉnh sửa** — báo cáo CSDL PostgreSQL. Số trang là số in trên PDF PostgreSQL gồm 56 trang, chưa tính việc dàn lại sau khi sửa. Dùng số mục để tìm đoạn tương ứng trong Word. Bản PDF 57 trang còn mô tả MySQL, được xem là tài liệu lịch sử trong lần đối chiếu này. [Word PostgreSQL](<../../../thesis/doc/2. Báo cáo đề tài.docx>) · [PDF PostgreSQL](<../../../thesis/pdf/2. Báo cáo đề tài.pdf>) · [PDF trước chuyển đổi](<../../../thesis/pdf/2. Báo cáo đề tài.pdf>)
 
 Các nhận định về chức năng dựa trên đường chạy của Flutter, định tuyến PHP và lược đồ SQL. Kết quả kiểm thử dựa trên nhật ký cục bộ còn lưu. Mức ưu tiên **Nghiêm trọng (Critical)** áp dụng cho sai lệch về xác thực, dữ liệu, giao tác hoặc kết quả nghiệm thu. **Cao (High)** áp dụng cho mô tả sai phạm vi và giao diện. **Trung bình (Medium)** áp dụng cho công nghệ và phương pháp trình bày. **Thấp (Low)** áp dụng cho biên tập, đánh số hoặc dẫn chiếu.
 
@@ -41,7 +41,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Các mô hình phân bổ tài chính được nghiên cứu để làm cơ sở thiết kế. Trong phiên bản hiện thực, người dùng tự nhập hạn mức phù hợp với mục tiêu của mình và theo dõi mức sử dụng theo kỳ, danh mục hoặc tổng chi tiêu.
 
-**Minh chứng và hình bảng.** Dùng sơ đồ A ở mục 3.5.1. [Flutter pubspec](../../mobile/pubspec.yaml) · [PHP Composer](../../backend/composer.json) · [Nguyên mẫu Figma trong kho](../diagrams/figma-wireframes.md) · [Lược đồ thực thi](../../supabase/schema.sql)
+**Minh chứng và hình bảng.** Dùng sơ đồ A ở mục 3.5.1. [Flutter pubspec](../../mobile/pubspec.yaml) · [PHP Composer](../../backend/composer.json) · [Nguyên mẫu Figma trong kho](../diagrams/DIAGRAMS-003-FIGMA-WIREFRAMES.md) · [Lược đồ thực thi](../../supabase/schema.sql)
 
 ## R03. Yêu cầu chức năng và phi chức năng — Cao
 
@@ -55,7 +55,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Về yêu cầu phi chức năng, ứng dụng ưu tiên bố cục nhất quán, phản hồi rõ khi chờ hoặc lỗi, và sự toàn vẹn của số dư khi ghi đồng thời. Kiểm tra đầu vào và quyền sở hữu được thực hiện ở phía máy chủ. Bộ nhớ đệm giúp hiển thị sớm dữ liệu đã đọc. Tốc độ phản hồi và khả năng sử dụng trên thiết bị thật cần được đánh giá bằng các ca đo có cấu hình và dữ liệu xác định.
 
-**Minh chứng và hình bảng.** Thêm [bảng yêu cầu chức năng](project-report-alignment-tables.md#yêu-cầu-chức-năng--mục-312). [Định tuyến PHP](../../backend/public/index.php) · [Ngân sách Flutter](../../mobile/lib/features/budgets/presentation/budgets_page.dart) · [Báo cáo Flutter](../../mobile/lib/features/reports/presentation/reports_page.dart)
+**Minh chứng và hình bảng.** Thêm [bảng yêu cầu chức năng](REPORTS-002-PROJECT-REPORT-TABLES.md#yêu-cầu-chức-năng--mục-312). [Định tuyến PHP](../../backend/public/index.php) · [Ngân sách Flutter](../../mobile/lib/features/budgets/presentation/budgets_page.dart) · [Báo cáo Flutter](../../mobile/lib/features/reports/presentation/reports_page.dart)
 
 ## R04. Use-case và nguyên mẫu thiết kế — Cao
 
@@ -69,7 +69,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Hệ thống thiết kế sử dụng Material 3, phông Inter, màu chủ đạo #1E6F5C, nền #F8FAFC, viền #E2E8F0, chữ chính #0F172A và chữ phụ #475569. Khoảng cách cơ sở là 16 điểm ảnh logic, bán kính thẻ là 16 và bán kính cửa sổ nhập nhanh là 24. Số tiền được định dạng theo VND. Nguyên mẫu Figma dùng để trình bày ý tưởng và hướng tương tác. Kết quả lập trình được minh họa bằng ảnh chụp từ bản Android có phiên bản xác định.
 
-**Minh chứng và hình bảng.** [Sơ đồ Use-case cập nhật](../diagrams/project-report-alignment-diagrams.md#b-use-case-phiên-bản-triển-khai--hình-31) · [Theme](../../mobile/lib/design_system/app_theme.dart) · [Biểu mẫu xác thực](../../mobile/lib/features/auth/presentation/auth_page.dart)
+**Minh chứng và hình bảng.** [Sơ đồ Use-case cập nhật](../diagrams/DIAGRAMS-004-PROJECT-REPORT-DIAGRAMS.md#b-use-case-phiên-bản-triển-khai--hình-31) · [Theme](../../mobile/lib/design_system/app_theme.dart) · [Biểu mẫu xác thực](../../mobile/lib/features/auth/presentation/auth_page.dart)
 
 ## R05. Kịch bản đăng nhập, cập nhật hồ sơ và đổi mật khẩu — Nghiêm trọng
 
@@ -83,7 +83,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Màn hình Thông tin tài khoản được mở từ phân hệ Cá nhân. Việc cập nhật tên, số điện thoại, URL ảnh đại diện và email được gửi qua Supabase SDK. Tài khoản hỗ trợ phương thức email có thể đổi mật khẩu trong một màn hình riêng. Ứng dụng kiểm tra ba trường nhập, xác minh mật khẩu hiện tại bằng Supabase và đối chiếu định danh trước khi cập nhật. Tất cả trường mật khẩu ẩn mặc định và có nút hiện/ẩn riêng. Đăng xuất từ ứng dụng dùng phạm vi phiên cục bộ của SDK.
 
-**Minh chứng và hình bảng.** [AuthRepository](../../mobile/lib/features/auth/data/auth_repository.dart) · [AuthController](../../mobile/lib/features/auth/presentation/auth_controller.dart) · [Màn đổi mật khẩu](../../mobile/lib/features/profile/presentation/change_password_page.dart) · [Sequence xác thực](../diagrams/project-report-alignment-diagrams.md#e-sequence-đăng-nhập-và-gọi-api--bổ-sung-mục-352)
+**Minh chứng và hình bảng.** [AuthRepository](../../mobile/lib/features/auth/data/auth_repository.dart) · [AuthController](../../mobile/lib/features/auth/presentation/auth_controller.dart) · [Màn đổi mật khẩu](../../mobile/lib/features/profile/presentation/change_password_page.dart) · [Sequence xác thực](../diagrams/DIAGRAMS-004-PROJECT-REPORT-DIAGRAMS.md#e-sequence-đăng-nhập-và-gọi-api--bổ-sung-mục-352)
 
 ## R06. Kịch bản và sơ đồ hoạt động — Nghiêm trọng
 
@@ -97,7 +97,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Người dùng thiết lập hạn mức từ màn hình Ngân sách bằng cách nhập số tiền và chọn danh mục chi hoặc Tất cả chi tiêu. Màn hình tạo hạn mức cho tháng hiện tại. Khi xem danh sách, hệ thống đọc hạn mức và số đã chi rồi biểu diễn mức sử dụng trên thẻ. Sau khi ghi giao dịch, ứng dụng làm mới các dữ liệu hiển thị theo luồng của từng màn hình. Quy tắc cảnh báo trình bày ở mục 3.5.4.
 
-**Minh chứng và hình bảng.** [Sơ đồ C và D](../diagrams/project-report-alignment-diagrams.md#c-luồng-hoạt-động-ghi-khoản-thu-chi-và-chuyển-ví--hình-32) · [Biểu mẫu giao dịch](../../mobile/lib/features/transactions/presentation/quick_transaction_bottom_sheet.dart) · [ViewModel](../../mobile/lib/features/transactions/presentation/ledger_view_model.dart)
+**Minh chứng và hình bảng.** [Sơ đồ C và D](../diagrams/DIAGRAMS-004-PROJECT-REPORT-DIAGRAMS.md#c-luồng-hoạt-động-ghi-khoản-thu-chi-và-chuyển-ví--hình-32) · [Biểu mẫu giao dịch](../../mobile/lib/features/transactions/presentation/quick_transaction_bottom_sheet.dart) · [ViewModel](../../mobile/lib/features/transactions/presentation/ledger_view_model.dart)
 
 ## R07. ERD và mô hình dữ liệu vật lý — Nghiêm trọng
 
@@ -111,7 +111,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Các khóa chính của `users`, `wallets`, `transactions` và `budgets` dùng kiểu `integer` sinh bằng identity. Khóa danh mục và loại ví dùng `bigint`. Tiền giao dịch và số dư dùng `bigint`, hạn mức ngân sách dùng `numeric(19,0)`. Hai khóa ngoại ghép của giao dịch bảo toàn quan hệ cùng chủ giữa giao dịch và từng ví. Ràng buộc hình dạng giao dịch phân biệt thu, chi và chuyển tiền, ràng buộc duy nhất theo tài khoản và khóa chống ghi lặp bảo toàn tính nhất quán khi gửi lại. Môi trường PostgreSQL mới được khởi tạo từ `src/supabase/schema.sql`, môi trường đang vận hành được nâng cấp theo lịch sử migration tương ứng.
 
-**Minh chứng và hình bảng.** [ERD và mô hình vật lý](../diagrams/project-report-alignment-diagrams.md#g-erd-postgresql--thay-hình-34) · [Từ điển dữ liệu đầy đủ](project-report-alignment-tables.md#từ-điển-dữ-liệu--bảng-31-đến-37) · [Lược đồ PostgreSQL](../../supabase/schema.sql) · [PDM](../../dgr/database-dgr/PDM_OurBudget.pdm)
+**Minh chứng và hình bảng.** [ERD và mô hình vật lý](../diagrams/DIAGRAMS-004-PROJECT-REPORT-DIAGRAMS.md#g-erd-postgresql--thay-hình-34) · [Từ điển dữ liệu đầy đủ](REPORTS-002-PROJECT-REPORT-TABLES.md#từ-điển-dữ-liệu--bảng-31-đến-37) · [Lược đồ PostgreSQL](../../supabase/schema.sql) · [PDM](../../dgr/database-dgr/PDM_OurBudget.pdm)
 
 ## R08. Kiến trúc, hợp đồng HTTP và kiểm soát truy cập — Nghiêm trọng
 
@@ -125,7 +125,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > API trả JSON qua tiền tố `/api/v1`, gắn mã theo dõi yêu cầu và báo lỗi theo mã HTTP. Các điểm cuối xác thực PHP được duy trì cho chế độ tương thích, sử dụng token phiên hex được lưu dưới dạng băm trong cột `bytea`. Thư của cơ chế tương thích được xử lý bằng hàng đợi tệp và thành phần gửi SMTP. Luồng xác thực Flutter sử dụng cấu hình và phiên của Supabase. Ở môi trường phân phối, ứng dụng kết nối tới địa chỉ HTTPS của API PHP.
 
-**Minh chứng và hình bảng.** [Bảng API thay thế](project-report-alignment-tables.md#đặc-tả-api--bảng-310) · [Router](../../backend/public/index.php) · [Xác minh token Supabase](../../backend/src/SupabaseIdentity.php) · [AuthService](../../backend/src/AuthService.php) · [Định dạng phản hồi](../../backend/src/Http.php)
+**Minh chứng và hình bảng.** [Bảng API thay thế](REPORTS-002-PROJECT-REPORT-TABLES.md#đặc-tả-api--bảng-310) · [Router](../../backend/public/index.php) · [Xác minh token Supabase](../../backend/src/SupabaseIdentity.php) · [AuthService](../../backend/src/AuthService.php) · [Định dạng phản hồi](../../backend/src/Http.php)
 
 ## R09. Giao tác và bảo toàn số dư — Nghiêm trọng
 
@@ -187,7 +187,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > Tiêu chí kiểm thử đầu cuối bao gồm đăng nhập Google, gửi và nhận thư, khôi phục mật khẩu, thao tác trên điện thoại Android thật và kết nối tới bản API được dùng để nghiệm thu. Kết quả của các ca này được lập biên bản riêng, kèm phiên bản APK và môi trường. Hiệu năng được báo cáo khi có phép đo và thông tin cấu hình có thể lặp lại.
 
-**Minh chứng và hình bảng.** [Bảng kết quả và giới hạn kiểm chứng](project-report-alignment-tables.md#kết-quả-kiểm-thử--mục-37-và-chương-4) · [Bộ kiểm thử Flutter](../../mobile/test/) · [Bộ kiểm thử PHP](../../backend/tests/) · [Kịch bản tích hợp Android](../../mobile/integration_test/)
+**Minh chứng và hình bảng.** [Bảng kết quả và giới hạn kiểm chứng](REPORTS-002-PROJECT-REPORT-TABLES.md#kết-quả-kiểm-thử--mục-37-và-chương-4) · [Bộ kiểm thử Flutter](../../mobile/test/) · [Bộ kiểm thử PHP](../../backend/tests/) · [Kịch bản tích hợp Android](../../mobile/integration_test/)
 
 ## R13. Kết quả nghiên cứu và phân phối APK — Nghiêm trọng
 
@@ -203,7 +203,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > **4.3. Đóng gói và cài đặt.** Gradle đã tạo `app-debug.apk` cho kiểm thử Android. Bản kiểm thử qua mạng cục bộ cấu hình địa chỉ API bằng `API_BASE_URL`. Bản release yêu cầu địa chỉ HTTPS của API PHP và cấu hình Supabase tương ứng. Quá trình phát hành chính thức cần cấu hình khóa ký phù hợp và kiểm tra cài đặt trên thiết bị đích trước khi phân phối.
 
-**Minh chứng và hình bảng.** [Kết quả kiểm thử](project-report-alignment-tables.md#kết-quả-kiểm-thử--mục-37-và-chương-4) · [Danh sách ảnh cần chụp](project-report-alignment-tables.md#danh-sách-ảnh-cần-chụp-cho-chương-4) · [Hướng dẫn build debug](../guides/ANDROID_DEBUG_APK_BUILD.md) · [Cài APK](../guides/install-ourbudget-android.md) · [Cấu hình ký và kiểm tra URL Android](../../mobile/android/app/build.gradle.kts)
+**Minh chứng và hình bảng.** [Kết quả kiểm thử](REPORTS-002-PROJECT-REPORT-TABLES.md#kết-quả-kiểm-thử--mục-37-và-chương-4) · [Danh sách ảnh cần chụp](REPORTS-002-PROJECT-REPORT-TABLES.md#danh-sách-ảnh-cần-chụp-cho-chương-4) · [Hướng dẫn build debug](../guides/GUIDES-006-ANDROID-DEBUG-BUILD.md) · [Cài APK](../guides/GUIDES-006-ANDROID-DEBUG-BUILD.md) · [Cấu hình ký và kiểm tra URL Android](../../mobile/android/app/build.gradle.kts)
 
 ## R14. Kết luận, hướng phát triển và biên tập — Thấp
 
@@ -217,7 +217,7 @@ Các nhận định về chức năng dựa trên đường chạy của Flutter
 >
 > **5.2. Hướng phát triển.** Có thể mở rộng chức năng quản lý giao dịch bằng cơ chế sửa và xóa có kiểm soát, hỗ trợ các kỳ ngân sách linh hoạt trong giao diện và hoàn thiện nội dung trợ giúp. Trước khi phân phối chính thức, cần bổ sung kết quả nghiệm thu đầu cuối trên thiết bị Android, đánh giá hiệu năng có số liệu và kiểm tra cấu hình phát hành.
 
-**Minh chứng và hình bảng.** Chương này dẫn lại kết quả Chương 4 và các giới hạn trong bảng mức hiện thực. [Bảng yêu cầu](project-report-alignment-tables.md#yêu-cầu-chức-năng--mục-312) · [Bảng kiểm chứng](project-report-alignment-tables.md#kết-quả-kiểm-thử--mục-37-và-chương-4)
+**Minh chứng và hình bảng.** Chương này dẫn lại kết quả Chương 4 và các giới hạn trong bảng mức hiện thực. [Bảng yêu cầu](REPORTS-002-PROJECT-REPORT-TABLES.md#yêu-cầu-chức-năng--mục-312) · [Bảng kiểm chứng](REPORTS-002-PROJECT-REPORT-TABLES.md#kết-quả-kiểm-thử--mục-37-và-chương-4)
 
 ## Các điểm cần xác nhận để chốt bản nộp
 

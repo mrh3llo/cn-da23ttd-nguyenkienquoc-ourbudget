@@ -1,6 +1,6 @@
 # Các bảng thay thế cho báo cáo OurBudget
 
-Vị trí chèn và đoạn dẫn xem [PROJECT_REPORT_ALIGNMENT.md](PROJECT_REPORT_ALIGNMENT.md). Đánh số lại sau khi dàn trang Word.
+Vị trí chèn và đoạn dẫn xem [PROJECT_REPORT_ALIGNMENT.md](REPORTS-001-PROJECT-REPORT-ALIGNMENT.md). Đánh số lại sau khi dàn trang Word.
 
 ## Yêu cầu chức năng — mục 3.1.2
 
@@ -109,7 +109,7 @@ Tiền tố đường dẫn là `/api/v1`. Ngoại trừ kiểm tra sức khỏe
 | `/reports` | GET | Bắt buộc `start_date` và `end_date`, tối đa 366 ngày tính cả hai đầu. `wallet_id` tùy chọn. Trả tổng thu/chi, chi theo danh mục và số liệu từng tuần. |
 | `/auth/…` | POST | Các điểm cuối PHP tương thích gồm đăng ký, đăng nhập, Google/liên kết, xác minh/gửi lại email, khôi phục/đặt lại mật khẩu và đăng xuất. |
 
-Các thao tác tạo trả `201`, thao tác đọc/sửa/xóa thành công trả `200`. Giao dịch tạo mới dùng `Idempotency-Key`. Gửi lại cùng nội dung sau khi ghi thành công trả cùng ID, còn khóa trùng với nội dung khác trả `409`. Ví thiếu số dư trả `422 insufficient_balance`. Các mã còn lại có thể gặp gồm `400`, `401`, `403`, `404`, `405`, `415`, `429`, `500` và `503`. [Định tuyến PHP](../../backend/public/index.php) · [Hợp đồng chi tiết](../technical/http-api-contract.md)
+Các thao tác tạo trả `201`, thao tác đọc/sửa/xóa thành công trả `200`. Giao dịch tạo mới dùng `Idempotency-Key`. Gửi lại cùng nội dung sau khi ghi thành công trả cùng ID, còn khóa trùng với nội dung khác trả `409`. Ví thiếu số dư trả `422 insufficient_balance`. Các mã còn lại có thể gặp gồm `400`, `401`, `403`, `404`, `405`, `415`, `429`, `500` và `503`. [Định tuyến PHP](../../backend/public/index.php) · [Hợp đồng chi tiết](../technical/TECHNICAL-002-HTTP-API-CONTRACT.md)
 
 ## Kết quả kiểm thử — mục 3.7 và Chương 4
 

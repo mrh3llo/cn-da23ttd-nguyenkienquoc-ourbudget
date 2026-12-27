@@ -1,6 +1,6 @@
 # Hướng dẫn chuẩn bị Google Sign-In và email cho OurBudget
 
-**Cập nhật 21/11/2026:** bạn đã xác nhận hoàn tất OAuth Client và cung cấp Web client ID; ID đã được đưa vào `src/backend/config/example.php` dưới khóa `google_server_client_id`. Backend nền và worker đã có, nhưng endpoint xác minh Google ID token và đăng nhập trên Flutter thuộc bước 04, chưa nghiệm thu OAuth thực tế. Hướng dẫn này dành cho Android Flutter + PHP/PostgreSQL, theo [đề xuất mở rộng](../technical/proposal-google-email-icons.md). Tên mục trong Console có thể thay đổi; đối chiếu các nguồn chính thức cuối mỗi phần.
+**Cập nhật 21/11/2026:** bạn đã xác nhận hoàn tất OAuth Client và cung cấp Web client ID; ID đã được đưa vào `src/backend/config/example.php` dưới khóa `google_server_client_id`. Backend nền và worker đã có, nhưng endpoint xác minh Google ID token và đăng nhập trên Flutter thuộc bước 04, chưa nghiệm thu OAuth thực tế. Hướng dẫn này dành cho Android Flutter + PHP/PostgreSQL, theo [đề xuất mở rộng](../technical/TECHNICAL-007-GOOGLE-EMAIL-AND-ICONS-PROPOSAL.md). Tên mục trong Console có thể thay đổi; đối chiếu các nguồn chính thức cuối mỗi phần.
 
 ## 1. Thông tin cần chuẩn bị
 
@@ -98,4 +98,4 @@ Android package: com.ourbudget.ourbudget. Web client ID: 171608086306-eov7trctri
 
 Người gửi và nhận thử được tác giả chọn là quocmrh3llo@gmail.com. Service account không có hộp thư Gmail cá nhân. Dùng smtp.gmail.com:587, TLS, username là Gmail và App Password trong backend/config/local.php. Không đưa mật khẩu vào chat/Git. Gmail đã chấp nhận thư kiểm tra trong phiên này; việc thư vào Inbox cần người nhận xác nhận.
 
-App dùng mã 64 ký tự trong email để xác minh/reset, không cần URL HTTPS công khai ở bước thử cục bộ. Chạy php src/backend/bin/mail-worker.php; cần Task Scheduler/cron để xử lý tự động lâu dài. Hash mã và danh tính Google nằm trong users, không có bảng bổ sung. [Backend](../technical/backend.md) mô tả giới hạn queue.
+App dùng mã 64 ký tự trong email để xác minh/reset, không cần URL HTTPS công khai ở bước thử cục bộ. Chạy php src/backend/bin/mail-worker.php; cần Task Scheduler/cron để xử lý tự động lâu dài. Hash mã và danh tính Google nằm trong users, không có bảng bổ sung. [Backend](GUIDES-001-BACKEND-API-SETUP.md) mô tả giới hạn queue.

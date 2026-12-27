@@ -6,7 +6,7 @@
 
 ## Tái hiện theo báo cáo của người dùng
 
-1. Mở tệp **Our Budget** trong Figma Desktop và làm theo [hướng dẫn plugin](../docs/diagrams/figma-wireframes.md).
+1. Mở tệp **Our Budget** trong Figma Desktop và làm theo [hướng dẫn plugin](../../docs/diagrams/DIAGRAMS-003-FIGMA-WIREFRAMES.md).
 2. Sau khi sửa lỗi tên trường `arcData`, thử import lại `manifest.json`. Ở bước này, người dùng từng thấy thông báo `undefined`.
 3. Chạy lại plugin đã đăng ký qua **Plugins → Development → Our Budget · Wireframes**. Khi tái hiện, kiểm tra thông báo xuất hiện lúc import, ngay sau khi chọn plugin hay khi plugin đang tạo trang. Báo cáo mới nhất xác nhận nội dung `Our Budget . undefined`, nhưng chưa xác nhận chính xác thời điểm phát sinh.
 
@@ -18,7 +18,7 @@ Plugin tạo trang **Wireframes · Our Budget** với 36 khung và hai luồng p
 
 - Lỗi ban đầu nêu cụ thể `set_arcData` và hai khóa không hợp lệ. Tên khóa đã được sửa thành `startingAngle` và `endingAngle`. Kiểm tra cú pháp và mô phỏng ba lát donut bằng Node.js đã đạt.
 - Đã xác nhận cấu hình cục bộ của Figma trỏ tới manifest trong thư mục dự án. Ảnh chụp lần chạy sau được phân tích bên dưới. Phiên bản Figma và stack trace chưa được ghi nhận.
-- Bộ dựng trong [code.js](../dgr/wireframes-figma/code.js) hiện ghi tên bước và giá trị lỗi vào console. Thông báo trong Figma hiển thị tên bước và dẫn tới console nếu lỗi thiếu nội dung. Thay đổi này giúp xác định nguyên nhân khi chạy lại.
+- Bộ dựng trong tệp lịch sử `src/dgr/wireframes-figma/code.js` hiện ghi tên bước và giá trị lỗi vào console. Thông báo trong Figma hiển thị tên bước và dẫn tới console nếu lỗi thiếu nội dung. Thay đổi này giúp xác định nguyên nhân khi chạy lại.
 - Kiểm tra mô phỏng bằng Node.js xác nhận 36 khung, hai điểm bắt đầu prototype, các đích điều hướng được tạo, ba lát biểu đồ và việc dọn trang khi một thao tác liên kết trả lỗi không có nội dung. Kiểm tra trên canvas Figma còn chờ quyền truy cập. Figma MCP báo đã hết lượt gọi trên Starter và công cụ điều khiển Figma Desktop không kết nối được.
 
 ## Chẩn đoán lỗi liên kết prototype

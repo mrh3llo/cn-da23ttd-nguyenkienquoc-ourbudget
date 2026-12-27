@@ -226,7 +226,7 @@ Set-Location 'D:\.system\documents\School\DACN\git\src\mobile'
 (Select-String .dart_tool\package_config.json -Pattern 'D:/.pub-cache').Count # mong đợi: > 0
 ```
 
-Chi tiết về biến môi trường và Gradle daemon: [ANDROID_GRADLE_ENVIRONMENT_SETUP.md](ANDROID_GRADLE_ENVIRONMENT_SETUP.md).
+Chi tiết về biến môi trường và Gradle daemon: [ANDROID_GRADLE_ENVIRONMENT_SETUP.md](GUIDES-005-ANDROID-GRADLE-SETUP.md).
 
 ## B. Tạo khóa ký release từ đầu
 

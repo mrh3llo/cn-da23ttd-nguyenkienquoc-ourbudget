@@ -67,8 +67,8 @@ Log chi tiết nằm trong `src/logs/android-*.log` (thư mục log bị Git b�
 - `src/mobile/pubspec.yaml`: `version: 0.1.0+1` → `version: 0.1.1+2`.
 - `src/mobile/android/settings.gradle.kts`: thêm foojay resolver 1.0.0 cho `updateDaemonJvm`.
 - `src/mobile/android/gradle.properties`: `MaxMetaspaceSize` 512m → 1024m cho lint release.
-- `src/docs/guides/ANDROID_RELEASE_BUILD_GUIDE.md`: bổ sung `PUB_CACHE`, Gradle daemon JVM criteria, troubleshooting cross-drive/lint và kết quả xác minh.
-- `src/docs/guides/ANDROID_GRADLE_ENVIRONMENT_SETUP.md`: tài liệu kỹ thuật môi trường.
+- `src/docs/guides/GUIDES-007-ANDROID-RELEASE-BUILD.md`: bổ sung `PUB_CACHE`, Gradle daemon JVM criteria, troubleshooting cross-drive/lint và kết quả xác minh.
+- `src/docs/guides/GUIDES-005-ANDROID-GRADLE-SETUP.md`: tài liệu kỹ thuật môi trường.
 
 ## Việc còn lại
 

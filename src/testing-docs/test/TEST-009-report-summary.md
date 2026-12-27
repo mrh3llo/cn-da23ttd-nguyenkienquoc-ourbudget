@@ -1,6 +1,6 @@
 # Kiểm thử Bước 9 – Số liệu báo cáo thu chi
 
-Phạm vi gồm API báo cáo và màn hình số liệu ban đầu của UC22. Flutter mở báo cáo từ Ngân sách hoặc Cá nhân và lọc theo tháng hoặc ví. Kỳ mặc định là tháng hiện tại theo giờ Việt Nam. API dùng giao dịch đã lưu để tính tổng thu, tổng chi, phân bổ chi theo danh mục và chuỗi tuần. Toàn bộ khoản thu, chi và tên danh mục được trình bày bằng văn bản. [Lộ trình](../docs/technical/implementation-roadmap.md) · [Hợp đồng HTTP](../docs/technical/http-api-contract.md#báo-cáo-thu-chi)
+Phạm vi gồm API báo cáo và màn hình số liệu ban đầu của UC22. Flutter mở báo cáo từ Ngân sách hoặc Cá nhân và lọc theo tháng hoặc ví. Kỳ mặc định là tháng hiện tại theo giờ Việt Nam. API dùng giao dịch đã lưu để tính tổng thu, tổng chi, phân bổ chi theo danh mục và chuỗi tuần. Toàn bộ khoản thu, chi và tên danh mục được trình bày bằng văn bản. [Lộ trình](../../docs/technical/TECHNICAL-005-IMPLEMENTATION-ROADMAP.md) · [Hợp đồng HTTP](../../docs/technical/TECHNICAL-002-HTTP-API-CONTRACT.md#báo-cáo-thu-chi)
 
 ## Kết quả
 
@@ -15,6 +15,6 @@ Phạm vi gồm API báo cáo và màn hình số liệu ban đầu của UC22. 
 | Hồi quy PHP | Cú pháp PHP đạt. Kịch bản HTTP đi qua tạo ví, thu, chi, chuyển ví, gửi lại và các ca báo cáo trên PostgreSQL 17 cục bộ. | Đạt |
 | Hồi quy Flutter | `flutter analyze --no-pub` sạch, `flutter test --no-pub --concurrency=1` đạt 33/33. | Đạt |
 
-Các bài kiểm thử nằm trong [transactions-test.php](../backend/tests/transactions-test.php) và [report_filters_test.dart](../mobile/test/report_filters_test.dart). Log kiểm thử nằm trong `src/logs/`.
+Các bài kiểm thử nằm trong [transactions-test.php](../../backend/tests/transactions-test.php) và [report_filters_test.dart](../../mobile/test/report_filters_test.dart). Log kiểm thử nằm trong `src/logs/`.
 
 Biểu đồ vòng, cột nhóm và tự làm mới một màn hình báo cáo đang mở khi dữ liệu thay đổi từ bên ngoài còn chờ. Báo cáo hiện tải lại khi mở màn hình hoặc đổi bộ lọc. Chưa kiểm thử trên điện thoại thật hoặc Supabase từ xa.

@@ -1,6 +1,6 @@
 # Kiểm thử Bước 8 – Đọc ngân sách và cảnh báo theo hạn mức
 
-Phạm vi là phần đọc của [Bước 8](../docs/technical/implementation-roadmap.md) và [hợp đồng API](../docs/technical/http-api-contract.md#đọc-ngân-sách-chi-tiêu). Kiểm thử dùng PHP 8.2, PostgreSQL 17 cục bộ với CSDL riêng và unit/widget test Flutter.
+Phạm vi là phần đọc của [Bước 8](../../docs/technical/TECHNICAL-005-IMPLEMENTATION-ROADMAP.md) và [hợp đồng API](../../docs/technical/TECHNICAL-002-HTTP-API-CONTRACT.md#đọc-ngân-sách-chi-tiêu). Kiểm thử dùng PHP 8.2, PostgreSQL 17 cục bộ với CSDL riêng và unit/widget test Flutter.
 
 API đọc ngân sách tổng và ngân sách theo danh mục chi từ lược đồ hiện có. Tab Ngân sách hiển thị danh sách và số đã chi theo kỳ. Trang chủ ưu tiên ngân sách tổng còn hiệu lực, sau đó xét ngày kết thúc sớm hơn, ngày bắt đầu muộn hơn và ID nhỏ hơn. Flutter tải lại ngân sách sau khi máy chủ xác nhận giao dịch. Nếu lỗi đọc xảy ra, giao dịch vẫn được báo đã lưu và người dùng có thể tải lại riêng phần ngân sách.
 
@@ -17,4 +17,4 @@ API đọc ngân sách tổng và ngân sách theo danh mục chi từ lược �
 | Tạo, sửa, xóa và chống trùng ngân sách | Còn trong phạm vi triển khai tiếp theo. Các ca hiện tại tạo dữ liệu ngân sách bằng fixture SQL. | Chưa thực hiện |
 | Đổi số chi hoặc chuyển kỳ sau sửa/xóa giao dịch | Còn phụ thuộc luồng sửa/xóa của Bước 7. | Chưa kiểm thử |
 
-Tệp kiểm thử chính gồm [budget-spending-test.php](../backend/tests/budget-spending-test.php) và [budget_read_test.dart](../mobile/test/budget_read_test.dart). Các log cục bộ nằm trong `src/logs/`. Chưa kiểm thử trên điện thoại hoặc Supabase từ xa.
+Tệp kiểm thử chính gồm [budget-spending-test.php](../../backend/tests/budget-spending-test.php) và [budget_read_test.dart](../../mobile/test/budget_read_test.dart). Các log cục bộ nằm trong `src/logs/`. Chưa kiểm thử trên điện thoại hoặc Supabase từ xa.
