@@ -36,6 +36,8 @@ src/docs/
     REPORTS-003-POSTGRESQL-COMPARISON.md
     REPORTS-004-FOUNDATION-ALIGNMENT.md
     REPORTS-005-PROFILE-AND-INTERFACE-REFINEMENTS.md
+  releases/
+    RELEASES-001-OURBUDGET-1-1-2.md
   features/
     FEATURES-001-BUDGET-PERIODS.md
   images/
@@ -72,6 +74,7 @@ src/docs/
 - Đối chiếu báo cáo đồ án với PostgreSQL. [REPORTS-003-POSTGRESQL-COMPARISON.md](reports/REPORTS-003-POSTGRESQL-COMPARISON.md)
 - Đối chiếu lịch sử giai đoạn nền tảng. [REPORTS-004-FOUNDATION-ALIGNMENT.md](reports/REPORTS-004-FOUNDATION-ALIGNMENT.md)
 - Thay đổi và kết quả kiểm tra giao diện cá nhân. [REPORTS-005-PROFILE-AND-INTERFACE-REFINEMENTS.md](reports/REPORTS-005-PROFILE-AND-INTERFACE-REFINEMENTS.md)
+- Ghi chú phát hành, cách cài đặt và mã kiểm tra APK Android bản dựng 6. [RELEASES-001-OURBUDGET-1-1-2.md](releases/RELEASES-001-OURBUDGET-1-1-2.md)
 - Kỳ ngân sách, danh mục mặc định và cách kiểm chứng. [FEATURES-001-BUDGET-PERIODS.md](features/FEATURES-001-BUDGET-PERIODS.md)
 - Ảnh minh họa các màn hình ngân sách, lịch sử và trang chủ.
 
