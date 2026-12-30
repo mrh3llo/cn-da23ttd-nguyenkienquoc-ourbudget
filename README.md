@@ -171,7 +171,7 @@ Xem cây tài liệu, quy trình tạo APK và đặc tả nghiệp vụ. [Mục
 
 ## Tải ứng dụng
 
-Xem thay đổi, hướng dẫn cài đặt và cách kiểm tra APK Android của OurBudget 1.1.2, bản dựng 6. [Ghi chú phát hành](src/docs/releases/RELEASES-001-OURBUDGET-1-1-2.md) · [GitHub Releases](https://github.com/mrh3llo/cn-da23ttd-nguyenkienquoc-ourbudget/releases)
+Xem thay đổi, hướng dẫn cài đặt và cách kiểm tra APK Android của OurBudget 1.1.3. [Ghi chú phát hành](src/docs/releases/RELEASES-001-OURBUDGET-1-1-3.md) · [GitHub Releases](https://github.com/mrh3llo/cn-da23ttd-nguyenkienquoc-ourbudget/releases)
 
 ## Kiểm thử
 
