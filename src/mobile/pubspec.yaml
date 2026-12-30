@@ -1,7 +1,7 @@
 name: ourbudget
 description: "Ứng dụng quản lý chi tiêu cá nhân OurBudget."
 publish_to: 'none'
-version: 1.1.2+4
+version: 1.1.2+6
 
 environment:
   sdk: ^3.14.0

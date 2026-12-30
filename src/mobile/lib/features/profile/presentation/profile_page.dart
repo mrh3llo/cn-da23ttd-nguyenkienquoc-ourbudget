@@ -234,7 +234,6 @@ class _AccountInformationPage extends StatefulWidget {
 class _AccountInformationPageState extends State<_AccountInformationPage> {
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = TextEditingController();
   final _avatar = TextEditingController();
   final _password = TextEditingController();
   var _initialized = false;
@@ -246,7 +245,6 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
     if (!_initialized && user != null) {
       _name.text = user['name'] as String;
       _email.text = user['email'] as String;
-      _phone.text = user['phone'] as String? ?? '';
       _avatar.text = user['avatar_url'] as String? ?? '';
       _initialized = true;
     }
@@ -256,7 +254,6 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
   void dispose() {
     _name.dispose();
     _email.dispose();
-    _phone.dispose();
     _avatar.dispose();
     _password.dispose();
     super.dispose();
@@ -312,7 +309,6 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
             for (final entry in [
               (_name, 'Họ tên'),
               (_email, 'Email'),
-              (_phone, 'Số điện thoại'),
               (_avatar, 'URL ảnh đại diện HTTPS'),
             ]) ...[
               TextField(
@@ -340,7 +336,6 @@ class _AccountInformationPageState extends State<_AccountInformationPage> {
                       auth.updateProfile({
                         'name': _name.text.trim(),
                         'email': _email.text.trim(),
-                        'phone': _phone.text.trim(),
                         'avatar_url': _avatar.text.trim(),
                         'current_password': _password.text,
                       }),

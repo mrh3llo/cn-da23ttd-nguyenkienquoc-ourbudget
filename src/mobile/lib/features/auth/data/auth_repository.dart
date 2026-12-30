@@ -88,7 +88,6 @@ class AuthRepository implements AuthGateway {
           user.email?.split('@').first ??
           'Người dùng',
       'email': user.email ?? '',
-      'phone': metadata['phone'] ?? user.phone ?? '',
       'avatar_url': metadata['avatar_url'] ?? '',
       'email_verified': user.emailConfirmedAt != null,
       'has_password': providers.contains('email'),
@@ -189,7 +188,6 @@ class AuthRepository implements AuthGateway {
     final metadata = <String, dynamic>{
       ...?current.userMetadata,
       'full_name': values['name'],
-      'phone': values['phone'],
       'avatar_url': values['avatar_url'],
     };
     final email = values['email'] as String?;

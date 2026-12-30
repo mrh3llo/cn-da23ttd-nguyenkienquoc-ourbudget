@@ -35,7 +35,7 @@ api('POST','auth/login',['email'=>$email,'password'=>'WrongPassword'],status:401
 $login=api('POST','auth/login',['email'=>$email,'password'=>'Password!123']);
 $oldToken=$a['token'];$a['token']=$login['token'];
 api('GET','me',token:$oldToken,status:401);
-api('PATCH','me',['name'=>'Changed','email'=>$email,'phone'=>'123'],token:$a['token']);
+api('PATCH','me',['name'=>'Changed','email'=>$email],token:$a['token']);
 api('POST','auth/verify-email',['code'=>'bad'],token:$a['token'],status:422);
 $code=testCode($pdo,'email.verify',(int)$a['user']['id']);
 api('POST','auth/verify-email',['code'=>$code],token:$a['token']);

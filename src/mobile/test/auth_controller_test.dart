@@ -28,7 +28,6 @@ class FakeAuth implements AuthGateway {
       'id': 'user-1',
       'name': 'Test User',
       'email': 'test@example.com',
-      'phone': '',
       'avatar_url': '',
       'email_verified': true,
       'has_password': true,

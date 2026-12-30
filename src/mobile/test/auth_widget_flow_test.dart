@@ -152,6 +152,15 @@ void main() {
       greaterThan(tester.getTopLeft(type).dy),
     );
     expect(find.text('Đã ngừng dùng'), findsOneWidget);
+    expect(find.text('Độ ưu tiên: 1'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Đổi độ ưu tiên'));
+    await tester.pumpAndSettle();
+    expect(find.text('1 · Mặc định'), findsOneWidget);
+    expect(find.text('Vị trí 2'), findsNothing);
+    await tester.tap(find.text('1 · Mặc định'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.more_vert).last);
     await tester.pumpAndSettle();
     expect(find.text('Kích hoạt lại'), findsOneWidget);

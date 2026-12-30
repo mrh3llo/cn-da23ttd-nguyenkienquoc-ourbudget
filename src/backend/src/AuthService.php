@@ -61,7 +61,7 @@ final class AuthService
     }
     public function profile(array $user): array
     {
-        return ['id'=>(string)$user['users_id'],'name'=>$user['users_name'],'email'=>$user['users_email'],'phone'=>$user['users_phonenumber'],'avatar_url'=>$user['users_avatar_url'],'email_verified'=>$user['users_verified_at']!==null,'has_password'=>$user['users_password']!==null,'google_linked'=>$user['user_google_sub']!==null];
+        return ['id'=>(string)$user['users_id'],'name'=>$user['users_name'],'email'=>$user['users_email'],'avatar_url'=>$user['users_avatar_url'],'email_verified'=>$user['users_verified_at']!==null,'has_password'=>$user['users_password']!==null,'google_linked'=>$user['user_google_sub']!==null];
     }
     private function issueSession(array $user,?string $event): array
     {
@@ -128,7 +128,7 @@ final class AuthService
             $verified=($claims['email_verified'] ?? false)===true && (str_ends_with($email,'@gmail.com') || !empty($claims['hd']));
             $name=is_string($claims['name'] ?? null) ? trim($claims['name']) : '';
             if ($name==='' || preg_match_all('/./us',$name)>50) $name='Google user';
-            $q=$this->pdo->prepare('INSERT INTO users (users_name,users_email,user_google_sub,users_verified_at,users_welcomed_at) VALUES (?,?,?,CASE WHEN ?::integer=1 THEN CURRENT_TIMESTAMP ELSE NULL END,CASE WHEN ?::integer=1 THEN CURRENT_TIMESTAMP ELSE NULL END) RETURNING users_id');$q->execute([$name,$email,$claims['sub'],(int)$verified,(int)$verified]);
+            $q=$this->pdo->prepare('INSERT INTO users (users_name,users_email,user_google_sub,users_verified_at) VALUES (?,?,?,CASE WHEN ?::integer=1 THEN CURRENT_TIMESTAMP ELSE NULL END) RETURNING users_id');$q->execute([$name,$email,$claims['sub'],(int)$verified]);
             $user=$this->user((int)$q->fetchColumn());if (!$verified) $this->verification($user);
             return $this->issueSession($user,$verified ? 'auth.registered' : null);
         });
@@ -148,23 +148,23 @@ final class AuthService
         return $this->atomic(function()use($user,$code){
             $current=$this->user((int)$user['users_id']);
             if (!is_string($current['users_verification_hash_hex']) || !hash_equals($current['users_verification_hash_hex'],hash('sha256',$code)) || strtotime($current['users_verification_experes_at'] ?? '1970-01-01')<=time()) throw new ApiError(422,'invalid_verification_code','Mã xác minh sai, hết hạn hoặc đã dùng.');
-            $this->pdo->prepare('UPDATE users SET users_verified_at=CURRENT_TIMESTAMP,users_verification_hash=NULL,users_verification_experes_at=NULL,users_welcomed_at=COALESCE(users_welcomed_at,CURRENT_TIMESTAMP) WHERE users_id=?')->execute([$current['users_id']]);
-            if ($current['users_welcomed_at']===null) $this->mail[]=[(int)$current['users_id'],'registered:'.$current['users_id'],'auth.registered',[]];
+            $this->pdo->prepare('UPDATE users SET users_verified_at=CURRENT_TIMESTAMP,users_verification_hash=NULL,users_verification_experes_at=NULL WHERE users_id=?')->execute([$current['users_id']]);
+            $this->mail[]=[(int)$current['users_id'],'registered:'.$current['users_id'],'auth.registered',[]];
             return ['user'=>$this->profile($this->user((int)$current['users_id']))];
         });
     }
     public function updateProfile(array $user,array $input): array
     {
-        $name=self::text($input,'name',50);$email=self::email($input);$phone=self::text($input,'phone',10,false);$avatar=self::text($input,'avatar_url',2048,false);
+        $name=self::text($input,'name',50);$email=self::email($input);$avatar=self::text($input,'avatar_url',2048,false);
         if ($avatar!=='' && (!filter_var($avatar,FILTER_VALIDATE_URL) || parse_url($avatar,PHP_URL_SCHEME)!=='https' || parse_url($avatar,PHP_URL_USER)!==null)) throw new ApiError(422,'validation_failed','Ảnh đại diện cần URL HTTPS hợp lệ.');
         $claims=null;if ($email!==$user['users_email'] && $user['users_password']===null) $claims=$this->google->verify(self::text($input,'id_token',16384));
-        return $this->atomic(function()use($user,$input,$name,$email,$phone,$avatar,$claims){
+        return $this->atomic(function()use($user,$input,$name,$email,$avatar,$claims){
             $current=$this->user((int)$user['users_id']);$changed=$email!==$current['users_email'];
             if ($changed) {
                 $valid=$current['users_password']!==null ? password_verify(self::password($input,'current_password'),$current['users_password']) : ($claims!==null && $claims['sub']===$current['user_google_sub']);
                 if (!$valid) throw new ApiError(401,'reauthentication_required','Xác thực lại tài khoản hiện tại để đổi email.');
             }
-            $this->pdo->prepare('UPDATE users SET users_name=?,users_email=?,users_phonenumber=?,users_avatar_url=?,users_verified_at=CASE WHEN ?::integer=1 THEN NULL ELSE users_verified_at END,users_reset_hash=CASE WHEN ?::integer=1 THEN NULL ELSE users_reset_hash END,users_reset_expires_at=CASE WHEN ?::integer=1 THEN NULL ELSE users_reset_expires_at END WHERE users_id=?')->execute([$name,$email,$phone ?: null,$avatar ?: null,(int)$changed,(int)$changed,(int)$changed,$current['users_id']]);
+            $this->pdo->prepare('UPDATE users SET users_name=?,users_email=?,users_avatar_url=?,users_verified_at=CASE WHEN ?::integer=1 THEN NULL ELSE users_verified_at END,users_reset_hash=CASE WHEN ?::integer=1 THEN NULL ELSE users_reset_hash END,users_reset_expires_at=CASE WHEN ?::integer=1 THEN NULL ELSE users_reset_expires_at END WHERE users_id=?')->execute([$name,$email,$avatar ?: null,(int)$changed,(int)$changed,(int)$changed,$current['users_id']]);
             $current=$this->user((int)$current['users_id']);if ($changed) $this->verification($current);return ['user'=>$this->profile($current)];
         });
     }

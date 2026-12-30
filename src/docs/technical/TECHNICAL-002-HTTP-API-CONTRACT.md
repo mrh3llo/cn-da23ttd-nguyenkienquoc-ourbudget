@@ -29,7 +29,7 @@ ID và tiền trong JSON là chuỗi số nguyên thập phân. Tiền VND có d
 
 ## Phân trang và gửi lại
 
-Danh sách dùng `page` (mặc định 1, tối thiểu 1) và `page_size` (mặc định 20, từ 1 đến 100). Giá trị sai trả 422. Phản hồi gồm mảng `data` và `meta.page`, `meta.page_size`, `meta.has_more`, `meta.request_id`. Truy vấn thêm một hàng để xác định `has_more`. Lịch sử sắp `transactions_occured_at DESC, transactions_id DESC`. Danh sách ví sắp `wallets_priority ASC, wallets_id ASC`. Khi dữ liệu thay đổi giữa hai lần đọc, phân trang theo offset có thể dịch chuyển. Flutter gộp theo ID và tải lại trang đầu sau khi ghi hoặc đổi bộ lọc.
+Danh sách dùng `page` (mặc định 1, tối thiểu 1) và `page_size` (mặc định 20, từ 1 đến 100). Giá trị sai trả 422. Phản hồi gồm mảng `data` và `meta.page`, `meta.page_size`, `meta.has_more`, `meta.request_id`. Truy vấn thêm một hàng để xác định `has_more`. Lịch sử sắp `transactions_occured_at DESC, transactions_id DESC`. Danh sách ví sắp `wallets_is_active DESC, wallets_priority ASC, wallets_id ASC`. Khi dữ liệu thay đổi giữa hai lần đọc, phân trang theo offset có thể dịch chuyển. Flutter gộp theo ID và tải lại trang đầu sau khi ghi hoặc đổi bộ lọc.
 
 ### Ghi và đọc giao dịch thu chi
 
@@ -47,7 +47,9 @@ Khoản chi và khoản chuyển vượt số dư hiện tại của ví nguồn
 
 Phản hồi `201` gồm ID giao dịch, `type=transfer`, ví nguồn, ví đích, số tiền và hai trường số dư `wallet_current_balance`, `destination_wallet_current_balance`. Gửi lại cùng khóa và nội dung trả cùng ID cùng số dư hiện tại. Dùng lại khóa với nội dung khác trả `409`. Lịch sử hiển thị hướng chuyển theo hai ví.
 
-## Đồng bộ ví và loại ví
+## Thứ tự và đồng bộ ví
+
+`PATCH /api/v1/wallets` nhận `id` và `priority` là số nguyên từ 0 đến số ví đang hoạt động trừ 1. Vị trí 0 là ví mặc định, hiển thị là vị trí 1. API dời các ví còn lại trong cùng giao dịch. Ví ngừng hoạt động nằm cuối danh sách và không xuất hiện trong biểu mẫu giao dịch. `is_default: true` vẫn kích hoạt ví và đưa lên đầu.
 
 `GET /api/v1/wallets` và `GET /api/v1/wallet-categories` hỗ trợ `sync=summary` để lấy `count` và `version`. `sync=snapshot` trả thêm `items`. Phiên bản phản ánh nội dung, kể cả tên loại ví và số dư. Đồng bộ ví giới hạn theo tài khoản hiện tại. Cả hai đường dẫn giữ định dạng cũ khi gọi theo cách hiện tại.
 
@@ -78,14 +80,14 @@ Phản hồi gồm `income`, `expense`, `has_transactions`, `categories` và `we
 | POST auth/google | id_token | 200: token, , user |
 | POST auth/google/link | Bearer; id_token, password | 200: user |
 | GET me | Bearer | 200: user |
-| PATCH me | Bearer; name, email; phone/avatar_url tùy chọn; current_password hoặc id_token khi đổi email | 200: user |
+| PATCH me | Bearer; name, email; avatar_url tùy chọn; current_password hoặc id_token khi đổi email | 200: user |
 | POST auth/logout | Bearer; object rỗng | 200: revoked |
 | POST auth/verify-email | Bearer; code | 200: user |
 | POST auth/resend-verification | Bearer; object rỗng | 200: accepted |
 | POST auth/forgot-password | email | 200: accepted, kể cả email không tồn tại |
 | POST auth/reset-password | email, code, new_password | 200: reset |
 
-user gồm id dạng chuỗi, name, email, phone, avatar_url, email_verified, has_password, google_linked. Không trả hash. PATCH là biểu mẫu đầy đủ: bỏ phone/avatar_url sẽ xóa giá trị cũ. Name tối đa 50 ký tự Unicode, email 150, phone 10, avatar_url 2048. Mật khẩu 8–72 byte. Avatar chỉ nhận HTTPS không userinfo, chưa upload. Request là JSON object tối đa 32 KiB, sai content type trả 415.
+user gồm id dạng chuỗi, name, email, avatar_url, email_verified, has_password, google_linked. Không trả hash. PATCH là biểu mẫu đầy đủ: bỏ avatar_url sẽ xóa giá trị cũ. Name tối đa 50 ký tự Unicode, email 150, avatar_url 2048. Mật khẩu 8–72 byte. Avatar chỉ nhận HTTPS không userinfo, chưa upload. Request là JSON object tối đa 32 KiB, sai content type trả 415.
 
 Một tài khoản có một token 64 ký tự hex, tối đa 30 ngày. Đăng nhập mới thay phiên cũ. Mã xác minh 30 phút, mã reset 15 phút, dùng một lần. Sai mật khẩu trả 401 invalid_credentials; chỉ 401 unauthenticated làm client xóa phiên hiện hành. Xung đột email/Google trả 409; mã sai/hết hạn trả 422. IP giới hạn 120 request/15 phút; mỗi hành động/định danh 10, riêng đăng ký/quên mật khẩu/gửi lại mã là 5. Bộ đếm lưu tệp riêng.
 

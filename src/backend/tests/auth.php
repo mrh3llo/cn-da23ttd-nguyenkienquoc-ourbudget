@@ -66,7 +66,7 @@ $auth->logout($auth->authenticate($login['token']));
 rejectAuth(fn()=>$auth->authenticate($login['token']),401,'Logout revokes session');
 $a=$auth->login(['email'=>'auth.a@ourbudget.test','password'=>'Password!123']);
 $ua=$auth->authenticate($a['token']);
-$changed=$auth->updateProfile($ua,['name'=>'Tên mới','email'=>'changed@ourbudget.test','phone'=>'0123456789','avatar_url'=>'https://example.com/avatar.png','current_password'=>'Password!123']);
+$changed=$auth->updateProfile($ua,['name'=>'Tên mới','email'=>'changed@ourbudget.test','avatar_url'=>'https://example.com/avatar.png','current_password'=>'Password!123']);
 checkAuth($changed['user']['name']==='Tên mới' && !$changed['user']['email_verified'],'Profile email change clears verification');
 rejectAuth(fn()=>$auth->updateProfile($ua,['name'=>'Bad','email'=>'auth.b@ourbudget.test','current_password'=>'Password!123']),409,'Duplicate profile email rejected atomically');
 checkAuth($auth->profile($auth->authenticate($a['token']))['email']==='changed@ourbudget.test','Failed profile update preserves saved values');

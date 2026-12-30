@@ -90,13 +90,13 @@ $list = request('GET', 'wallets', 200, $owner)['data'];
 expect(array_column($list, 'priority') === [0, 1] && $list[0]['id'] === $wallet
     && $list[0]['current_balance'] === '100000', 'Tạo hai ví với số dư đầu kỳ và thứ tự 0, 1');
 
-request('PATCH', 'wallets', 200, $owner, ['id' => $second, 'is_default' => true]);
+request('PATCH', 'wallets', 200, $owner, ['id' => $second, 'priority' => 0]);
 request('PATCH', 'wallets', 200, $owner, ['id' => $second, 'is_active' => false]);
 request('PATCH', 'wallets', 200, $owner, ['id' => $second, 'is_active' => true, 'is_default' => true]);
 $list = request('GET', 'wallets', 200, $owner)['data'];
 expect(array_column($list, 'priority') === [0, 1] && $list[0]['id'] === $second, 'Đổi mặc định, ngừng dùng và kích hoạt lại ví');
 expect(request('GET', 'wallets', 200, $other)['data'] === [], 'Tài khoản B không thấy ví của A');
-request('PATCH', 'wallets', 404, $other, ['id' => $wallet, 'name' => 'Tên khác']);
+request('PATCH', 'wallets', 404, $other, ['id' => $wallet, 'priority' => 0]);
 $system = request('GET', 'categories?type=income', 200, $owner)['data'][0];
 request('PATCH', 'categories', 403, $owner, ['id' => $system['id'], 'type' => 'income', 'name' => 'Tên khác']);
 $category = request('POST', 'categories', 201, $owner, ['type' => 'expense', 'name' => 'Chi thử'])['data']['id'];
@@ -207,6 +207,13 @@ if ($peer !== false && $peer !== $base && preg_match('#^http://127\.0\.0\.1:\d+$
 
 $from = request('POST', 'wallets', 201, $other, ['name' => 'Nguồn chuyển', 'opening_balance' => '75000'] + $walletInput)['data']['id'];
 $to = request('POST', 'wallets', 201, $other, ['name' => 'Đích chuyển', 'opening_balance' => '10000'] + $walletInput)['data']['id'];
+$third = request('POST', 'wallets', 201, $other, ['name' => 'Ví thứ ba'] + $walletInput)['data']['id'];
+request('PATCH', 'wallets', 200, $other, ['id' => $third, 'priority' => 1]);
+$ordered = request('GET', 'wallets?sync=snapshot', 200, $other)['data']['items'];
+expect(array_column($ordered, 'id') === [$from, $third, $to], 'Đưa ví cuối vào giữa và đồng bộ thứ tự');
+request('PATCH', 'wallets', 422, $other, ['id' => $third, 'priority' => 3]);
+request('PATCH', 'wallets', 422, $other, ['id' => $third, 'priority' => -1]);
+request('DELETE', 'wallets', 200, $other, ['id' => $third]);
 $transfer = ['wallet_id' => $from, 'destination_wallet_id' => $to, 'amount' => '20000',
     'occurred_at' => '2026-11-28T12:00:00+07:00'];
 $transferKey = 'transfer-' . $from;

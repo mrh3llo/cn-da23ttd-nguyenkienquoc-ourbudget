@@ -15,7 +15,7 @@ final class FinanceDirectory
              FROM public.wallets w
              JOIN public.wallet_categories c USING (walletcates_id)
              WHERE w.users_id = :owner
-             ORDER BY w.wallets_priority, w.wallets_id';
+             ORDER BY w.wallets_is_active DESC, w.wallets_priority, w.wallets_id';
         $params = ['owner' => $userId];
         $sync = $query['sync'] ?? null;
         if ($sync === 'summary' || $sync === 'snapshot') {
@@ -161,20 +161,25 @@ final class FinanceDirectory
         $this->pdo->exec('SET CONSTRAINTS public.wallets_active_priority_unique DEFERRED');
     }
 
-    private function normalizePriorities(int $userId, ?int $defaultId = null): void
+    private function normalizePriorities(int $userId, ?int $walletId = null, int $priority = 0): void
     {
         $stmt = $this->pdo->prepare(
-            'WITH ordered AS (
-                 SELECT wallets_id, row_number() OVER (
-                     ORDER BY (wallets_id = CAST(? AS bigint)) DESC, wallets_priority, wallets_id
-                 ) - 1 AS priority
+            'WITH active AS (
+                 SELECT wallets_id, wallets_priority, wallets_id IS NOT DISTINCT FROM CAST(? AS integer) AS selected
                  FROM public.wallets WHERE users_id = ? AND wallets_is_active = 1
+             ), ranked AS (
+                 SELECT wallets_id, selected,
+                     row_number() OVER (PARTITION BY selected ORDER BY wallets_priority, wallets_id) - 1 AS position
+                 FROM active
+             ), ordered AS (
+                 SELECT wallets_id, CASE WHEN selected THEN CAST(? AS integer)
+                     WHEN position >= ? THEN position + 1 ELSE position END AS priority
+                 FROM ranked
              )
-             UPDATE public.wallets w SET wallets_priority = ordered.priority
-             FROM ordered WHERE w.wallets_id = ordered.wallets_id
-                AND w.wallets_priority <> ordered.priority'
+             UPDATE public.wallets w SET wallets_priority = o.priority
+             FROM ordered o WHERE w.wallets_id = o.wallets_id AND w.wallets_priority <> o.priority'
         );
-        $stmt->execute([$defaultId, $userId]);
+        $stmt->execute([$walletId, $userId, $priority, $walletId === null ? null : $priority]);
     }
 
     public function updateWallet(int $userId, array $input): array
@@ -261,6 +266,15 @@ final class FinanceDirectory
                 $act->execute([$wId, $userId]);
 
                 $this->normalizePriorities($userId, $wId);
+            } elseif (array_key_exists('priority', $input)) {
+                $priority = $input['priority'];
+                $count = $this->pdo->prepare('SELECT count(*) FROM public.wallets WHERE users_id = ? AND wallets_is_active = 1');
+                $count->execute([$userId]);
+                if (!is_int($priority) || $priority < 0 || $priority >= (int)$count->fetchColumn()
+                    || (int)($isActive ?? $wallet['wallets_is_active']) !== 1) {
+                    throw new ApiError(422, 'validation_failed', 'Chọn vị trí hợp lệ cho ví đang hoạt động.');
+                }
+                $this->normalizePriorities($userId, $wId, $priority);
             } elseif ($statusChanged) {
                 $this->normalizePriorities($userId);
             }

@@ -66,12 +66,34 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
     if (updated == true) await _afterMutation(type);
   }
 
-  Future<void> _setDefault(Map<String, dynamic> item) async {
+  Future<void> _changePriority(Map<String, dynamic> item, int count) async {
+    final priority = await showDialog<int>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Độ ưu tiên của ví'),
+        children: [
+          for (var i = 0; i < count; i++)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, i),
+              child: Text(i == 0 ? '1 · Mặc định' : 'Vị trí ${i + 1}'),
+            ),
+        ],
+      ),
+    );
+    if (mounted && priority != null && priority != item['priority']) {
+      await _setPriority(item, priority: priority);
+    }
+  }
+
+  Future<void> _setPriority(Map<String, dynamic> item, {int? priority}) async {
     try {
       await _api.send(
         'PATCH',
         'wallets',
-        body: {'id': item['id'], 'is_default': true},
+        body: {
+          'id': item['id'],
+          if (priority == null) 'is_default': true else 'priority': priority,
+        },
       );
       await _afterMutation(_type);
     } catch (e) {
@@ -207,6 +229,10 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
                                     Text(
                                       'Số tiền: ${formatVnd(BigInt.parse(item['current_balance'] as String))}',
                                     ),
+                                    if (item['is_active'] == true)
+                                      Text(
+                                        "Độ ưu tiên: ${(item['priority'] as int) + 1}",
+                                      ),
                                     if (item['is_active'] != true)
                                       const Text(
                                         'Đã ngừng dùng',
@@ -241,7 +267,17 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
                                   onSelected: (val) {
                                     if (val == 'edit') _edit(item);
                                     if (val == 'default') {
-                                      _setDefault(item);
+                                      _setPriority(item);
+                                    }
+                                    if (val == 'priority') {
+                                      _changePriority(
+                                        item,
+                                        items
+                                            .where(
+                                              (w) => w['is_active'] == true,
+                                            )
+                                            .length,
+                                      );
                                     }
                                     if (val == 'delete') _delete(item);
                                   },
@@ -250,6 +286,11 @@ class _FinanceDirectoryPageState extends State<FinanceDirectoryPage> {
                                       value: 'edit',
                                       child: Text('Chỉnh sửa'),
                                     ),
+                                    if (item['is_active'] == true)
+                                      const PopupMenuItem(
+                                        value: 'priority',
+                                        child: Text('Đổi độ ưu tiên'),
+                                      ),
                                     if (item['is_active'] != true)
                                       const PopupMenuItem(
                                         value: 'default',
